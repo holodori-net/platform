@@ -777,6 +777,7 @@ const conditions = computed(() => {
           :card="card"
           :priority="i === 0 ? 'high' : i < 4 ? 'eager' : undefined"
           :skills="tileSkills(data, card)"
+          name-tag="h2"
           compare
         />
       </div>

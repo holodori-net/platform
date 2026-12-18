@@ -753,9 +753,12 @@ const sortValue = computed(() =>
         </div>
       </div>
       <div v-if="shown.length" class="music-grid">
+        <!-- The first row loads its jackets at once, the first one first:
+             it is the page's largest picture. -->
         <MusicTile
-          v-for="song in shown"
+          v-for="(song, i) in shown"
           :key="song.id"
+          :priority="i === 0 ? 'high' : i < 5 ? 'eager' : undefined"
           :song="song"
           :display="display"
           :members="tileMembers"

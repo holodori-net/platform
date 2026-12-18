@@ -111,6 +111,7 @@ test('movies and sounds are left to the browser, which asks in ranges', () => {
   const handle = worker(async () => image(), { delays: [] });
   handle(`${assets}/objects/aa/movie.webm`, { answered: false });
   handle(`${assets}/objects/bb/voice.flac`, { answered: false });
+  handle(`${assets}/objects/dd/song.m4a`, { answered: false });
   handle(`${assets}/objects/cc/card.webp`);
 });
 
