@@ -37,7 +37,7 @@ const row = useTemplateRef<HTMLElement>('row');
           >{{ h('new.all') }}<LinkArrow
         /></NuxtLink>
 
-        <HomeRowMoves :row="row" :items="cards" />
+        <HomeRowMoves :row="cards ? row : null" :items="cards" />
       </div>
     </div>
     <div ref="row" class="home-row__cards">
@@ -90,12 +90,15 @@ const row = useTemplateRef<HTMLElement>('row');
   height: 14px;
   vertical-align: -2px;
 }
+/* As tall as the buttons, so the head keeps its height while the row loads
+   and the buttons are not there yet. */
 .home-row__actions {
   display: flex;
   align-items: center;
+  min-height: 36px;
 }
 /* Phones put the link and buttons on their own line, so the head keeps its
-   height whether the buttons show, the note is long or the row is loading. */
+   height however long the note is. */
 @media (max-width: 640px) {
   .home-row__actions {
     flex-basis: 100%;

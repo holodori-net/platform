@@ -46,7 +46,7 @@ const row = useTemplateRef<HTMLElement>('row');
         <NuxtLink :to="path('/music')" class="home-songs__all"
           >{{ h('songs.all') }}<LinkArrow
         /></NuxtLink>
-        <HomeRowMoves :row="row" :items="songs" />
+        <HomeRowMoves :row="songs ? row : null" :items="songs" />
       </div>
     </div>
     <div ref="row" class="home-songs__row">
@@ -98,12 +98,15 @@ const row = useTemplateRef<HTMLElement>('row');
   height: 14px;
   vertical-align: -2px;
 }
+/* As tall as the buttons, so the head keeps its height while the row loads
+   and the buttons are not there yet. */
 .home-songs__actions {
   display: flex;
   align-items: center;
+  min-height: 36px;
 }
 /* Phones put the link and buttons on their own line, so the head keeps its
-   height whether the buttons show, the note is long or the row is loading. */
+   height however long the note is. */
 @media (max-width: 640px) {
   .home-songs__actions {
     flex-basis: 100%;
