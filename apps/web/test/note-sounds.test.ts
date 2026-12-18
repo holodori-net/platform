@@ -7,6 +7,7 @@ import {
   isSeek,
   loopsAt,
   noteSoundPlan,
+  startDelay,
 } from '../app/utils/note-sounds.ts';
 
 const model = chartModel({
@@ -100,4 +101,14 @@ test('small steps back of the smoothed clock are not seeks', () => {
   assert.equal(isSeek(10_000, 10_500, 1), true);
   // Faster playback moves further between frames.
   assert.equal(isSeek(10_000, 10_700, 2), false);
+});
+
+test('sounds start early by the output delay, never in the past', () => {
+  // 200 ms ahead at full speed, 40 ms of output delay: start in 160 ms.
+  assert.equal(startDelay(10_200, 10_000, 1, 0.04), 0.16);
+  // At a quarter speed 200 ms of song is 800 ms of real time.
+  assert.equal(startDelay(10_200, 10_000, 0.25, 0.15), 0.65);
+  // Already due once the delay is counted: at once.
+  assert.equal(startDelay(10_020, 10_000, 1, 0.15), 0);
+  assert.equal(startDelay(10_200, 10_000, 1, 0), 0.2);
 });
