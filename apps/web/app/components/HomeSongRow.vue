@@ -7,13 +7,17 @@ import { defaultMusicDisplay } from '~/composables/useMusicDisplay';
 import { type MusicItem } from '~/utils/music';
 
 /**
- * The home page's newest songs (P2Home 7): one row of music cards that
+ * The home page's new songs (P2Home 7): one row of music cards that
  * scrolls sideways, with buttons that move it a screenful (P2HomeStates 1)
  * and a link to the music list. Without songs it is the row's skeleton
  * (P2LoadingHome 2): six cards, and a bar for the note.
  */
-defineProps<{
+const props = defineProps<{
   members: ReadonlyMap<string, MusicTileMember>;
+  /** "7 天內開放・2 首", or "{date} 開放・2 首" with `noteAt`. */
+  note?: string;
+  /** The time that stands for `{date}` in the note. */
+  noteAt?: string;
   /** Now, for the NEW marks. */
   now: number;
   songs: MusicItem[] | null;
@@ -55,6 +59,11 @@ onMounted(() => {
     observer.observe(row.value);
   }
 });
+// The songs change once the browser knows the time: the buttons follow.
+watch(
+  () => props.songs,
+  () => nextTick(measure),
+);
 onBeforeUnmount(() => observer?.disconnect());
 </script>
 
@@ -62,7 +71,14 @@ onBeforeUnmount(() => observer?.disconnect());
   <section class="home-songs" aria-labelledby="home-songs">
     <div class="home-songs__head">
       <h2 id="home-songs">
-        {{ h('songs.title') }}<span v-if="songs">{{ h('songs.range') }}</span
+        {{ h('songs.title')
+        }}<span v-if="songs"
+          ><SiteTime
+            v-if="noteAt"
+            date
+            :datetime="noteAt"
+            :text="note"
+          /><template v-else>{{ note }}</template></span
         ><span v-else>&#8203;<i class="sk home-songs__sk-note" /></span>
       </h2>
       <div class="home-songs__actions">

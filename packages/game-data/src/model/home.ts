@@ -27,36 +27,83 @@ export interface HomePayload {
     cards: CardListItemData[];
   };
   /**
-   * The newest songs, newest release first: the ten newest released when the
-   * data was built, after any not open yet. Which are open depends on the
-   * time the page is read, so the reader picks them.
+   * The songs the home page may show as new, newest release first: those
+   * opened within `NEW_SONG_DAYS` days when the data was built, those not open
+   * yet, and the latest day's songs. Which are new depends on the time the
+   * page is read, so the reader picks them (`homeNewSongs`).
    */
   newSongs: MusicListItem[];
   /** The home sections that have data, in display order. */
   sections: ('birthdays' | 'newCards' | 'newSongs')[];
 }
 
-/** Songs the home page shows (P2Home 7). */
-export const NEW_SONGS = 10;
+/** Songs opened within this many days are new (P2Home 7, the NEW mark). */
+export const NEW_SONG_DAYS = 7;
 
-/** A song's release time; songs from launch count as the oldest. */
-const releaseTime = (song: Pick<MusicListItem, 'atLaunch' | 'releasedAt'>) =>
-  song.atLaunch || !song.releasedAt ? 0 : Date.parse(song.releasedAt);
+const DAY = 86_400_000;
+/** The game's days turn in Japan. */
+const JST = 9 * 3_600_000;
+const gameDay = (time: number) => Math.floor((time + JST) / DAY);
+
+type DatedSong = Pick<MusicListItem, 'atLaunch' | 'order' | 'releasedAt'>;
+
+/** A song's release time; null for songs from launch or without a date. */
+const releaseTime = (song: DatedSong) =>
+  song.atLaunch || !song.releasedAt ? null : Date.parse(song.releasedAt);
+
+/** Newest release first, then by game order (last first), as the music list. */
+const newestFirst = <T extends DatedSong>(songs: readonly T[]) =>
+  [...songs].sort(
+    (a, b) =>
+      (releaseTime(b) ?? 0) - (releaseTime(a) ?? 0) || b.order - a.order,
+  );
 
 /**
- * The newest songs as of `now`, newest release first, then by game order
- * (last first), as the music list sorts by default: those not open yet
- * (they open later without a new build), then the `shown` newest open.
+ * The new songs as of `now` (P2Home 7): those opened within `NEW_SONG_DAYS`
+ * days, the ones with the NEW mark, newest first. When none opened that
+ * recently, the songs of the latest day any opened, with when the newest of
+ * them opened (`openedAt`), so the row is never empty while any song has a
+ * date. Songs from launch never count.
  */
-export function newestSongs<
-  T extends Pick<MusicListItem, 'atLaunch' | 'order' | 'releasedAt'>,
->(songs: readonly T[], now: number, shown = NEW_SONGS): T[] {
-  const sorted = [...songs].sort(
-    (a, b) => releaseTime(b) - releaseTime(a) || b.order - a.order,
+export function homeNewSongs<T extends DatedSong>(
+  songs: readonly T[],
+  now: number,
+): { openedAt: null | string; songs: T[] } {
+  const open = newestFirst(songs).filter((song) => {
+    const time = releaseTime(song);
+    return time !== null && time <= now;
+  });
+  const recent = open.filter(
+    (song) => now - (releaseTime(song) ?? 0) < NEW_SONG_DAYS * DAY,
   );
-  const upcoming = sorted.filter((song) => releaseTime(song) > now);
-  const open = sorted.filter((song) => releaseTime(song) <= now);
-  return [...upcoming, ...open.slice(0, shown)];
+  if (recent.length) return { openedAt: null, songs: recent };
+  const [latest] = open;
+  if (!latest) return { openedAt: null, songs: [] };
+  const day = gameDay(releaseTime(latest) ?? 0);
+  return {
+    openedAt: latest.releasedAt,
+    songs: open.filter((song) => gameDay(releaseTime(song) ?? 0) === day),
+  };
+}
+
+/**
+ * The songs `homeNewSongs` can pick at `now` or any time after it, newest
+ * first: those not open yet, those opened within `NEW_SONG_DAYS` days, and
+ * the songs of the latest day any opened.
+ */
+export function newSongCandidates<T extends DatedSong>(
+  songs: readonly T[],
+  now: number,
+): T[] {
+  const latest = homeNewSongs(songs, now).songs[0];
+  const latestDay = latest ? gameDay(releaseTime(latest) ?? 0) : null;
+  return newestFirst(songs).filter((song) => {
+    const time = releaseTime(song);
+    return (
+      time !== null &&
+      (now - time < NEW_SONG_DAYS * DAY || gameDay(time) === latestDay)
+    );
+  });
 }
 
 /** Cards shown as new while no card has a known `addedAt`. */
@@ -124,7 +171,7 @@ export function buildHome(
       name,
     }));
   const newCards = newestCards(cards);
-  const newSongs = newestSongs(music.songs, music.now);
+  const newSongs = newSongCandidates(music.songs, music.now);
   const sections: HomePayload['sections'] = [];
   if (newCards.cards.length) sections.push('newCards');
   if (newSongs.length) sections.push('newSongs');
