@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { chartModel } from '../app/utils/chart-layout.ts';
 import {
   firstEventAt,
+  isSeek,
   loopsAt,
   noteSoundPlan,
 } from '../app/utils/note-sounds.ts';
@@ -85,4 +86,18 @@ test('a preview from before ticks plays no extra relay sounds', () => {
   assert.deepEqual(noteSoundPlan(old).events, [
     { sounds: ['note-perfect'], time: 500 },
   ]);
+});
+
+test('small steps back of the smoothed clock are not seeks', () => {
+  assert.equal(isSeek(-1, 0, 1), true);
+  // The audio time arrives in steps, so the smoothed time can fall back a
+  // little: the sounds already playing must go on.
+  assert.equal(isSeek(10_050, 10_020, 1), false);
+  assert.equal(isSeek(10_050, 9_700, 1), false);
+  assert.equal(isSeek(10_000, 10_016, 1), false);
+  // Real seeks, back or forward.
+  assert.equal(isSeek(10_000, 9_500, 1), true);
+  assert.equal(isSeek(10_000, 10_500, 1), true);
+  // Faster playback moves further between frames.
+  assert.equal(isSeek(10_000, 10_700, 2), false);
 });
