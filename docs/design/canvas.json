@@ -1,0 +1,3741 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Account.dc.html": {
+   "expand": "fill",
+   "h": 2140,
+   "is_interactive": true,
+   "page": "full",
+   "title": "帳號設定",
+   "w": 1440,
+   "x": 6360,
+   "y": 7400
+  },
+  "Deck.dc.html": {
+   "expand": "fill",
+   "h": 1450,
+   "is_interactive": true,
+   "page": "full",
+   "title": "編隊與分數計算",
+   "w": 1440,
+   "x": 4240,
+   "y": 5120
+  },
+  "DeckShare.dc.html": {
+   "expand": "fill",
+   "h": 1470,
+   "is_interactive": true,
+   "page": "full",
+   "title": "編隊分享頁",
+   "w": 1440,
+   "x": 0,
+   "y": 7400
+  },
+  "Event.dc.html": {
+   "expand": "fill",
+   "h": 1860,
+   "is_interactive": true,
+   "page": "full",
+   "title": "活動詳情與排名",
+   "w": 1440,
+   "x": 0,
+   "y": 5120
+  },
+  "Gacha.dc.html": {
+   "expand": "fill",
+   "h": 1800,
+   "is_interactive": true,
+   "page": "full",
+   "title": "轉蛋詳情",
+   "w": 1440,
+   "x": 2120,
+   "y": 5120
+  },
+  "Login.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "full",
+   "title": "登入",
+   "w": 1440,
+   "x": 4240,
+   "y": 7400
+  },
+  "Main.dc.html": {
+   "expand": "fill",
+   "h": 2120,
+   "is_interactive": true,
+   "page": "full",
+   "title": "首頁（顯示設定展開）",
+   "w": 1440,
+   "x": 0,
+   "y": 2479
+  },
+  "Mobile.dc.html": {
+   "h": 1500,
+   "is_interactive": true,
+   "page": "full",
+   "title": "行動版首頁",
+   "w": 390,
+   "x": 8480,
+   "y": 7400
+  },
+  "P1About.dc.html": {
+   "expand": "fill",
+   "h": 1160,
+   "is_interactive": true,
+   "page": "about",
+   "title": "關於本站",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  },
+  "P1Cards.dc.html": {
+   "expand": "fill",
+   "h": 2872,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表",
+   "w": 1440,
+   "x": 2120,
+   "y": 0
+  },
+  "P1CardsDark.dc.html": {
+   "expand": "fill",
+   "h": 2872,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表（深色）",
+   "w": 1440,
+   "x": 4240,
+   "y": 0
+  },
+  "P1CardsStates.dc.html": {
+   "expand": "fill",
+   "h": 2000,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表：互動元件與狀態",
+   "w": 1440,
+   "x": 9400,
+   "y": 0
+  },
+  "P1CardsStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 2000,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表：互動元件與狀態（深色）",
+   "w": 1440,
+   "x": 11520,
+   "y": 0
+  },
+  "P1Changelog.dc.html": {
+   "expand": "fill",
+   "h": 1080,
+   "is_interactive": true,
+   "page": "changelog",
+   "title": "頁首、頁尾與資料更新紀錄",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  },
+  "P1Compare.dc.html": {
+   "expand": "fill",
+   "h": 1640,
+   "is_interactive": true,
+   "page": "compare",
+   "title": "卡片並排比較",
+   "w": 1440,
+   "x": 2120,
+   "y": 0
+  },
+  "P1CompareControls.dc.html": {
+   "expand": "fill",
+   "h": 1800,
+   "is_interactive": true,
+   "page": "compare",
+   "title": "比較頁：等級與綻放控制項提案",
+   "w": 1440,
+   "x": 9400,
+   "y": 0
+  },
+  "P1CompareDark.dc.html": {
+   "expand": "fill",
+   "h": 1640,
+   "is_interactive": true,
+   "page": "compare",
+   "title": "卡片並排比較（深色）",
+   "w": 1440,
+   "x": 4240,
+   "y": 0
+  },
+  "P1ConnectFilter.dc.html": {
+   "expand": "fill",
+   "h": 1100,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表（協力範圍篩選展開）",
+   "w": 1440,
+   "x": 23640,
+   "y": 0
+  },
+  "P1Detail.dc.html": {
+   "expand": "fill",
+   "h": 1860,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情",
+   "w": 1440,
+   "x": 2120,
+   "y": 0
+  },
+  "P1DetailDark.dc.html": {
+   "expand": "fill",
+   "h": 1860,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情（深色）",
+   "w": 1440,
+   "x": 4240,
+   "y": 0
+  },
+  "P1Empty.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "篩選沒有結果（卡片列表）",
+   "w": 1440,
+   "x": 27880,
+   "y": 0
+  },
+  "P1Error.dc.html": {
+   "expand": "fill",
+   "h": 800,
+   "is_interactive": true,
+   "page": "error",
+   "title": "資料讀取失敗",
+   "w": 1440,
+   "x": 3640,
+   "y": 0
+  },
+  "P1FilterAttr.dc.html": {
+   "expand": "fill",
+   "h": 820,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表（類型篩選展開）",
+   "w": 1440,
+   "x": 15160,
+   "y": 0
+  },
+  "P1FilterMember.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表（角色篩選展開）",
+   "w": 1440,
+   "x": 19400,
+   "y": 0
+  },
+  "P1FilterRarity.dc.html": {
+   "expand": "fill",
+   "h": 820,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表（稀有度篩選展開）",
+   "w": 1440,
+   "x": 13040,
+   "y": 0
+  },
+  "P1FilterSkill.dc.html": {
+   "expand": "fill",
+   "h": 1400,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表（技能篩選視窗）",
+   "w": 1440,
+   "x": 21520,
+   "y": 0
+  },
+  "P1FilterSpec.dc.html": {
+   "expand": "fill",
+   "h": 820,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表（特化篩選展開）",
+   "w": 1440,
+   "x": 17280,
+   "y": 0
+  },
+  "P1HomeStates.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "home",
+   "title": "首頁：互動元件與狀態",
+   "w": 1440,
+   "x": 9400,
+   "y": 0
+  },
+  "P1HomeStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "home",
+   "title": "首頁：互動元件與狀態（深色）",
+   "w": 1440,
+   "x": 11520,
+   "y": 0
+  },
+  "P1Icon.dc.html": {
+   "expand": "fill",
+   "h": 1790,
+   "is_interactive": true,
+   "page": "shared",
+   "title": "網站與 App 圖示",
+   "w": 1440,
+   "x": 2120,
+   "y": 0
+  },
+  "P1Install.dc.html": {
+   "expand": "fill",
+   "h": 800,
+   "is_interactive": true,
+   "page": "shared",
+   "title": "PWA：可安裝時的頁首",
+   "w": 1440,
+   "x": 4240,
+   "y": 0
+  },
+  "P1LoadingCards.dc.html": {
+   "expand": "fill",
+   "h": 1540,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表載入中",
+   "w": 1440,
+   "x": 5760,
+   "y": 0
+  },
+  "P1LoadingCardsDark.dc.html": {
+   "expand": "fill",
+   "h": 1540,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表載入中（深色）",
+   "w": 1440,
+   "x": 7880,
+   "y": 0
+  },
+  "P1LoadingCompare.dc.html": {
+   "expand": "fill",
+   "h": 1250,
+   "is_interactive": true,
+   "page": "compare",
+   "title": "比較載入中",
+   "w": 1440,
+   "x": 5760,
+   "y": 0
+  },
+  "P1LoadingCompareDark.dc.html": {
+   "expand": "fill",
+   "h": 1250,
+   "is_interactive": true,
+   "page": "compare",
+   "title": "比較載入中（深色）",
+   "w": 1440,
+   "x": 7880,
+   "y": 0
+  },
+  "P1LoadingDetail.dc.html": {
+   "expand": "fill",
+   "h": 1300,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情載入中",
+   "w": 1440,
+   "x": 5760,
+   "y": 0
+  },
+  "P1LoadingDetailDark.dc.html": {
+   "expand": "fill",
+   "h": 1300,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情載入中（深色）",
+   "w": 1440,
+   "x": 7880,
+   "y": 0
+  },
+  "P1LoadingMember.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "member",
+   "title": "成員頁載入中",
+   "w": 1440,
+   "x": 4240,
+   "y": 0
+  },
+  "P1LoadingMemberDark.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "member",
+   "title": "成員頁載入中（深色）",
+   "w": 1440,
+   "x": 6360,
+   "y": 0
+  },
+  "P1LoadingMembers.dc.html": {
+   "expand": "fill",
+   "h": 1018,
+   "is_interactive": true,
+   "page": "members",
+   "title": "成員列表載入中",
+   "w": 1440,
+   "x": 5760,
+   "y": 0
+  },
+  "P1LoadingMembersDark.dc.html": {
+   "expand": "fill",
+   "h": 1018,
+   "is_interactive": true,
+   "page": "members",
+   "title": "成員列表載入中（深色）",
+   "w": 1440,
+   "x": 7880,
+   "y": 0
+  },
+  "P1LoadingParts.dc.html": {
+   "expand": "fill",
+   "h": 3800,
+   "is_interactive": true,
+   "page": "shared",
+   "title": "元件的載入、空、錯誤狀態",
+   "w": 1440,
+   "x": 8480,
+   "y": 0
+  },
+  "P1LoadingPartsDark.dc.html": {
+   "expand": "fill",
+   "h": 3800,
+   "is_interactive": true,
+   "page": "shared",
+   "title": "元件的載入、空、錯誤狀態（深色）",
+   "w": 1440,
+   "x": 10000,
+   "y": 0
+  },
+  "P1Members.dc.html": {
+   "expand": "fill",
+   "h": 1944,
+   "is_interactive": true,
+   "page": "members",
+   "title": "成員列表",
+   "w": 1440,
+   "x": 2120,
+   "y": 0
+  },
+  "P1MembersDark.dc.html": {
+   "expand": "fill",
+   "h": 1944,
+   "is_interactive": true,
+   "page": "members",
+   "title": "成員列表（深色）",
+   "w": 1440,
+   "x": 4240,
+   "y": 0
+  },
+  "P1MembersStates.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "members",
+   "title": "成員列表：互動元件與狀態",
+   "w": 1440,
+   "x": 9400,
+   "y": 0
+  },
+  "P1MembersStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "page": "members",
+   "title": "成員列表：互動元件與狀態（深色）",
+   "w": 1440,
+   "x": 11520,
+   "y": 0
+  },
+  "P1NotFound.dc.html": {
+   "expand": "fill",
+   "h": 800,
+   "is_interactive": true,
+   "page": "error",
+   "title": "找不到頁面（404）",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  },
+  "P1OfflineCached.dc.html": {
+   "expand": "fill",
+   "h": 1900,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "PWA：離線時看過的頁面（卡片詳情）",
+   "w": 1440,
+   "x": 11520,
+   "y": 0
+  },
+  "P1OfflineMissing.dc.html": {
+   "expand": "fill",
+   "h": 800,
+   "is_interactive": true,
+   "page": "error",
+   "title": "PWA：離線時沒存過的頁面",
+   "w": 1440,
+   "x": 5760,
+   "y": 0
+  },
+  "P1OgAbout.dc.html": {
+   "expand": "fill",
+   "h": 1760,
+   "is_interactive": true,
+   "page": "about",
+   "title": "分享預覽：關於本站",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1OgCards.dc.html": {
+   "expand": "fill",
+   "h": 1760,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "分享預覽：卡片列表",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1OgChangelog.dc.html": {
+   "expand": "fill",
+   "h": 1760,
+   "is_interactive": true,
+   "page": "changelog",
+   "title": "分享預覽：資料更新紀錄",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1OgCompare.dc.html": {
+   "expand": "fill",
+   "h": 1760,
+   "is_interactive": true,
+   "page": "compare",
+   "title": "分享預覽：卡片比較",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1OgDetail.dc.html": {
+   "expand": "fill",
+   "h": 2120,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "分享預覽：卡片詳情",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1OgHome.dc.html": {
+   "expand": "fill",
+   "h": 1760,
+   "is_interactive": true,
+   "page": "home",
+   "title": "分享預覽：首頁",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1OgMember.dc.html": {
+   "expand": "fill",
+   "h": 1760,
+   "is_interactive": true,
+   "page": "member",
+   "title": "分享預覽：成員頁",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1OgMembers.dc.html": {
+   "expand": "fill",
+   "h": 1647,
+   "is_interactive": true,
+   "page": "members",
+   "title": "分享預覽：成員列表",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1OgNotFound.dc.html": {
+   "expand": "fill",
+   "h": 1760,
+   "is_interactive": true,
+   "page": "error",
+   "title": "分享預覽：找不到頁面（404）",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1OgSearch.dc.html": {
+   "expand": "fill",
+   "h": 1760,
+   "is_interactive": true,
+   "page": "search",
+   "title": "分享預覽：搜尋",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1Removed.dc.html": {
+   "expand": "fill",
+   "h": 1970,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "已從遊戲移除的卡片（卡片詳情）",
+   "w": 1440,
+   "x": 9400,
+   "y": 0
+  },
+  "P1Settings.dc.html": {
+   "expand": "fill",
+   "h": 800,
+   "is_interactive": true,
+   "page": "shared",
+   "title": "顯示設定展開",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P1ShareMenu.dc.html": {
+   "expand": "fill",
+   "h": 1860,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情：分享選單",
+   "w": 1440,
+   "x": 13640,
+   "y": 0
+  },
+  "P1ShareMenuDark.dc.html": {
+   "expand": "fill",
+   "h": 1860,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情：分享選單（深色）",
+   "w": 1440,
+   "x": 15760,
+   "y": 0
+  },
+  "P1SharePreview.dc.html": {
+   "expand": "fill",
+   "h": 1100,
+   "is_interactive": true,
+   "page": "rules",
+   "title": "分享預覽總則（所有頁面）",
+   "w": 1440,
+   "x": 1880,
+   "y": 0
+  },
+  "P1Sort.dc.html": {
+   "expand": "fill",
+   "h": 820,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表（排序選單展開）",
+   "w": 1440,
+   "x": 25760,
+   "y": 0
+  },
+  "P1Update.dc.html": {
+   "expand": "fill",
+   "h": 800,
+   "is_interactive": true,
+   "page": "shared",
+   "title": "PWA：有新版本",
+   "w": 1440,
+   "x": 6360,
+   "y": 0
+  },
+  "P2LoadingMusic.dc.html": {
+   "expand": "fill",
+   "h": 1589,
+   "is_interactive": true,
+   "page": "music",
+   "title": "音樂列表載入中",
+   "w": 1440,
+   "x": 9400,
+   "y": 0
+  },
+  "P2LoadingMusicDark.dc.html": {
+   "expand": "fill",
+   "h": 1589,
+   "is_interactive": true,
+   "page": "music",
+   "title": "音樂列表載入中（深色）",
+   "w": 1440,
+   "x": 10920,
+   "y": 0
+  },
+  "P2LoadingMusicDetail.dc.html": {
+   "expand": "fill",
+   "h": 4110,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "音樂詳情載入中",
+   "w": 1440,
+   "x": 13624,
+   "y": 0
+  },
+  "P2LoadingMusicDetailDark.dc.html": {
+   "expand": "fill",
+   "h": 4110,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "音樂詳情載入中（深色）",
+   "w": 1440,
+   "x": 15144,
+   "y": 0
+  },
+  "P2Member.dc.html": {
+   "expand": "fill",
+   "h": 1965,
+   "is_interactive": true,
+   "page": "member",
+   "title": "成員頁（加上歌曲區塊：曲目表）",
+   "w": 1440,
+   "x": 2120,
+   "y": 0
+  },
+  "P2MemberStates.dc.html": {
+   "expand": "fill",
+   "h": 1997,
+   "is_interactive": true,
+   "page": "member",
+   "title": "成員頁：互動元件與狀態（歌曲排序）",
+   "w": 1440,
+   "x": 7880,
+   "y": 0
+  },
+  "P2Music.dc.html": {
+   "expand": "fill",
+   "h": 2716,
+   "is_interactive": true,
+   "page": "music",
+   "title": "音樂列表",
+   "w": 1440,
+   "x": 2120,
+   "y": 0
+  },
+  "P2MusicChartDownload.dc.html": {
+   "expand": "fill",
+   "h": 1573,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "譜面：儲存完整譜面（輸出圖片）",
+   "w": 2944,
+   "x": 10000,
+   "y": 0
+  },
+  "P2MusicChartExamples.dc.html": {
+   "expand": "fill",
+   "h": 5447,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "音樂詳情：譜面範例（特殊情況）",
+   "w": 1440,
+   "x": 7880,
+   "y": 0
+  },
+  "P2MusicDark.dc.html": {
+   "expand": "fill",
+   "h": 2716,
+   "is_interactive": true,
+   "page": "music",
+   "title": "音樂列表（深色）",
+   "w": 1440,
+   "x": 4240,
+   "y": 0
+  },
+  "P2MusicDetail.dc.html": {
+   "expand": "fill",
+   "h": 4768,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "音樂詳情",
+   "w": 1440,
+   "x": 2120,
+   "y": 0
+  },
+  "P2MusicDetailDark.dc.html": {
+   "expand": "fill",
+   "h": 4768,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "音樂詳情（深色）",
+   "w": 1440,
+   "x": 4240,
+   "y": 0
+  },
+  "P2MusicDetailEffPropHover.dc.html": {
+   "expand": "fill",
+   "h": 939,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "音樂詳情：得分效率 hover 計算說明",
+   "w": 1440,
+   "x": 5760,
+   "y": 0
+  },
+  "P2MusicDetailPlayStates.dc.html": {
+   "expand": "fill",
+   "h": 2071,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "音樂詳情：譜面播放狀態",
+   "w": 1440,
+   "x": 20304,
+   "y": 0
+  },
+  "P2MusicDetailPlayStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 2071,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "音樂詳情：譜面播放狀態（深色）",
+   "w": 1440,
+   "x": 22424,
+   "y": 0
+  },
+  "P2MusicDetailStates.dc.html": {
+   "expand": "fill",
+   "h": 6400,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "音樂詳情：互動元件與狀態",
+   "w": 1440,
+   "x": 16664,
+   "y": 0
+  },
+  "P2MusicDetailStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 6400,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "音樂詳情：互動元件與狀態（深色）",
+   "w": 1440,
+   "x": 18784,
+   "y": 0
+  },
+  "P2MusicFilters.dc.html": {
+   "expand": "fill",
+   "h": 2697,
+   "is_interactive": true,
+   "page": "music",
+   "title": "音樂列表：篩選、排序、顯示",
+   "w": 1440,
+   "x": 5760,
+   "y": 0
+  },
+  "P2MusicFiltersDark.dc.html": {
+   "expand": "fill",
+   "h": 2697,
+   "is_interactive": true,
+   "page": "music",
+   "title": "音樂列表：篩選、排序、顯示（深色）",
+   "w": 1440,
+   "x": 7880,
+   "y": 0
+  },
+  "P2MusicStates.dc.html": {
+   "expand": "fill",
+   "h": 5359,
+   "is_interactive": true,
+   "page": "music",
+   "title": "音樂列表：互動元件與狀態",
+   "w": 1440,
+   "x": 12440,
+   "y": 0
+  },
+  "P2MusicStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 5359,
+   "is_interactive": true,
+   "page": "music",
+   "title": "音樂列表：互動元件與狀態（深色）",
+   "w": 1440,
+   "x": 14560,
+   "y": 0
+  },
+  "P2OgMusic.dc.html": {
+   "expand": "fill",
+   "h": 1760,
+   "is_interactive": true,
+   "page": "music",
+   "title": "分享預覽：音樂列表",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P2OgMusicDetail.dc.html": {
+   "expand": "fill",
+   "h": 1760,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "分享預覽：音樂詳情",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P3EventDetail.dc.html": {
+   "expand": "fill",
+   "h": 3903,
+   "is_interactive": true,
+   "page": "p3",
+   "title": "活動詳情（焦點活動）",
+   "w": 1440,
+   "x": 0,
+   "y": 2640
+  },
+  "P3Events.dc.html": {
+   "expand": "fill",
+   "h": 2357,
+   "is_interactive": true,
+   "page": "p3",
+   "title": "活動列表",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "Profile.dc.html": {
+   "expand": "fill",
+   "h": 960,
+   "is_interactive": true,
+   "page": "full",
+   "title": "個人頁",
+   "w": 1440,
+   "x": 2120,
+   "y": 7400
+  },
+  "P2Home.dc.html": {
+   "expand": "fill",
+   "h": 1441,
+   "is_interactive": true,
+   "page": "home",
+   "title": "首頁（加上新歌曲）",
+   "w": 1440,
+   "x": 2120,
+   "y": 0
+  },
+  "P2HomeDark.dc.html": {
+   "expand": "fill",
+   "h": 1441,
+   "is_interactive": true,
+   "page": "home",
+   "title": "首頁（深色）",
+   "w": 1440,
+   "x": 4240,
+   "y": 0
+  },
+  "P2LoadingHome.dc.html": {
+   "expand": "fill",
+   "h": 1365,
+   "is_interactive": true,
+   "page": "home",
+   "title": "首頁載入中",
+   "w": 1440,
+   "x": 5760,
+   "y": 0
+  },
+  "P2LoadingHomeDark.dc.html": {
+   "expand": "fill",
+   "h": 1365,
+   "is_interactive": true,
+   "page": "home",
+   "title": "首頁載入中（深色）",
+   "w": 1440,
+   "x": 7880,
+   "y": 0
+  },
+  "P2HomeStates.dc.html": {
+   "expand": "fill",
+   "h": 1723,
+   "is_interactive": true,
+   "page": "home",
+   "title": "首頁：新歌曲互動與狀態",
+   "w": 1440,
+   "x": 13040,
+   "y": 0
+  },
+  "P2HomeStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 1723,
+   "is_interactive": true,
+   "page": "home",
+   "title": "首頁：新歌曲互動與狀態（深色）",
+   "w": 1440,
+   "x": 15160,
+   "y": 0
+  },
+  "P2Search.dc.html": {
+   "expand": "fill",
+   "h": 1378,
+   "is_interactive": true,
+   "page": "search",
+   "title": "搜尋建議與搜尋結果頁（加上歌曲）",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  },
+  "P2SearchDark.dc.html": {
+   "expand": "fill",
+   "h": 1378,
+   "is_interactive": true,
+   "page": "search",
+   "title": "搜尋建議與搜尋結果頁（深色）",
+   "w": 1440,
+   "x": 3640,
+   "y": 0
+  },
+  "P2LoadingSearch.dc.html": {
+   "expand": "fill",
+   "h": 1326,
+   "is_interactive": true,
+   "page": "search",
+   "title": "搜尋載入中",
+   "w": 1440,
+   "x": 5160,
+   "y": 0
+  },
+  "P2LoadingSearchDark.dc.html": {
+   "expand": "fill",
+   "h": 1326,
+   "is_interactive": true,
+   "page": "search",
+   "title": "搜尋載入中（深色）",
+   "w": 1440,
+   "x": 7280,
+   "y": 0
+  },
+  "P2SearchStates.dc.html": {
+   "expand": "fill",
+   "h": 1400,
+   "is_interactive": true,
+   "page": "search",
+   "title": "搜尋：互動元件與狀態",
+   "w": 1440,
+   "x": 8800,
+   "y": 0
+  },
+  "P2SearchStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 1400,
+   "is_interactive": true,
+   "page": "search",
+   "title": "搜尋：互動元件與狀態（深色）",
+   "w": 1440,
+   "x": 10920,
+   "y": 0
+  },
+  "P1NavPending.dc.html": {
+   "expand": "fill",
+   "h": 1897,
+   "is_interactive": true,
+   "page": "shared",
+   "title": "換頁等待中的進度條",
+   "w": 1440,
+   "x": 12720,
+   "y": 0
+  },
+  "P1NavPendingDark.dc.html": {
+   "expand": "fill",
+   "h": 1897,
+   "is_interactive": true,
+   "page": "shared",
+   "title": "換頁等待中的進度條（深色）",
+   "w": 1440,
+   "x": 14840,
+   "y": 0
+  },
+  "P1DetailVoiceStates.dc.html": {
+   "expand": "fill",
+   "h": 1946,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情：語音播放的狀態",
+   "w": 1440,
+   "x": 17280,
+   "y": 0
+  },
+  "P1DetailVoiceStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 1946,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情：語音播放的狀態（深色）",
+   "w": 1440,
+   "x": 19400,
+   "y": 0
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-10T14:51:00Z",
+  "v": 1
+ },
+ "designSystems": [
+  {
+   "copiedAt": "2026-12-10T14:50:35Z",
+   "namespace": "holodori",
+   "title": "holodori Design System",
+   "version": "1796913897-b36f"
+  }
+ ],
+ "launch": {
+  "page": "home",
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "p1home-spec-1",
+  "p1home-spec-2",
+  "p1home-spec-3",
+  "p1home-spec-4",
+  "p1home-spec-5",
+  "p1settings-spec-1",
+  "p1settings-spec-2",
+  "p1settings-spec-3",
+  "p1settings-spec-4",
+  "p1search-spec-1",
+  "p1search-spec-2",
+  "p1search-spec-3",
+  "p1search-spec-4",
+  "p1search-spec-5",
+  "p1changelog-spec-1",
+  "p1changelog-spec-2",
+  "p1changelog-spec-3",
+  "p1changelog-spec-4",
+  "p1changelog-spec-5",
+  "p1changelog-spec-6",
+  "p1changelog-spec-7",
+  "p1changelog-spec-8",
+  "p1cards-spec-1",
+  "p1cards-spec-2",
+  "p1cards-spec-3",
+  "p1cards-spec-4",
+  "p1cards-spec-5",
+  "p1cards-spec-6",
+  "p1cards-spec-7",
+  "p1compare-spec-1",
+  "p1compare-spec-2",
+  "p1compare-spec-3",
+  "p1compare-spec-4",
+  "p1compare-spec-5",
+  "p1compare-spec-6",
+  "p1detail-spec-1",
+  "p1detail-spec-2",
+  "p1detail-spec-3",
+  "p1detail-spec-4",
+  "p1detail-spec-5",
+  "p1detail-spec-6",
+  "p1detail-spec-7",
+  "p1detail-spec-8",
+  "p1member-spec-1",
+  "p1member-spec-2",
+  "p1member-spec-3",
+  "p1member-spec-4",
+  "p1member-spec-5",
+  "r1",
+  "main-spec-1",
+  "main-spec-2",
+  "main-spec-3",
+  "main-spec-4",
+  "main-spec-5",
+  "main-spec-6",
+  "main-spec-7",
+  "main-spec-8",
+  "r3",
+  "event-spec-1",
+  "event-spec-2",
+  "event-spec-3",
+  "event-spec-4",
+  "event-spec-5",
+  "event-spec-6",
+  "event-spec-7",
+  "gacha-spec-1",
+  "gacha-spec-2",
+  "gacha-spec-3",
+  "gacha-spec-4",
+  "deck-spec-1",
+  "deck-spec-2",
+  "deck-spec-3",
+  "deck-spec-4",
+  "deck-spec-5",
+  "deck-spec-6",
+  "r4",
+  "deckshare-spec-1",
+  "deckshare-spec-2",
+  "deckshare-spec-3",
+  "deckshare-spec-4",
+  "deckshare-spec-5",
+  "profile-spec-1",
+  "profile-spec-2",
+  "login-spec-1",
+  "account-spec-1",
+  "account-spec-2",
+  "account-spec-3",
+  "account-spec-4",
+  "account-spec-5",
+  "mobile-spec-1",
+  "mobile-spec-2",
+  "mobile-spec-3",
+  "p1notfound-spec-1",
+  "p1error-spec-1",
+  "p1removed-spec-1",
+  "p1empty-spec-1",
+  "p1install-spec-1",
+  "p1update-spec-1",
+  "p1offlinecached-spec-1",
+  "p1offlinemissing-spec-1",
+  "p1offlinemissing-spec-2",
+  "p1connectfilter-spec-1",
+  "p1connectfilter-spec-2",
+  "p1connectfilter-spec-3",
+  "p1filterrarity-spec-1",
+  "p1filterrarity-spec-2",
+  "p1filterrarity-spec-3",
+  "p1filterattr-spec-1",
+  "p1filterattr-spec-2",
+  "p1filterattr-spec-3",
+  "p1filterspec-spec-1",
+  "p1filterspec-spec-2",
+  "p1filterspec-spec-3",
+  "p1filtermember-spec-1",
+  "p1filtermember-spec-2",
+  "p1filtermember-spec-3",
+  "p1filtermember-spec-4",
+  "p1filterskill-spec-1",
+  "p1filterskill-spec-2",
+  "p1filterskill-spec-3",
+  "p1filterskill-spec-4",
+  "p1filterskill-spec-5",
+  "p1filterskill-spec-6",
+  "p1filterskill-spec-7",
+  "p1sort-spec-1",
+  "p1sort-spec-2",
+  "p1sort-spec-3",
+  "p1about-spec-1",
+  "p1about-spec-2",
+  "p1about-spec-3",
+  "p1about-spec-4",
+  "p1about-spec-5",
+  "p1icon-spec-1",
+  "p1icon-spec-2",
+  "p1icon-spec-3",
+  "p1icon-spec-4",
+  "p1dark-spec-1",
+  "p1dark-spec-2",
+  "p1loadingcards-spec-1",
+  "p1loadingcards-spec-2",
+  "p1loadingcards-spec-3",
+  "p1loadingdetail-spec-1",
+  "p1loadingdetail-spec-2",
+  "p1loadingdetail-spec-3",
+  "p1loadinghome-spec-1",
+  "p1loadingmembers-spec-1",
+  "p1loadingmember-spec-1",
+  "p1loadingmember-spec-2",
+  "p1loadingcompare-spec-1",
+  "p1loadingsearch-spec-1",
+  "p1loadingsearch-spec-2",
+  "p1loadingdark-spec-1",
+  "rules-loading",
+  "p1loadingparts-spec-1",
+  "p1loadingparts-spec-2",
+  "p1loadingparts-spec-3",
+  "p1loadingparts-spec-4",
+  "p1loadingparts-spec-5",
+  "p1loadingparts-spec-6",
+  "p1loadingparts-spec-7",
+  "p1sharepreview-spec-1",
+  "p1oghome-spec-1",
+  "p1ogdetail-spec-1",
+  "p1ogmember-spec-1",
+  "p1ogcompare-spec-1",
+  "p1row-01",
+  "p1row-02",
+  "p1row-03",
+  "p1row-04",
+  "p1row-05",
+  "p1row-06",
+  "p1row-07",
+  "p1row-08",
+  "p1row-09",
+  "p1row-10",
+  "p1row-11",
+  "p1ogcards-spec-1",
+  "p1sharemenu-spec-1",
+  "p1sharemenu-spec-2",
+  "p1sharemenu-spec-3",
+  "p1shared-workflow",
+  "rules-title",
+  "p2data-1",
+  "p2musicdetail-spec-1",
+  "p2musicdetail-spec-2",
+  "p2musicdetail-spec-3",
+  "p2musicdetail-spec-4",
+  "p2musicdetail-spec-5",
+  "p2musicdetail-spec-6",
+  "p2musicdetail-spec-7",
+  "p2ogmusic-spec-1",
+  "p2ogmusicdetail-spec-1",
+  "p2membersongs-spec-1",
+  "p2memberstates-spec-1",
+  "p2row-00",
+  "p2row-01",
+  "p2row-02",
+  "p2music-spec-1",
+  "p2music-spec-2",
+  "p2music-spec-3",
+  "p2music-spec-4",
+  "p2music-spec-5",
+  "p2musicchart-spec-4",
+  "p2musicstates-spec-3",
+  "p2musicstates-play",
+  "p2musicdetailstates-spec-1",
+  "p2musicdetailstates-spec-2",
+  "p2musicdetailstates-spec-3",
+  "p2musicfilters-spec-1",
+  "p2musicfilters-spec-2",
+  "p2musicfilters-spec-3",
+  "p2musicfilters-spec-4",
+  "p2musicfilters-spec-5",
+  "p2musicfilters-spec-6",
+  "p2musicfilters-spec-7",
+  "p2musicfilters-spec-8",
+  "p2musicfilters-spec-9",
+  "p2musicfilters-spec-11",
+  "p2musicfilters-spec-10",
+  "p2data-2",
+  "p1cardsstates-spec-1",
+  "p1members-spec-1",
+  "p1members-spec-2",
+  "p1membersstates-spec-1",
+  "p1home-spec-6",
+  "p1homestates-spec-1",
+  "p1ogmembers-spec-1",
+  "p2musicchart-examples",
+  "rules-datetime",
+  "p2musicdetail-spec-8",
+  "p2musicdetail-spec-9",
+  "p2musicchartdownload-spec-1",
+  "p2musicdetailstates-spec-4",
+  "p2musicdetailstates-spec-5",
+  "p2musicdetailstates-spec-6",
+  "p2musicdetail-spec-10",
+  "p2musicdetail-spec-11",
+  "p2musicdetail-effprop-hover-1",
+  "p2musicdetailstates-spec-7",
+  "p2musicdetail-spec-12",
+  "p2musicdetailplaystates-spec-1",
+  "p2musicstates-eff",
+  "p2musicstates-effon",
+  "p2musicstates-effdiff",
+  "p2musicstates-effsort",
+  "p3events-data",
+  "p3events-spec-1",
+  "p3events-spec-2",
+  "p3events-spec-3",
+  "p3events-spec-4",
+  "p3events-spec-5",
+  "p3eventdetail-data",
+  "p3eventdetail-spec-1",
+  "p3eventdetail-spec-2",
+  "p3eventdetail-spec-3",
+  "p3eventdetail-spec-4",
+  "p3eventdetail-spec-5",
+  "p3eventdetail-spec-6",
+  "p3eventdetail-spec-7",
+  "rules-links",
+  "p2home-spec-7",
+  "p2home-spec-1",
+  "p2loadinghome-spec-1",
+  "p2homestates-spec-1",
+  "p2search-spec-1",
+  "p2search-spec-2",
+  "p2loadingsearch-spec-1",
+  "p2searchstates-spec-1",
+  "p1navpending-spec-1",
+  "p1detailvoice-spec-1"
+ ],
+ "notes": {
+  "account-spec-1": {
+   "fill": "blue",
+   "page": "full",
+   "text": "1｜顯示設定\n• 與頁首的顯示設定是同一組，只存在 cookie，不送到伺服器。",
+   "w": 520,
+   "x": 7880,
+   "y": 7420
+  },
+  "account-spec-2": {
+   "fill": "blue",
+   "page": "full",
+   "text": "2｜個人頁設定\n• PATCH /api/v1/me。\n• handle 輸入時檢查格式與是否可用（停止輸入 300ms 後查詢），保留字不能使用。",
+   "w": 520,
+   "x": 7880,
+   "y": 7481
+  },
+  "account-spec-3": {
+   "fill": "blue",
+   "page": "full",
+   "text": "3｜我的編隊\n• GET /api/v1/me/decks；每份可切換公開或私人、刪除。",
+   "w": 520,
+   "x": 7880,
+   "y": 7582
+  },
+  "account-spec-4": {
+   "fill": "blue",
+   "page": "full",
+   "text": "4｜資料與隱私\n• 下載：POST /api/v1/me/export，產生 JSON 檔下載。\n• 刪除帳號：DELETE /api/v1/me，30 天內可復原，之後個人頁與分享連結一起失效。",
+   "w": 520,
+   "x": 7880,
+   "y": 7643
+  },
+  "account-spec-5": {
+   "fill": "blue",
+   "page": "full",
+   "text": "5｜登出\n• 刪除伺服器上的 session 並清除 cookie，回到首頁。",
+   "w": 520,
+   "x": 7880,
+   "y": 7744
+  },
+  "deck-spec-1": {
+   "fill": "blue",
+   "page": "full",
+   "text": "1｜工具分頁\n• 編隊與分數、技能樹規劃、活動 Pt 效率、我的卡片盒，各自有網址，例如 /tools/deck。",
+   "w": 520,
+   "x": 5760,
+   "y": 5120
+  },
+  "deck-spec-2": {
+   "fill": "blue",
+   "page": "full",
+   "text": "2｜歌曲與活動加成\n• 選歌與難度；「套用活動加成」可選進行中或過去的活動，加成來自 master。\n• 從活動頁的「用加成卡片編隊」進來時預先帶入。",
+   "w": 520,
+   "x": 5760,
+   "y": 5201
+  },
+  "deck-spec-3": {
+   "fill": "blue",
+   "page": "full",
+   "text": "3｜隊伍\n• 點空格開卡片選擇器；可拖曳換位置，第一格是隊長。\n• 「自動推薦」依目前歌曲與加成，在前端用 Web Worker 搜尋較好的組合；登入後可限定只用我的卡片盒。\n• 每張卡可設定等級與綻放階段。",
+   "w": 520,
+   "x": 5760,
+   "y": 5302
+  },
+  "deck-spec-4": {
+   "fill": "blue",
+   "page": "full",
+   "text": "4｜計算結果\n• 分數公式寫在前後端共用的套件裡，在前端計算，不打 API。\n• 預估分數標示為估計值；公式依據寫在說明連結裡。",
+   "w": 520,
+   "x": 5760,
+   "y": 5424
+  },
+  "deck-spec-5": {
+   "fill": "blue",
+   "page": "full",
+   "text": "5｜儲存編隊\n• 已登入：POST /api/v1/decks（修改時 PUT）。\n• 未登入：先存在 localStorage 草稿，登入後詢問是否上傳。",
+   "w": 520,
+   "x": 5760,
+   "y": 5505
+  },
+  "deck-spec-6": {
+   "fill": "blue",
+   "page": "full",
+   "text": "6｜分享連結\n• 儲存後產生 /decks/{shareId}。私人編隊沒有分享連結。",
+   "w": 520,
+   "x": 5760,
+   "y": 5586
+  },
+  "deckshare-spec-1": {
+   "fill": "blue",
+   "page": "full",
+   "text": "1｜複製到我的編隊\n• POST /api/v1/decks/{shareId}/copy，在自己的帳號建立一份副本。\n• 未登入先導向登入，回來後完成複製。",
+   "w": 520,
+   "x": 1520,
+   "y": 7400
+  },
+  "deckshare-spec-2": {
+   "fill": "blue",
+   "page": "full",
+   "text": "2｜編隊說明\n• 作者寫的純文字，保留換行，不解析 HTML 或 Markdown，最多 500 字。",
+   "w": 520,
+   "x": 1520,
+   "y": 7481
+  },
+  "deckshare-spec-3": {
+   "fill": "blue",
+   "page": "full",
+   "text": "3｜隊伍數值\n• 用目前選的遊戲資料版本重新計算，計算方式與編隊工具相同。",
+   "w": 520,
+   "x": 1520,
+   "y": 7562
+  },
+  "deckshare-spec-4": {
+   "fill": "blue",
+   "page": "full",
+   "text": "4｜資料版本提示\n• 比對編隊建立時記錄的 masterVersion 與目前版本，有差異時顯示；卡片數值有變動時在卡片上標出。",
+   "w": 520,
+   "x": 1520,
+   "y": 7623
+  },
+  "deckshare-spec-5": {
+   "fill": "blue",
+   "page": "full",
+   "text": "5｜作者的其他編隊\n• GET /api/v1/users/{handle}/decks，只列公開編隊。",
+   "w": 520,
+   "x": 1520,
+   "y": 7704
+  },
+  "event-spec-1": {
+   "fill": "blue",
+   "page": "full",
+   "text": "1｜活動時程\n• 資料：master 的活動資料（開始、結束、排名公布 aggregatedRankingRevealStartTime、兌換所截止）為主；master 已移除的舊活動改讀 archive。\n• 比例尺從活動開始日 00:00 到最後一個時間點的隔天，每天一條格線；橫條長度 = 實際時長。\n• 「現在」以伺服器時間為準（SSR 輸出，前端每分鐘更新一次），橫條已過去的部分填色。\n• 時間顯示使用者瀏覽器所在時區，並在標題旁寫出時區。\n• 活動結束後「現在」線移到最右或隱藏，各條都填滿。",
+   "w": 520,
+   "x": 1520,
+   "y": 5120
+  },
+  "event-spec-2": {
+   "fill": "blue",
+   "page": "full",
+   "text": "2｜狀態與剩餘時間\n• 狀態由時間推導：未開始 → 進行中 → 統計中 → 已結束。不另外存。\n• 剩餘時間每分鐘更新；小於 1 天時顯示到分鐘，結束後改顯示「已結束」與結束日期。",
+   "w": 520,
+   "x": 1520,
+   "y": 5343
+  },
+  "event-spec-3": {
+   "fill": "blue",
+   "page": "full",
+   "text": "3｜用加成卡片編隊\n• 前往編隊工具 /deck?event={id}，預先套用本活動的加成條件。\n• 候選卡片依加成率排序；登入後可用自己的持有卡片過濾（持有資料存在使用者自己的編隊資料，不驗證）。",
+   "w": 520,
+   "x": 1520,
+   "y": 5444
+  },
+  "event-spec-4": {
+   "fill": "blue",
+   "page": "full",
+   "text": "4｜加入行事曆\n• 在前端產生 .ics 檔下載，不經過伺服器。\n• 包含活動期間、排名公布、兌換所截止三個事件，標題帶活動名稱。",
+   "w": 520,
+   "x": 1520,
+   "y": 5545
+  },
+  "event-spec-5": {
+   "fill": "blue",
+   "page": "full",
+   "text": "5｜活動 Pt 加成\n• 資料：master 的活動加成表（特定卡片、成員、稀有度 × 綻放階段）。\n• 卡名連到卡片詳情；稀有度列依綻放 1 到 5 列出。\n• 依加成類型分組，同類依加成率由高到低。",
+   "w": 520,
+   "x": 1520,
+   "y": 5626
+  },
+  "event-spec-6": {
+   "fill": "blue",
+   "page": "full",
+   "text": "6｜排名邊界表\n• 資料：GET /api/v1/events/{id}/rankings/latest 回傳最新快照 id，再取 immutable 的快照內容（CDN 快取）。\n• 更新：頁面開著時訂閱 SSE /events/{id}/rankings/stream，收到新快照 id 才重新抓；SSE 不能用時每 30 秒輪詢；分頁在背景時斷線。\n• 「1 小時增幅」= 最新快照減 60 分鐘前的快照。「預測最終」用最近 6 小時的速度線性外推，旁邊標「估計」。\n• 「活動 Pt／歌曲最高分」切換排名類型；遊戲不公開排名的活動顯示上方說明，不顯示表格。\n• 「重新整理」只重抓 latest，不直接打遊戲 API。",
+   "w": 520,
+   "x": 1520,
+   "y": 5727
+  },
+  "event-spec-7": {
+   "fill": "blue",
+   "page": "full",
+   "text": "7｜邊界走勢圖\n• 資料：GET /api/v1/events/{id}/rankings/series?type=，活動期間每分鐘一點，結束後為每小時一點。\n• 用 uPlot 繪製（輕量、資料點多也順），x 軸時間、y 軸 Pt，每個名次一條線；滑過顯示該時間點各名次數值。\n• 圖例可點擊隱藏某一條線。",
+   "w": 520,
+   "x": 1520,
+   "y": 5950
+  },
+  "gacha-spec-1": {
+   "fill": "blue",
+   "page": "full",
+   "text": "1｜遊戲公告原文\n• 連到 archive 保存的官方公告網址，開新分頁。",
+   "w": 520,
+   "x": 3640,
+   "y": 5120
+  },
+  "gacha-spec-2": {
+   "fill": "blue",
+   "page": "full",
+   "text": "2｜PICK UP 卡片\n• 資料：master 的轉蛋資料；卡片外觀與卡片列表同一個元件。",
+   "w": 520,
+   "x": 3640,
+   "y": 5181
+  },
+  "gacha-spec-3": {
+   "fill": "blue",
+   "page": "full",
+   "text": "3｜稀有度機率\n• 資料：master 的機率表，一般欄位與 10 連保底欄位分開列。",
+   "w": 520,
+   "x": 3640,
+   "y": 5242
+  },
+  "gacha-spec-4": {
+   "fill": "blue",
+   "page": "full",
+   "text": "4｜抽到機率計算\n• 純前端計算：以 1 −（1 − p）ⁿ 估算，並把 10 連保底欄位算進去。\n• 目標卡片可選這個轉蛋的任一 PICK UP 卡；改抽數時即時更新。",
+   "w": 520,
+   "x": 3640,
+   "y": 5303
+  },
+  "login-spec-1": {
+   "fill": "blue",
+   "page": "full",
+   "text": "1｜Google 登入\n• OAuth 2.0 Authorization Code + PKCE，只要 openid scope。\n• 登入成功後回到原本的頁面；return_to 只接受站內路徑，避免被導向外站。\n• 建立 session，存在 HttpOnly cookie。",
+   "w": 520,
+   "x": 5760,
+   "y": 7400
+  },
+  "main-spec-1": {
+   "fill": "blue",
+   "page": "full",
+   "text": "1｜頁首搜尋\n• 每一頁都有。按 / 也能聚焦。\n• 輸入後展開下拉建議，卡片、歌曲、成員各最多 5 筆，用前端搜尋索引（與卡片列表同一份），不打 API。\n• 上下鍵選擇、Enter 開啟選中的項目；沒有選中時 Enter 前往 /search?q= 完整結果頁。\n• 輸入法組字完成才搜尋；Esc 關閉下拉。",
+   "w": 520,
+   "x": 1520,
+   "y": 2479
+  },
+  "main-spec-2": {
+   "fill": "blue",
+   "page": "full",
+   "text": "2｜顯示設定選單\n• 介面語言改網址第一段 siteLocale，遊戲資料語言改第二段 gameLocale；切換後停在同一頁。\n• 顏色模式、布景成員、上次選的語系存在瀏覽器 cookie，不需要登入、不送到伺服器；SSR 讀 cookie 輸出 data-theme，避免閃爍。\n• 布景成員清單由 Character／CharacterGrouping 推導，可搜尋、依期別分組；已從遊戲移除的成員排在最後。\n• 點選即套用，不需要確認；點外面或 Esc 關閉。",
+   "w": 520,
+   "x": 1520,
+   "y": 2641
+  },
+  "main-spec-3": {
+   "fill": "blue",
+   "page": "full",
+   "text": "3｜首頁大搜尋框\n• 行為同頁首搜尋，另外也比對技能效果描述。\n• 下方的快速連結（5★ 卡片、即將推出的歌曲等）是預設好篩選條件的列表網址。",
+   "w": 520,
+   "x": 1520,
+   "y": 2823
+  },
+  "main-spec-4": {
+   "fill": "blue",
+   "page": "full",
+   "text": "4｜進行中的活動與轉蛋\n• 資料：master 的活動與轉蛋，依「現在」落在期間內篩選。\n• 頁面邊緣快取 60 秒，另外前端也用時間判斷，過期的項目即使在快取裡也不顯示。\n• 剩餘時間每分鐘更新。",
+   "w": 520,
+   "x": 1520,
+   "y": 2924
+  },
+  "main-spec-5": {
+   "fill": "blue",
+   "page": "full",
+   "text": "5｜成員生日\n• 資料：Character 的生日欄位。顯示前後 7 天內的成員，依使用者時區計算「還有幾天」。\n• 當天生日的成員加上醒目標示。",
+   "w": 520,
+   "x": 1520,
+   "y": 3046
+  },
+  "main-spec-6": {
+   "fill": "blue",
+   "page": "full",
+   "text": "6｜遊戲公告\n• 資料：版本偵測工作抓到的遊戲公告，寫入 archive 後由 game-data 建置帶出。\n• 顯示最新 5 則；點擊開公告內容，原文連結開新分頁。",
+   "w": 520,
+   "x": 1520,
+   "y": 3147
+  },
+  "main-spec-7": {
+   "fill": "blue",
+   "page": "full",
+   "text": "7｜新卡片\n• 顯示 master 中最新發行日的所有卡片（同一天上架的那一批，張數不固定），依稀有度高到低、再依卡片 id 排序；卡片外觀與卡片列表相同的元件。\n• 標題旁以灰字顯示這批的發行日與張數（例如「12/06 上架・8 張」）。\n• 只排一列、向右延伸：卡片寬 300px，超出畫面的部分橫向捲動並對齊卡片邊緣；標題列右側的左右箭頭一次捲動一個畫面寬（全部放得下時不顯示），觸控與觸控板可直接滑動。",
+   "w": 520,
+   "x": 1520,
+   "y": 3248
+  },
+  "main-spec-8": {
+   "fill": "blue",
+   "page": "full",
+   "text": "8｜近期分享的編隊\n• 資料：GET /api/v1/decks?sort=recent&limit=6，只含公開編隊，邊緣快取 60 秒。\n• 點擊前往 /decks/{shareId}。",
+   "w": 520,
+   "x": 1520,
+   "y": 3430
+  },
+  "mobile-spec-1": {
+   "fill": "blue",
+   "page": "full",
+   "text": "1｜搜尋\n• 點擊後開全螢幕搜尋，行為同桌機版頁首搜尋。",
+   "w": 520,
+   "x": 8950,
+   "y": 7400
+  },
+  "mobile-spec-2": {
+   "fill": "blue",
+   "page": "full",
+   "text": "2｜進行中\n• 橫向捲動的活動與轉蛋橫幅，可左右滑動。",
+   "w": 520,
+   "x": 8950,
+   "y": 7461
+  },
+  "mobile-spec-3": {
+   "fill": "blue",
+   "page": "full",
+   "text": "3｜底部導覽列\n• 首頁、卡片、歌曲、工具、我的。未登入時「我的」先導向登入。",
+   "w": 520,
+   "x": 8950,
+   "y": 7522
+  },
+  "p1about-spec-1": {
+   "fill": "blue",
+   "page": "about",
+   "text": "1｜關於本站頁\n• /{siteLocale}/about，靜態頁面，建置時產生（SSG）；內容是 repo 裡的 Markdown，依介面語言各一份，沒有翻譯時顯示英文。\n• 右側目錄由標題自動產生，捲動時標示目前段落；手機版目錄收在標題下方。",
+   "w": 520,
+   "x": 3040,
+   "y": 0
+  },
+  "p1about-spec-2": {
+   "fill": "blue",
+   "page": "about",
+   "text": "2｜網站介紹\n• 一兩句說明網站用途。",
+   "w": 520,
+   "x": 3040,
+   "y": 137
+  },
+  "p1about-spec-3": {
+   "fill": "blue",
+   "page": "about",
+   "text": "3｜非官方聲明與著作權\n• 固定文字，頁尾的著作權短句連到這一段。",
+   "w": 520,
+   "x": 3040,
+   "y": 214
+  },
+  "p1about-spec-4": {
+   "fill": "blue",
+   "page": "about",
+   "text": "4｜資料來源與更新\n• 「通常在更新後一小時內」依版本偵測排程與建置時間寫成；排程改動時同步修改。\n• 資料更新紀錄連到 /changelog。遊戲語言清單來自 GET /api/v1/meta。",
+   "w": 520,
+   "x": 3040,
+   "y": 291
+  },
+  "p1about-spec-5": {
+   "fill": "blue",
+   "page": "about",
+   "text": "5｜加到主畫面\n• iOS 沒有 beforeinstallprompt，頁首不會出現安裝按鈕，所以在這裡說明步驟。已安裝（standalone）時這一段照樣顯示。",
+   "w": 520,
+   "x": 3040,
+   "y": 408
+  },
+  "p1cards-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜搜尋框\n• 輸入即篩選，不需按 Enter；停止輸入 150ms 後執行。中文、日文輸入法組字中不觸發，組字完成（compositionend）才搜尋。\n• 比對範圍：卡名、角色名、服裝名、技能描述。所有遊戲語言的名稱都在索引內，例如在繁中頁輸入日文卡名也找得到。\n• 索引由 game-data 建置時產生（每個遊戲語言一份），經 GET /api/v1/search-index?mv= 提供、依版本永久快取；前端用 MiniSearch 載入，輸入時不打 API。\n• 與篩選條件是 AND。結果依目前排序顯示，不另外做相關度排序。\n• 關鍵字寫進網址 ?q=（replaceState，不新增歷史紀錄），可直接分享；canonical 仍指向列表本身。\n• Esc 或右側 ✕ 清空。沒有結果時顯示「找不到符合的卡片」與「清除所有條件」按鈕。",
+   "w": 520,
+   "x": 3640,
+   "y": 0
+  },
+  "p1cards-spec-2": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "2｜篩選 chip\n• 每個 chip 點開是 popover（手機版改為底部抽屜），選項都是多選、點了立即套用，沒有確認按鈕。\n• 選項來自 game-data 的列舉與 Character／CharacterGrouping，不寫死；新成員、新技能類型自動出現。\n• 同一個 chip 內是 OR，不同 chip 之間是 AND。\n• 已選時 chip 變色並顯示值或數量（角色顯示頭像疊圖與數量）；「清除全部」只清篩選，不清搜尋字。\n• 角色 popover 依 CharacterGrouping 分組（例如期別），可勾整組，上方有角色名搜尋。\n• 全部條件寫進網址 query，例如 ?rarity=5&chr=30,37&eff=technique-up，重新整理與分享都會保留。",
+   "w": 520,
+   "x": 3640,
+   "y": 300
+  },
+  "p1cards-spec-3": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "3｜結果數與排序\n• 「8 / 215 張」= 符合條件數 / 目前遊戲語言的卡片總數（含已從遊戲移除、並標示的卡）。\n• 排序選項：發行日（預設，新到舊）、三圍合計、表現力、技巧、品味、稀有度。同值時依卡片 id 排序，確保結果穩定。\n• 排序寫入網址 ?sort=。",
+   "w": 520,
+   "x": 3640,
+   "y": 580
+  },
+  "p1cards-spec-4": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "4｜顯示設定\n• 控制卡片上要顯示哪些欄位、技能顯示 Lv.1 或 Lv.2，以及欄位的順序。\n• 順序：拖曳項目左側的把手調整，清單順序就是卡片上由上而下的順序。\n• 拖曳動作（月太 2026-12-16）：被拖的那列直接跟著游標走，按住點跟游標的相對位置不變（拿起時記住手指／游標在列上的位置，不會跳到列的上緣或中間）。拿起時那列浮起：左移 6px、略轉 -0.6°、主色邊框、陰影、游標變 grabbing。\n• 原位置留下一個虛線空位（主色 1.5px 虛線、淡主色底），空位會跟著移動：被拖的列中心越過相鄰列的中線時，那一列用 0.15s ease 滑開、空位換到新位置。不是直接交換兩列。\n• 放開時那列從游標位置滑回空位（0.15s）再存檔；Esc、pointercancel、視窗失焦時整列回到原位，順序不變。\n• 偏好減少動態（prefers-reduced-motion）時不做滑動，直接換位。關掉的欄位保留在清單中的位置，只是不顯示。卡名、成員名固定在最上方。\n• 鍵盤：把手可聚焦，Space 拿起、↑↓ 移動、Space 放下、Esc 取消，移動時用 aria-live 唸出新位置。手機用長按拖曳。\n• 預設狀態（第一次開啟、按「重設為預設」後）：順序為 三圍與合計 → 特殊技能 → 主動技能 → 被動技能 → 隊長服裝技能 → 協力效果；全部開啟；特殊、主動、被動技能與協力效果的 Lv.1、Lv.2 都開啟。卡片列表與各篩選、排序畫板上的卡片都是這個預設狀態。\n• 面板的預設、拖曳中、部分關閉三種狀態，以及關閉欄位後的卡片，畫在「卡片列表：互動元件與狀態」畫板；那裡的拖曳中與部分關閉只是示意，不是預設。\n• 「全部開啟」「全部關閉」一次切換所有欄位，不改順序與等級選擇；全部關閉時卡片只剩卡圖、卡名與成員名。\n• 「重設為預設」還原為全部開啟與預設順序。\n• 開關、等級與順序只存在瀏覽器 cookie（與布景同一個 cookie），不送到伺服器；SSR 讀 cookie 直接輸出對應欄位，避免載入後版面跳動。\n• 關閉的欄位整列隱藏，其餘欄位仍用 subgrid 在同一列對齊。",
+   "w": 520,
+   "x": 3640,
+   "y": 738
+  },
+  "p1cards-spec-5": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "5｜卡片\n• 畫板上的卡圖、卡名、三圍、技能文字、服裝名稱與協力範圍都是 API 的真實資料，照畫面 1:1 實作；三圍是滿等、滿綻放的數值（API 的 stats），技能文字直接用 skillTexts，不要改寫標點。\n• 資料：GET /api/v1/cards?mv=&game=。目前約 215 張，一次回傳，SSR 時整包注入頁面，篩選與排序都在前端做。\n• 卡圖：manifest 給的 hash 網址，延遲載入，用縮圖物件做 srcset。屬性圖示與星數也來自 manifest。\n• 三圍：以「表現力＋技巧＋品味＝合計」一行顯示、不換行，特化的數值用主色。卡片格最小寬度 300px 以容納這一行，欄數依畫面寬度決定，窄螢幕一欄；首頁、成員頁、搜尋、詳情的其他卡片都用同一個卡片元件與寬度。\n• 技能文字使用 game-data 解析好的結構化片段（屬性 = 圖示 + 文字）。\n• 欄位依顯示設定的開關與順序排列，每個欄位是一列，同一列在各卡片間用 subgrid 對齊。\n• 技能欄位列出開啟的等級（Lv.1／Lv.2）。隊長服裝技能不分等級，標題旁以灰字顯示對應服裝名稱（卡片的獎勵服裝，沒有時用成員預設服裝）。\n• 協力效果左側是範圍圖：5×5 方格，★ 是協力位置、著色格是效果範圍，由 SkillTreeConnectEffectExtent 座標畫成 SVG；資料沒有範圍名稱，所以不顯示名稱；卡片詳情、比較、協力範圍篩選共用同一個元件。\n• 點卡圖或卡名進入卡片詳情 /cards/{id}。",
+   "w": 520,
+   "x": 3640,
+   "y": 1363
+  },
+  "p1cards-spec-6": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "6｜加入比較\n• 勾選後加入比較清單，張數不限。清單存在 sessionStorage：同一分頁內換頁、重新整理都保留，關閉分頁即清空，不需要登入。\n• 比較頁只讀網址的 ?ids=，不讀 sessionStorage，所以分享出去的連結別人打開也一樣。\n• 勾選狀態以邊框加粗與主色表示，不覆蓋卡圖。",
+   "w": 520,
+   "x": 3640,
+   "y": 1805
+  },
+  "p1cards-spec-7": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "7｜比較清單\n• 至少勾一張才出現，固定在畫面底部。\n• 「並排比較」前往 /cards/compare?ids=…，ids 依勾選順序；這個網址可直接分享。\n• 「清除」清空清單，並提供 5 秒內「復原」的提示。",
+   "w": 520,
+   "x": 3640,
+   "y": 1963
+  },
+  "p1cardsstates-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜顯示設定面板的狀態\n• 預設：第一次開啟或重設後的樣子，就是要實作的預設值（順序與開關見卡片列表的說明 4）。\n• 拖曳中：示意把協力效果拖到隊長服裝技能上方，拖曳行為見卡片列表的說明 4。\n• 部分關閉：示意特殊技能 Lv.1 與被動技能關閉；關閉的列底色變白、開關變灰、不顯示 Lv 按鈕。\n2｜卡片欄位\n• 左邊是預設（全部開啟）的卡片，右邊是套用「部分關閉」後同一張卡：被動技能整列隱藏，特殊技能只剩 Lv.2。",
+   "w": 520,
+   "x": 10920,
+   "y": 0
+  },
+  "p1changelog-spec-1": {
+   "fill": "blue",
+   "page": "changelog",
+   "text": "1｜Logo\n• 目前布景成員的卡片縮圖（32px、圓角 12px，見「網站與 App 圖示」）＋ holodori-net 字標，連到首頁 /{siteLocale}/{gameLocale}/，保留目前的語系。\n• 頁首高 56px（內容 55px＋底線 1px），同舊站。",
+   "w": 520,
+   "x": 3040,
+   "y": 0
+  },
+  "p1changelog-spec-2": {
+   "fill": "blue",
+   "page": "changelog",
+   "text": "2｜主要導覽（舊站樣式）\n• 文字連結 14px、項目間距 24px，高度撐滿頁首；一般項目用 text-muted。目前頁面用品牌色＋底部 2px 品牌色底線（inset box-shadow），不加底色、不加粗（aria-current）。\n• 目前只有「卡片」。成員頁從卡片、搜尋進入。項目由 GET /api/v1/meta 的功能清單產生，不寫死。\n• 窄螢幕（<640px）同舊站：導覽換到第二列（高 36px，可橫向捲動），底線仍貼在該列底部。",
+   "w": 520,
+   "x": 3040,
+   "y": 137
+  },
+  "p1changelog-spec-3": {
+   "fill": "blue",
+   "page": "changelog",
+   "text": "3｜頁首搜尋\n• 行為見「搜尋」畫面。",
+   "w": 520,
+   "x": 3040,
+   "y": 335
+  },
+  "p1changelog-spec-4": {
+   "fill": "blue",
+   "page": "changelog",
+   "text": "4｜顯示設定\n• 展開的樣子與行為見「顯示設定展開」畫面。\n• 右側保留一個按鈕的空間（預留帳號入口）。",
+   "w": 520,
+   "x": 3040,
+   "y": 412
+  },
+  "p1changelog-spec-5": {
+   "fill": "blue",
+   "page": "changelog",
+   "text": "5｜關於本站\n• 連到 /about，內容見「關於本站」畫面。",
+   "w": 520,
+   "x": 3040,
+   "y": 509
+  },
+  "p1changelog-spec-6": {
+   "fill": "blue",
+   "page": "changelog",
+   "text": "6｜資料更新紀錄\n• /changelog，內容見下方畫面。",
+   "w": 520,
+   "x": 3040,
+   "y": 586
+  },
+  "p1changelog-spec-7": {
+   "fill": "blue",
+   "page": "changelog",
+   "text": "7｜資料版本\n• 顯示目前 masterVersion 的前 7 碼與 App 版本，來自 GET /meta。\n• 點擊前往資料更新紀錄。",
+   "w": 520,
+   "x": 3040,
+   "y": 663
+  },
+  "p1changelog-spec-8": {
+   "fill": "blue",
+   "page": "changelog",
+   "text": "8｜資料更新紀錄頁\n• 資料：GET /api/v1/versions?cursor=，每頁 20 筆，依時間新到舊；底部的「載入更早的紀錄」用 nextCursor 取下一頁，沒有下一頁時不顯示。\n• 每筆顯示 builtAt（瀏覽者的時區，yyyy/MM/dd HH:mm）與 masterVersion 前 7 碼。changes.cards.added 有內容時列出「新增卡片 N 張」與各卡名稱（連到卡片詳情），再列卡片總數；changed、removed 有內容時同樣各列一行「數值調整」「移除」（目前的真實資料裡都是空的，所以畫板沒有這兩行）。沒有任何看得到的變動（三者都空）的版本不顯示；這些版本仍保留在 /versions，之後加入樂曲等其他資料的變動時，只要有一項非空就顯示。畫板是第一頁 20 筆中有變動的 7 筆。\n• 窄螢幕時時間與版本碼排在上面，變更內容換到下一行。\n• 只列成功上線的版本；失敗的建置不出現在這裡。SSR，快取 60 秒。",
+   "w": 520,
+   "x": 3040,
+   "y": 760
+  },
+  "p1compare-spec-1": {
+   "fill": "blue",
+   "page": "compare",
+   "text": "1｜複製比較連結\n• 網址：/cards/compare?ids=a,b,c&lv=80,60,80&bloom=5,1,5。lv、bloom 依 ids 的順序逐張對應；省略或數值不合法時該張用預設（最高等級、綻放 5）。\n• 複製到剪貼簿並顯示「已複製」提示。開啟分享連結的人看到同樣的比較（含每張的等級與綻放），但不會改到他自己的比較清單。",
+   "w": 520,
+   "x": 3640,
+   "y": 0
+  },
+  "p1compare-spec-2": {
+   "fill": "blue",
+   "page": "compare",
+   "text": "2｜每張卡各自的等級與綻放\n• 每欄卡片名稱下方兩列、填滿欄寬：「等級」是 − / 數字 / ＋（1 到該卡等級上限，5★ 為 80，取自 growth.levelLimits，可直接輸入）；「綻放」是 0–5 六個等寬分段按鈕，和卡片詳情同一種控制。只影響這一欄。預設為最高等級、綻放 5。\n• 三圍＝ceil(growth.levels[等級].parameterBaseValue × weightsPermil ÷ 1000 × (1 + 綻放全能力加成))，與卡片詳情同一套算法；綻放各階段解鎖什麼依該卡 growth.potentials。\n• 技能、協力效果每格前面的 Lv 標籤是該卡目前生效的等級；改動後「最高」與差距即時重算。\n• 左欄「全部設為最高」把所有卡重設為最高等級、綻放 5。\n• 範例：第 2 欄櫻巫女設為 Lv.60、綻放 1，所以三圍較低，特殊、被動技能與協力效果是 Lv.1（數值取自 API）。\n• 等級輸入框（type=number）要隱藏瀏覽器內建的上下箭頭（appearance:textfield、::-webkit-inner-spin-button 隱藏），數字才會在 − 和 + 之間置中；增減只靠兩側按鈕與鍵盤上下鍵。",
+   "w": 520,
+   "x": 3640,
+   "y": 208
+  },
+  "p1compare-spec-3": {
+   "fill": "blue",
+   "page": "compare",
+   "text": "3｜只顯示不同的列\n• 隱藏所有卡片數值都相同的列（依各卡目前的等級與綻放比較）。狀態寫入網址。",
+   "w": 520,
+   "x": 3640,
+   "y": 605
+  },
+  "p1compare-spec-4": {
+   "fill": "blue",
+   "page": "compare",
+   "text": "4｜加入卡片\n• 開卡片選擇器：與卡片列表同樣的搜尋與篩選，精簡版。\n• 張數不限。每欄固定寬度，超出畫面時橫向捲動，第一欄（項目名稱）固定在左側。\n• 「加入卡片」在表格最右側一欄；欄位可拖曳排序，也可從欄位標題移除。",
+   "w": 520,
+   "x": 3640,
+   "y": 708
+  },
+  "p1compare-spec-5": {
+   "fill": "blue",
+   "page": "compare",
+   "text": "5｜比較表\n• 資料：GET /api/v1/cards?mv=&ids=，SSR 時取得，回傳順序同 ids；分享連結打開也一樣。\n• 每一列的最大值用主色標示；技能文字使用 game-data 的結構化片段。\n• 列的順序：三圍、技能、隊長服裝技能（附服裝名稱）、協力範圍（範圍圖與格數）、協力效果。「只顯示不同的列」對協力範圍以範圍 id 比較。\n• 每欄需要該卡的 growth（levels、weightsPermil、potentials、levelLimits）與 Lv.1、Lv.2 技能、協力效果文字；卡片詳情 API 已有，列表 API 沒有時請補欄位或改取詳情。\n• 寬度 640px 以下：項目欄 104px、卡片欄 232px，仍左右捲動。\n• 所有列（含三圍合計）平常同樣底色；hover 見 6。",
+   "w": 520,
+   "x": 3640,
+   "y": 874
+  },
+  "p1compare-spec-6": {
+   "fill": "blue",
+   "page": "compare",
+   "text": "6｜列的 hover（只在滑鼠裝置）\n• 平常所有列同底色。滑鼠移到某一列時，整列（含左側固定的項目欄）換成淡粉底 #fff4f4（深色 #44292f），方便橫向捲動時對齊同一列。\n• 只用 @media (hover:hover)，觸控裝置沒有；標頭列（卡片圖與控制項）沒有 hover。\n• 畫板可直接把滑鼠移到列上看效果；靜態截圖不會顯示。",
+   "w": 520,
+   "x": 3640,
+   "y": 1250
+  },
+  "p1connectfilter-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜範圍選項\n• 點「協力範圍」chip 開啟，手機版改為底部抽屜。可多選，點了立即套用；「完成」、點外面或 Esc 關閉。\n• 選項只列出目前資料裡有卡片使用的範圍，依形狀分組排序，每格顯示範圍圖與使用的卡片數（卡片數是 API 的真實統計）。",
+   "w": 520,
+   "x": 25160,
+   "y": 0
+  },
+  "p1connectfilter-spec-2": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "2｜範圍圖\n• 與卡片、詳情、比較用同一個範圍圖元件：5×5 方格，★ 是協力位置，著色格是效果範圍。\n• 資料沒有範圍名稱，選項不顯示名稱；無障礙名稱用「N 格」加上格子位置的描述。",
+   "w": 520,
+   "x": 25160,
+   "y": 137
+  },
+  "p1connectfilter-spec-3": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "3｜篩選結果\n• 同一個 chip 內是 OR：卡片的任一等級使用到選中的範圍就符合。\n• 寫進網址 ?area=center_area-005,content_area-001；chip 顯示已選數量。",
+   "w": 520,
+   "x": 25160,
+   "y": 274
+  },
+  "p1dark-spec-1": {
+   "fill": "blue",
+   "page": "rules",
+   "text": "1｜深色模式\n• 深色不是一片黑：底色、卡片、浮起的面板、凹下的輸入框與邊框各差一階，卡片一眼就能和底色分開（同舊站深色的偏紅紫色調）。\n• 數值見 tokens.json 的深色（みこ Dark 已更新）：canvas #261a1d、surface #382a2e、surface-raised #45363a、surface-sunken #1d1316、header #463035、border #57454a、border-control #a08e92、text #fff4f4、text-muted #d4c4c7、text-brand #ff8a96、action #d6324f（上面的字用白色）。其他成員的深色布景用 tokens 說明裡的同一組明度規則產生。\n• 三個畫板由淺色畫板直接換成這組 token，版面與內容完全相同；其他畫面的深色版照同樣對應實作即可。",
+   "w": 520,
+   "x": 640,
+   "y": 0
+  },
+  "p1dark-spec-2": {
+   "fill": "blue",
+   "page": "rules",
+   "text": "2｜對應規則\n• 淺色 → 深色一對一換 token：canvas、surface、surface-raised、surface-sunken、header、brand-subtle、brand-muted、border、text、text-muted、text-brand 各自換成深色值。\n• 單色圖示（三圍圖示等）在深色改成淺色（反白），不要沿用黑色。\n• 浮在內容上的元件（比較列、選單、對話框）用 surface-raised 加 border，陰影加深（shadow-1 深色已加強）。\n• 協力範圍格子：空格用 surface-sunken、外框用 border-control，範圍格用 action。",
+   "w": 520,
+   "x": 640,
+   "y": 440
+  },
+  "p1detail-spec-1": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "1｜版面與資料\n• 網址 /cards/{id}，資料來自 GET /api/v1/cards/{id}?mv=，SSR 取得。\n• 兩欄版面，盡量在一個畫面內看完、不用上下來回（與現行網站一致）：左欄是卡圖與外框，下方並排隊長服裝技能與協力效果；右欄由上而下是基本資訊、等級與綻放、數值、技能。兩欄下方依序是取得方式與同成員的其他卡片。\n• 窄螢幕改單欄：卡圖 → 基本資訊 → 等級、綻放與數值 → 技能 → 隊長服裝技能與協力效果 → 取得方式 → 其他卡片。\n• 畫板上的圖片、文字與數值都是這張卡（card-00015-5-uniq-0120-00，繁中）的真實素材與 API 資料，狀態是 Lv.80、綻放 1、兩個開關開啟；照畫面 1:1 實作，技能文字直接用 API 的 skillText，不要改寫標點。\n• 卡名是頁面的 h1，放在外框的標題底板上，右欄不重複；標題底板與麵包屑的成員名稱連到成員頁 /members/{id}。\n• 已從遊戲移除的卡片在標題上方顯示提示，見「狀態」畫面。",
+   "w": 520,
+   "x": 3640,
+   "y": 0
+  },
+  "p1detail-spec-2": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "2｜卡圖、外框與播放控制\n• 卡面以原始解析度顯示（manifest 的 hash 網址）。\n• 外框是遊戲內的卡片展示外框，只用在卡片詳情與全螢幕：標題底板（成員色底，帶閃光、波紋、光暈）、卡框底與外框、成員專屬的鍊子、主題圖案、線材與環，以及組合標籤，全部依成員資料套用。外框只疊在卡圖外圍，不遮卡圖、動態卡面與簽名。\n• 動態卡（Card.asset_type = 2，目前約一半）播放卡面影片：未滿綻放用 full_0，綻放到最高階段時換成 full_1；簽名影片疊在卡面上，與卡面影片結尾對齊播放，關掉動態時停在完整簽名的那一格（畫板上疊的就是這一格）。\n• 卡框下方一列，左右邊緣與卡框對齊：左邊「全螢幕播放」，右邊「動態卡面」「顯示簽名」兩個開關（與現行網站相同）。開關只在動態卡出現，靜態卡只剩全螢幕鈕。\n• 開關預設開啟；系統設定減少動態效果時，動態卡面預設關閉，外框的閃光、波紋也停止。開關狀態在同一張卡的頁面內保留（切換綻放階段、開關全螢幕、切換語言都不變），前往另一張卡時回到預設。\n• 「全螢幕播放」旁邊是「播放語音」（只有有語音的卡，目前只有 5★ 卡；media.voice 為 null 時不顯示）。全螢幕時自動播放一次語音，左上角有重播與靜音。狀態與細節見「卡片詳情：語音播放的狀態」。\n• 影片載入失敗時自動關掉對應開關，改顯示靜態卡面，並在控制列短暫提示「動態卡面暫時無法載入」；再打開開關會重新請求一次。外框素材載入失敗時退回純成員色標題底板。\n• 窄螢幕時兩側的鍊子與主題圖案隱藏，只留卡框與標題底板。\n• 預留擴充：卡圖區是可加分頁的媒體元件。Live 服裝、樂園服裝、SD 角色需要 3D 模型檢視（素材管線把模型轉成 glTF，前端用 WebGL 顯示），屆時以分頁加在卡圖旁，該卡沒有的素材不顯示分頁。",
+   "w": 520,
+   "x": 3640,
+   "y": 320
+  },
+  "p1detail-spec-3": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "3｜基本資訊與分享\n• 右欄第一列：稀有度（遊戲星星圖示）、類型、特化。\n• 屬性與特化用同一種顯示方式（月太 2026-12-16）：22px 圓形圖示＋13px 粗體文字，圖示與文字間距 6px，文字顏色 #62628E（深色模式 #b4b4d8）。\n• 屬性圖示：遊戲的屬性圖（attr_cute／happy／pure，本身是帶白框的彩色圓），文字「可愛／快樂／清純」。\n• 特化圖示：圓形底色＋2px 白框＋白色符號 ui_999_ico_{performance|technique|sense}（網站的 stat_*.webp，約 11px）；遊戲裡的底是 ui_999_base_r24_9s 上色。底色：表現力 #FF3BC8、技巧 #3B89FF、品味 #FFAC1C。文字「表現力特化／技巧特化／品味特化」。\n• 同一列最右側放「分享」，不另佔一列。\n• 手機（640px 以下）：這一列不換行。「分享」只留圖示（40×40 點擊範圍，aria-label「分享」，靠右對齊），星數前的「5 星」字樣隱藏（星星圖仍在，螢幕閱讀器照念）。最長的「表現力特化」在 390 和 360 寬都能放進一行（360 寬還剩約 15px）。英文等較長語言的特化名稱若仍放不下，特化文字以一行截斷（…），不換行。\n• 分享：點下去開分享選單（複製連結、系統分享、下載預覽圖），規格見「卡片詳情：分享選單」畫板（月太 2026-12-16 改）。網址包含目前的綻放階段。",
+   "w": 520,
+   "x": 3640,
+   "y": 903
+  },
+  "p1detail-spec-4": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "4｜等級、綻放與數值\n• 等級滑桿與綻放 0 到 5 一起決定下方的三圍、三圍合計與技能、協力效果的生效等級。\n• 綻放是 0–5 分段軌道，填滿可用寬度、六格等寬（grid repeat(6,1fr)）：軌道 surface-sunken、padding 2、gap 2、radius 10，按鈕高 30；選中為 surface 底、主色粗體、小陰影。與比較頁同一個元件。\n• 綻放軌道下一行顯示該階段的效果（例如「綻放 1：主動技能升為 Lv.2」）。\n• 「各階段綻放效果與等級突破素材」預設收合，展開後列出 1 到 5 階段的效果，以及各次突破的等級上限與素材；目前階段以主色標示。各技能等級在哪個階段解鎖只寫在這裡。\n• 三圍每列是數值圖示＋名稱＋長條＋數值。圖示和長條用遊戲的三圍顏色（月太 2026-12-16，跟特化標記同色）：表現力 #FF3BC8、技巧 #3B89FF、品味 #FFAC1C，淺色深色相同；圖示是 20px 彩色圓＋2px 白框＋白色符號。長條長度＝該數值 ÷ 這張卡三圍中最高的一項。\n• 綻放寫入網址 ?bloom=，預設 0。",
+   "w": 520,
+   "x": 3640,
+   "y": 1365
+  },
+  "p1detail-spec-5": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "5｜技能\n• 數值下方用一張卡依序列出特殊、主動、被動技能：遊戲技能圖示＋各等級一列。\n• 目前綻放階段生效的等級加底色；紅字是與上一級相比提升的數值。\n• 資料：game-data 的結構化技能，每個等級的數值與紅字都在建置時展開、算好。",
+   "w": 520,
+   "x": 3640,
+   "y": 1705
+  },
+  "p1detail-spec-6": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "6｜隊長服裝技能與協力效果\n• 卡圖下方左右並排兩格。\n• 隊長服裝技能：標題旁以灰字顯示服裝名稱，左側是服裝縮圖（獎勵服裝，沒有時用成員預設服裝）；技能不分等級，只有一句效果；服裝沒有隊長技能時顯示「沒有隊長技能」。\n• 協力效果附範圍圖（與卡片列表同一個元件），右側列出各等級效果；資料沒有範圍名稱，所以不顯示名稱；窄螢幕時兩格改成上下排列；範圍與生效等級跟著目前綻放階段切換。",
+   "w": 520,
+   "x": 3640,
+   "y": 1863
+  },
+  "p1detail-spec-7": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "7｜其他卡片\n• 同成員的其他卡片：用卡片列表的同一個卡片元件，最多一列；「全部 N 張」連到以該成員篩選的卡片列表（?chr=）。",
+   "w": 520,
+   "x": 3640,
+   "y": 2061
+  },
+  "p1detail-spec-8": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "8｜取得方式\n• 資料：GET /api/v1/cards/{id} 的 obtain.gachas，照 API 回傳的順序列出；畫板上是這張卡的真實資料（兩個轉蛋）。\n• 每一列：pickup 為 true 時顯示「PICK UP」標籤、轉蛋名稱（名稱裡的換行改成空白）、期間（startAt 到 endAt，以瀏覽者的時區顯示，兩端都寫完整的 yyyy/MM/dd HH:mm，例「2026/11/26 10:00 – 2026/12/06 09:59」）。endAt 已過顯示「已結束」，進行中不顯示狀態；startAt 與 endAt 都是 null 的常駐轉蛋顯示「常駐」，不顯示期間。\n• obtain.gachas 是空的或沒有時，整個區塊不顯示。\n• 窄螢幕時期間換到名稱下一行。",
+   "w": 520,
+   "x": 3640,
+   "y": 2158
+  },
+  "p1empty-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜篩選沒有結果\n• 列出目前生效的條件，順序與內容和上方一致：搜尋字、再依 chip 順序列出已選的值（此例「聖誕」＋ 5 星 ＋ 快樂，唯一一張聖誕卡是可愛類型，所以 0 張）。\n• 「清除所有條件」清掉篩選與搜尋字，排序保留。\n• 結果數顯示 0 / 總數。",
+   "w": 520,
+   "x": 29400,
+   "y": 0
+  },
+  "p1error-spec-1": {
+   "fill": "blue",
+   "page": "error",
+   "text": "1｜資料讀取失敗\n• SSR 呼叫 API 失敗（逾時、5xx）時顯示這一頁，回 503 並帶 Retry-After；CDN 不快取這個回應。\n• 瀏覽器端的請求失敗（例如搜尋索引）時，只在該區塊內顯示相同訊息與「重試」，不整頁覆蓋；自動重試一次。",
+   "w": 520,
+   "x": 5160,
+   "y": 20
+  },
+  "p1filterattr-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜類型選單\n• 多選，行為同其他篩選選單。選項為可愛、清純、快樂，順序與圖示來自 game-data 的屬性列舉與 manifest。",
+   "w": 520,
+   "x": 16680,
+   "y": 0
+  },
+  "p1filterattr-spec-2": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "2｜選項\n• 屬性圖示 + 文字 + 卡片總數。網址 ?attr=cute,pure。",
+   "w": 520,
+   "x": 16680,
+   "y": 97
+  },
+  "p1filterattr-spec-3": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "3｜套用結果\n• 底部顯示和其他條件合併後的符合張數；沒有選任何項目時等於不篩選。",
+   "w": 520,
+   "x": 16680,
+   "y": 174
+  },
+  "p1filtermember-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜角色選單\n• 多選。選項來自 GET /api/v1/members，依 CharacterGrouping（期別）分組，順序同遊戲內。",
+   "w": 520,
+   "x": 20920,
+   "y": 0
+  },
+  "p1filtermember-spec-2": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "2｜已選角色\n• 上方列出已選的角色（頭像 + 名字），點 ✕ 移除。chip 上顯示頭像疊圖與數量。",
+   "w": 520,
+   "x": 20920,
+   "y": 97
+  },
+  "p1filtermember-spec-3": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "3｜分組\n• 組名旁的勾選框一次選取或取消整組；部分選取時顯示「−」。\n• 每位角色右側是卡片總數。搜尋框比對所有語言的名字與別名，搜尋時隱藏沒有結果的組。",
+   "w": 520,
+   "x": 20920,
+   "y": 194
+  },
+  "p1filtermember-spec-4": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "4｜套用結果\n• 網址 ?chr=30,37。值是 Character.id 的數字部分（chr-00030 → 30），不補零；成員頁 /members/{id} 用同一個 id。\n• 底部顯示和其他條件合併後的符合張數。",
+   "w": 520,
+   "x": 20920,
+   "y": 311
+  },
+  "p1filterrarity-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜稀有度選單\n• 多選，點了立即套用；點外面、Esc 或「完成」關閉。手機版為底部抽屜。\n• 選項依稀有度由高到低，來自 game-data 的稀有度列舉。",
+   "w": 520,
+   "x": 14560,
+   "y": 0
+  },
+  "p1filterrarity-spec-2": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "2｜選項\n• 先寫文字「N 星」，後接遊戲內星星圖示（rare_star，水平重疊 25% 的緊湊排列），右側是該選項的卡片總數（不受其他條件影響）。已選的列加底色。\n• 網址 ?rarity=5，多個以逗號分隔。chip 已選一項時直接顯示該值（「5 星」加星星圖示），兩項以上顯示數量。",
+   "w": 520,
+   "x": 14560,
+   "y": 101
+  },
+  "p1filterrarity-spec-3": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "3｜套用結果\n• 底部即時顯示和其他條件合併後的符合張數。「清除」只清這個篩選。",
+   "w": 520,
+   "x": 14560,
+   "y": 259
+  },
+  "p1filterskill-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜技能篩選視窗\n• 選項多，用置中的對話視窗（手機版全螢幕），不用 popover。點選即套用，背後列表即時更新。\n• 依組隊時的三個問題來篩：技能做什麼（效果）、什麼情況下發動（發動條件）、加成給誰（作用對象），再加上技能欄位。\n• 資料來自 game-data 建置時解析的技能結構（效果類型、觸發條件、作用對象），不是比對文字。",
+   "w": 520,
+   "x": 23040,
+   "y": 0
+  },
+  "p1filterskill-spec-2": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "2｜技能欄位\n• 主動、特殊、被動、隊長服裝，可複選；都不選等於全部欄位。\n• 例如只想看隊長服裝技能加成誰時，選「隊長服裝」再配作用對象。",
+   "w": 520,
+   "x": 23040,
+   "y": 178
+  },
+  "p1filterskill-spec-3": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "3｜效果\n• 沿用遊戲內的技能篩選分類（LiveSkillEffectFilterCategory）與名稱、順序：表現力UP、技巧UP、品味UP、全能力UP、分數UP、分數支援、回復生命值、提升技能發動機率UP、判定強化。遊戲新增分類時自動出現。",
+   "w": 520,
+   "x": 23040,
+   "y": 275
+  },
+  "p1filterskill-spec-4": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "4｜發動條件\n• 依觸發類型分列：編入類型、編入組合（期別／組合，依 CharacterGrouping 順序）、隊長組合、演出中（Combo、生命值）。\n• 門檻人數或數值不做成選項，留在技能文字裡；選項只回答「有沒有這種條件」。",
+   "w": 520,
+   "x": 23040,
+   "y": 392
+  },
+  "p1filterskill-spec-5": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "5｜作用對象\n• 範圍（全體、自己）、類型、組合。類型選項帶遊戲屬性圖示。\n• 規則：同一組內是「或」，不同組之間是「且」，而且必須是同一個技能同時符合。例如「技巧UP＋對象可愛」只找「提升可愛類型技巧」的技能，不會把「全體技巧UP」和「另一個技能加成可愛」的卡湊在一起。\n• 每個選項右側是加上它之後的符合張數，0 張的選項變淡但仍可點。",
+   "w": 520,
+   "x": 23040,
+   "y": 529
+  },
+  "p1filterskill-spec-6": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "6｜符合的技能\n• 列出目前條件命中的技能（去重），依技能數值高到低排列，右側是擁有該技能的卡片數。\n• 每列可取消勾選來排除，例如只留下 30% 以上的技巧提升；被排除的列加刪除線，底部顯示排除數量。排除只影響這次篩選，條件改變後命中的技能變了就重新列出。\n• 上方搜尋框比對所有語言的技能文字，結果與三組條件取交集。",
+   "w": 520,
+   "x": 23040,
+   "y": 687
+  },
+  "p1filterskill-spec-7": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "7｜套用結果\n• 網址用結構化參數：?slot=passive&eff=technique-up&tgt=attr-1，多個值以逗號分隔；條件為 cond=attr-1、cond=grp-gen_5 這類 key；排除的技能寫成 xskill=，放技能 key。\n• chip 顯示已選條件數；底部是與其他篩選合併後的符合張數。\n• 只選了一種效果時，排序選單多出「所選效果數值」，依卡上符合技能的最高數值排序（等級跟著顯示設定的 Lv.1／Lv.2）。想並排細看再加入比較。",
+   "w": 520,
+   "x": 23040,
+   "y": 865
+  },
+  "p1filterspec-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜特化選單\n• 多選，行為同其他篩選選單。特化是卡片三圍成長倍率最高的一項，建置時算好放在卡片資料裡。",
+   "w": 520,
+   "x": 18800,
+   "y": 0
+  },
+  "p1filterspec-spec-2": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "2｜選項\n• 三圍圖示（單色）+ 名稱 + 卡片總數。網址 ?spec=technique。",
+   "w": 520,
+   "x": 18800,
+   "y": 97
+  },
+  "p1filterspec-spec-3": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "3｜套用結果\n• 底部顯示和其他條件合併後的符合張數。",
+   "w": 520,
+   "x": 18800,
+   "y": 174
+  },
+  "p1home-spec-1": {
+   "fill": "blue",
+   "page": "home",
+   "text": "1｜首頁大搜尋框\n• 與頁首搜尋同一個元件，行為見搜尋畫面；結果分「成員」「卡片」兩類。\n• Enter 前往 /search?q=。\n• 第二期起首頁多了「新歌曲」、搜尋多了歌曲，以「第二期：音樂」頁的「首頁（加上新歌曲）」為準。",
+   "w": 520,
+   "x": 3640,
+   "y": 0
+  },
+  "p1home-spec-2": {
+   "fill": "blue",
+   "page": "home",
+   "text": "2｜快速連結\n• 帶好條件的卡片列表網址，例如 /cards?rarity=5、/cards?attr=cute。\n• 連結清單由 GET /api/v1/home 提供；連結數量與內容由資料決定，元件不寫死。",
+   "w": 520,
+   "x": 3640,
+   "y": 137
+  },
+  "p1home-spec-3": {
+   "fill": "blue",
+   "page": "home",
+   "text": "3｜新卡片\n• 顯示 master 中最新發行日的所有卡片（同一天上架的那一批，張數不固定），依稀有度高到低、再依卡片 id 排序；卡片元件與卡片列表共用。\n• 標題旁以灰字顯示這批的上架日（newCards.addedAt，瀏覽者的時區，格式 yyyy/MM/dd HH:mm，例「2026/12/05 18:21」）與張數；addedAt 是 null 時只顯示張數。畫板上的兩張就是 /home 的 newCards，順序相同。\n• 只排一列、向右延伸：卡片寬 300px，超出畫面的部分橫向捲動並對齊卡片邊緣；標題列右側的左右箭頭一次捲動一個畫面寬（全部放得下時不顯示），觸控與觸控板可直接滑動。\n• 資料：GET /api/v1/home?mv=。",
+   "w": 520,
+   "x": 3640,
+   "y": 254
+  },
+  "p1home-spec-4": {
+   "fill": "blue",
+   "page": "home",
+   "text": "4｜顯示設定（全站）\n• 介面語言改網址第一段 siteLocale、遊戲資料語言改第二段 gameLocale，切換後停在同一頁。\n• 顏色模式、布景成員、卡片欄位顯示等都寫在同一個 cookie（hd_prefs，JSON、一年），不需要登入、不送到後端；SSR 讀 cookie 輸出 data-theme 與卡片欄位，避免閃爍。\n• 展開的樣子見「顯示設定展開」畫面。",
+   "w": 520,
+   "x": 3640,
+   "y": 493
+  },
+  "p1home-spec-5": {
+   "fill": "blue",
+   "page": "home",
+   "text": "5｜區塊架構（預留擴充）\n• 首頁由獨立的區塊元件組成，GET /api/v1/home 回傳要顯示的區塊與順序；新增區塊只要新增元件與資料，不改版面。\n• 頁首導覽項目由 GET /api/v1/meta 的功能清單產生。",
+   "w": 520,
+   "x": 3640,
+   "y": 671
+  },
+  "p1home-spec-6": {
+   "fill": "blue",
+   "page": "home",
+   "text": "6｜即將生日\n• 資料：GET /api/v1/home 的 birthdays（month、day、name、color1、images.icon）。只列已實裝的成員（isPlayable 為 true）；尚未實裝的成員沒有成員頁，首頁也不顯示（月太 2026-12-16）。\n• 範圍：從今天起 30 天內（含今天），依使用者時區計算「N 天後」，依日期近到遠排序；2/29 生日在非閏年當 2/28。畫板以 12/16 為今天：兔田佩克拉 01/12（27 天後）、Ayunda Risu 01/15（30 天後）。\n• 每格：48px 頭像（color1 外圈）、名字、生日（MM/dd 補零，例 01/12）、天數；點整格進成員頁。grid auto-fill 最小 240px，手機一欄。\n• 30 天內沒有人生日時整個區塊不顯示。今天生日、滑鼠移入、頭像載入失敗的樣子見「首頁：互動元件與狀態」。",
+   "w": 520,
+   "x": 3640,
+   "y": 788
+  },
+  "p1homestates-spec-1": {
+   "fill": "blue",
+   "page": "home",
+   "text": "1｜即將生日的成員格\n• 一般：名字、生日（MM/dd 補零）、「N 天後」。\n• 今天生日：主色邊框、淡主色底，天數換成主色膠囊「今天生日」加蛋糕圖示（範例用百鬼綾目 12/13 當天）。\n• 滑鼠移入：淡主色底（只在 hover:hover 裝置）。\n• 頭像載入失敗：color1 圓形加 shortName 第一個字。\n• 這張畫板是示意，預設樣子以「首頁」畫板為準。",
+   "w": 520,
+   "x": 10920,
+   "y": 0
+  },
+  "p1icon-spec-1": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "1｜圖示來源\n• 網站圖示用目前布景成員的 4★ 卡（{assetId}-4-cmmn-0000-00，每位可選成員都有一張，已用 API 確認 54/54）的 img_card_thumb：512×512、不透明、滿版。預設布景櫻巫女。\n• 同一張圖用在：頁首標誌（32px、圓角 12px）、favicon、PWA 安裝圖示、iOS 主畫面圖示。\n• 一般用途（purpose any）在建置時裁成圓角（22%）；maskable 直接用原圖，臉部落在安全區內。",
+   "w": 520,
+   "x": 3640,
+   "y": 0
+  },
+  "p1icon-spec-2": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "2｜跟著布景切換\n• 使用者在顯示設定換布景時，頁首標誌與 favicon（<link rel=\"icon\">、apple-touch-icon）立刻換成該成員的縮圖。\n• manifest 網址固定（/manifest.webmanifest），伺服器依 hd_prefs cookie 的布景回傳該成員的 icons；換布景後之後的安裝會用新圖示。已安裝的 App：Android 會在下次更新 manifest 時換圖示，iOS 不會自動換。",
+   "w": 520,
+   "x": 3640,
+   "y": 282
+  },
+  "p1icon-spec-3": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "3｜各尺寸\n• 建置時為每位可選成員產生：favicon 32（圓角 3px 以下尺寸不裁）、icon-192、icon-512（any，圓角）、icon-maskable-192、icon-maskable-512（maskable，原圖）、apple-touch-icon 180（原圖，iOS 自己裁圓角）。\n• 16px 時仍認得出人物與成員色。",
+   "w": 520,
+   "x": 3640,
+   "y": 542
+  },
+  "p1icon-spec-4": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "4｜實際使用\n• 分頁標題沿用「hololive Dreams 非官方資料庫 | holodori-net」。\n• manifest：name「holodori-net」、short_name「holodori-net」；background_color 與 theme_color 用該布景的 canvas 與 header token。",
+   "w": 520,
+   "x": 3640,
+   "y": 758
+  },
+  "p1install-spec-1": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "1｜安裝\n• 瀏覽器發出 beforeinstallprompt 時才顯示，按下開啟系統安裝對話框；已安裝（display-mode: standalone）時不顯示。\n• 使用者關掉後記在 cookie hd_prefs，不再出現。iOS 沒有這個事件，不顯示按鈕，「關於本站」說明加到主畫面的方法。\n• manifest：名稱、短名、theme_color 跟目前布景、各尺寸與 maskable icon（建置產生）、start_url 為使用者上次的語系首頁。",
+   "w": 520,
+   "x": 5760,
+   "y": 0
+  },
+  "p1loadingcards-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜載入中（所有頁面共通）\n• 頁首、頁尾、麵包屑已知的部分、頁面標題與固定的介面（搜尋框、篩選 chip 名稱、表格列名）先畫出來；要等資料的部分換成骨架，骨架和最後內容同尺寸，載入完成時版面不跳動。\n• 骨架色：淺色 #efe3e4、微光 #f8eff0；深色 #4a3a3f、微光 #58474c；由左往右 1.4 秒一次。prefers-reduced-motion 時不動。\n• 時機：資料 150ms 內到就不顯示骨架；一旦顯示至少停留 300ms，避免閃一下。SSR 已帶資料的頁面不用骨架，只有前端切換頁面或資料另外抓時才用。\n• 無障礙：main 加 aria-busy=\"true\"，畫面外放一句「載入中…」（role=status），骨架本身 aria-hidden。\n• 10 秒還沒載完或失敗時換成「資料讀取失敗」畫面；離線時換成離線畫面。",
+   "w": 520,
+   "x": 7280,
+   "y": 0
+  },
+  "p1loadingcards-spec-2": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "2｜篩選列\n• chip 先顯示但停用（半透明）；右側張數用骨架。",
+   "w": 520,
+   "x": 7280,
+   "y": 436
+  },
+  "p1loadingcards-spec-3": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "3｜卡片骨架\n• 和卡片元件同大小：16:9 圖、卡名、成員、三圍一列，以及目前顯示設定開啟的每個欄位（標題加兩行）。先放 8 張（兩列）。",
+   "w": 520,
+   "x": 7280,
+   "y": 542
+  },
+  "p1loadingcompare-spec-1": {
+   "fill": "blue",
+   "page": "compare",
+   "text": "1｜比較表\n• 列名先顯示；欄數照網址 ids 的數量（畫板是 5 欄）。三圍列是數字加長條，技能列是兩行。\n• 每欄的等級、綻放控制項在資料到之前以一條 32px 骨架佔位；網址帶的 lv、bloom 等資料到後才套用。",
+   "w": 520,
+   "x": 7280,
+   "y": 0
+  },
+  "p1loadingdark-spec-1": {
+   "fill": "blue",
+   "page": "rules",
+   "text": "深色版\n• 各頁的深色載入畫面放在該頁那一列、淺色載入畫面的右邊，用新的深色 token；骨架色 #4a3a3f、微光 #58474c，在 surface（#382a2e）與 canvas（#261a1d）上都看得出來。",
+   "w": 520,
+   "x": 640,
+   "y": 814
+  },
+  "p1loadingdetail-spec-1": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "1｜麵包屑\n• 首頁、卡片照常；最後一段（卡名）用骨架。",
+   "w": 520,
+   "x": 7280,
+   "y": 0
+  },
+  "p1loadingdetail-spec-2": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "2｜左欄\n• 卡圖區 16:9、操作列、隊長服裝技能與協力效果兩格。窄螢幕改單欄，順序同卡片詳情。",
+   "w": 520,
+   "x": 7280,
+   "y": 84
+  },
+  "p1loadingdetail-spec-3": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "3｜右欄與其他卡片\n• 稀有度列、等級與綻放面板、三圍三列、技能三段；下方其他卡片一列 4 張。",
+   "w": 520,
+   "x": 7280,
+   "y": 190
+  },
+  "p1loadinghome-spec-1": {
+   "fill": "blue",
+   "page": "home",
+   "text": "1｜首頁\n• 搜尋框與快捷 chip 先顯示（停用）；「新卡片」標題照常，上架日與張數用骨架，卡片先放 4 張。",
+   "w": 520,
+   "x": 7280,
+   "y": 0
+  },
+  "p1loadingmember-spec-1": {
+   "fill": "blue",
+   "page": "member",
+   "text": "1｜個人資料\n• 頭像、組合、名字、生日與張數的骨架；成員色帶與吊飾圖等資料到了再出現。",
+   "w": 520,
+   "x": 5760,
+   "y": 0
+  },
+  "p1loadingmember-spec-2": {
+   "fill": "blue",
+   "page": "member",
+   "text": "2｜卡片\n• 標題照常，張數與卡片用骨架，先放 4 張。",
+   "w": 520,
+   "x": 5760,
+   "y": 106
+  },
+  "p1loadingmembers-spec-1": {
+   "fill": "blue",
+   "page": "members",
+   "text": "1｜成員列表載入中\n• 版面與成員列表相同：組合依序排成一行一行，先放 6 組（每組 3 到 5 格）。\n• 骨架格和真實成員格同大小（128px 寬、92px 圓形頭像、一行名字高度），載入完不會跳動；組名與漸層線位置也相同。",
+   "w": 520,
+   "x": 7280,
+   "y": 0
+  },
+  "p1loadingparts-spec-1": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "1｜成員布景\n• 面板打開才抓 /members；只有這一塊 aria-busy，語言、顏色模式照常可用。\n• 骨架：6 個期別膠囊＋9 欄 × 6 列頭像圓（54 位可選成員）。\n• 成功後快取到本次瀏覽結束，再打開不會再載入。失敗顯示錯誤與重試，「目前：成員」一直顯示。",
+   "w": 520,
+   "x": 12120,
+   "y": 0
+  },
+  "p1loadingparts-spec-2": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "2｜技能篩選視窗\n• 打開才抓 /cards?fields=skills。標題、搜尋框（停用）、分組名稱先出現，選項以 32px 膠囊骨架佔位。\n• 「完成」與已選篩選照常可用；失敗時只有這個視窗顯示重試。",
+   "w": 520,
+   "x": 12120,
+   "y": 187
+  },
+  "p1loadingparts-spec-3": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "3｜搜尋建議\n• 第一次輸入才下載搜尋索引；下載中第一列是「搜尋中…」加轉圈（role=status），下面三列骨架（40px 縮圖＋兩行）。\n• 索引到了以後在本機搜尋，之後不再出現載入狀態。\n• 沒有結果：「找不到「關鍵字」」＋提示。失敗：錯誤與重試。",
+   "w": 520,
+   "x": 12120,
+   "y": 353
+  },
+  "p1loadingparts-spec-4": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "4｜加入卡片選擇器\n• 卡片清單沿用卡片列表的快取；沒有快取時顯示 6 張卡片骨架（16:10 圖＋兩行）。搜尋與篩選先出現但停用。\n• 失敗只影響選擇器，已在比較中的卡片不變。",
+   "w": 520,
+   "x": 12120,
+   "y": 540
+  },
+  "p1loadingparts-spec-5": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "5｜動態影片與簽名\n• 影片：poster 用靜態卡圖；按播放後若 150ms 內還不能播，播放鈕換成「影片載入中…」轉圈；可播放後淡入。失敗：卡圖照常，角落「無法播放動態影片・重試」。\n• 簽名：先顯示靜態簽名圖；WebGL 準備好才換上，角落小字「特效載入中」。失敗或不支援就維持靜態圖，不顯示錯誤。",
+   "w": 520,
+   "x": 12120,
+   "y": 685
+  },
+  "p1loadingparts-spec-6": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "6｜圖片\n• 所有圖片先保留尺寸（width/height 或 aspect-ratio），不跳版。\n• 載入中：卡圖用 surface-sunken 底色，頭像用成員代表色，不用閃動骨架。\n• 失敗（onerror）：卡圖顯示圖示＋卡名；頭像顯示成員名第一個字；類型、星星、數值圖示改顯示文字；頁首圖示失敗就只留 wordmark。\n• 畫面外的圖片 loading=\"lazy\"。",
+   "w": 520,
+   "x": 12120,
+   "y": 893
+  },
+  "p1loadingparts-spec-7": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "7｜資料更新紀錄：載入更多\n• 每頁 20 個版本，按「載入更多版本」用 nextCursor 取下一頁；按鈕在載入時停用並轉圈，下面接兩列骨架。\n• 失敗：按鈕位置改成錯誤訊息＋重試；沒有下一頁：「已經是最早的版本」。",
+   "w": 520,
+   "x": 12120,
+   "y": 1122
+  },
+  "p1loadingsearch-spec-1": {
+   "fill": "blue",
+   "page": "search",
+   "text": "1｜搜尋下拉選單\n• 輸入後等結果時顯示：成員一列、卡片三列骨架（縮圖加兩行）。",
+   "w": 520,
+   "x": 6680,
+   "y": 0
+  },
+  "p1loadingsearch-spec-2": {
+   "fill": "blue",
+   "page": "search",
+   "text": "2｜搜尋結果頁\n• 標題用輸入的字；筆數、成員卡與卡片用骨架。",
+   "w": 520,
+   "x": 6680,
+   "y": 106
+  },
+  "p1member-spec-1": {
+   "fill": "blue",
+   "page": "member",
+   "text": "1｜布景切換\n• 成員頁預設暫時套用該成員的布景，離開即恢復；「設為我的布景」寫入顯示設定 cookie，全站立即套用。\n• 「不要自動套用」在 cookie 記錄，之後成員頁維持自己的布景。",
+   "w": 520,
+   "x": 3640,
+   "y": 0
+  },
+  "p1member-spec-2": {
+   "fill": "blue",
+   "page": "member",
+   "text": "2｜基本資料\n• 資料：GET /api/v1/members/{id}?mv=，SSR 取得。目前有的資料是名稱、所屬組合、生日、頭像、主題吊飾圖與四個官方色，畫板只放這些；簡介、招呼語、出道、粉絲名稱、官方連結與立繪 API 沒有，第一期不顯示。\n• 網址 /members/{id}；渲染與快取同卡片詳情（以 masterVersion 為快取鍵）。\n• 頭像與主題吊飾圖由 manifest 取 hash 網址。已從遊戲移除的成員照常顯示並標示。",
+   "w": 520,
+   "x": 3640,
+   "y": 117
+  },
+  "p1member-spec-3": {
+   "fill": "blue",
+   "page": "member",
+   "text": "3｜卡片\n• 這位成員的全部卡片，與卡片列表同一個卡片元件，依發行日新到舊。資料來自同一個回應的 cardIds，卡片摘要與 GET /cards 共用快取。\n• 「在卡片列表中篩選」前往 /cards?chr={id}，可以再加其他條件。",
+   "w": 520,
+   "x": 3640,
+   "y": 315
+  },
+  "p1member-spec-4": {
+   "fill": "blue",
+   "page": "member",
+   "text": "4｜官方色票\n• 資料：Character 的 color1–4，也是產生布景的來源。點色票可複製色碼。",
+   "w": 520,
+   "x": 3640,
+   "y": 432
+  },
+  "p1member-spec-5": {
+   "fill": "blue",
+   "page": "member",
+   "text": "5｜版面（預留擴充）\n• 左欄是內容區、右欄是資訊區塊，兩邊都是區塊元件的清單；GET /members/{id} 回應以區塊為單位，新增內容（例如分頁或右欄區塊）不改版面。\n• 卡片詳情、卡片列表、搜尋結果裡的成員名稱都連到這一頁。",
+   "w": 520,
+   "x": 3640,
+   "y": 509
+  },
+  "p1members-spec-1": {
+   "fill": "blue",
+   "page": "members",
+   "text": "1｜組合\n• 資料：GET /api/v1/members 的 groups，依 order 排列；組名用 groups[].name。\n• 同一位成員可能在多個組合裡（例如白上吹雪在 1期生 和 GAMERS），每個組合都顯示。\n• 組合依序排成一行一行（flex wrap），寬度夠就把下一組接在同一行；組名下方一條主色漸層線，組名旁是人數。\n• 只列出已實裝的成員（isPlayable，目前 54 位）；沒有已實裝成員的組合不顯示。標題下不放說明文字。",
+   "w": 520,
+   "x": 3640,
+   "y": 0
+  },
+  "p1members-spec-2": {
+   "fill": "blue",
+   "page": "members",
+   "text": "2｜成員格（月太 2026-12-16 選定提案 D）\n• 成員為主：92px 圓形頭像（images.icon），外圈 3px 白、再 3px color1；右下角掛 40px 吊飾（images.motif，旋轉 10°）當點綴。下面是名字（粗體 13px，最多兩行）。\n• 底色：color1 由上往下的淡漸層（約 22% → 8% 不透明）。格寬 128px。\n• 名字各區自己對齊：不統一預留兩行。同一組、同一行的格子一起拉齊高度，只有那行有兩行名字才變高（Advent 比 ReGLOSS 高）。手機每組 3 欄 grid，每一行各自對齊。\n• 只放頭像、吊飾和名字，不放卡片數或卡片連結。點整格進入成員頁 /members/{id}。狀態見「成員列表：互動元件與狀態」。",
+   "w": 520,
+   "x": 3640,
+   "y": 390
+  },
+  "p1membersstates-spec-1": {
+   "fill": "blue",
+   "page": "members",
+   "text": "1｜成員格的狀態\n• 滑鼠移入（只在 hover:hover 裝置）：上移 2px 加陰影。鍵盤焦點：2px 主色外框，offset 2px。\n• 頭像載入失敗：color1 圓形加 shortName 第一個字（白字）；吊飾照常顯示。吊飾載入失敗：直接不顯示吊飾，格子大小不變。\n2｜名字對齊示意：Advent 有兩行名字所以整行較高，ReGLOSS 不受影響。\n• 這張畫板是示意，預設樣子以「成員列表」畫板為準。",
+   "w": 520,
+   "x": 10920,
+   "y": 0
+  },
+  "p1notfound-spec-1": {
+   "fill": "blue",
+   "page": "error",
+   "text": "1｜404\n• 不存在的網址、不存在的卡片或成員 id 都回 404 狀態碼與這一頁（noindex）。\n• 網址是舊格式（例如沒有語系段）時先導向新網址，不顯示 404。\n• 搜尋框行為同頁首搜尋。",
+   "w": 520,
+   "x": 3040,
+   "y": 0
+  },
+  "p1offlinecached-spec-1": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "1｜離線：看過的頁面\n• HTML network-first，離線時回 app shell，由前端用已快取的 API 回應畫出頁面；帶 mv 的回應與 /objects/ 素材是 cache-first。\n• 頁首下方的狀態列顯示資料日期（來自最後一次的 /meta）；online 事件觸發後自動重新驗證並移除狀態列。\n• 快取上限：素材 200 MB（LRU），API 回應保留目前與上一個 masterVersion。",
+   "w": 520,
+   "x": 13040,
+   "y": 0
+  },
+  "p1offlinemissing-spec-1": {
+   "fill": "blue",
+   "page": "error",
+   "text": "1｜離線狀態列\n• 同「離線時看過的頁面」。",
+   "w": 520,
+   "x": 7280,
+   "y": 0
+  },
+  "p1offlinemissing-spec-2": {
+   "fill": "blue",
+   "page": "error",
+   "text": "2｜沒有離線版本\n• 需要的 API 回應不在快取時顯示，不出現瀏覽器的錯誤頁。\n• 搜尋索引已快取時，離線仍可搜尋；結果中沒快取的卡片點進去會看到這一頁。",
+   "w": 520,
+   "x": 7280,
+   "y": 77
+  },
+  "p1ogcards-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜卡片列表 OG（月太 2026-12-16 定案）\n• 底色 #fff4f4，左上品牌，底部 12px #d6324f 色條。\n• 標題「卡片」64px、「全部 {總數} 張卡片」28px，旁邊膠囊「{yyyy/MM/dd} 新增 {N} 張」（#ffe3e7 底、#b7113a 字）；N、日期取最新一批 addedAt。\n• 下方一排 4 張卡圖 340×191（圓角 14、白框），水平置中、間距 18，兩側卡片超出畫面裁掉。取 addedAt 最新的 4 張（不含已移除），同一批超過 4 張時依卡片 id 取前 4。屬於最新一批的卡底部中央加 NEW 標記（#d6324f）；最新一批不足 4 張時用次新的卡補，補上的不加 NEW。\n• 日期依語言格式：2026/12/15 新增 4 張／2026/12/15 に 4 枚追加／4 added on 2026/12/15（OG 圖不知道看的人的時區，只寫日期，以台灣時間 UTC+8 計）。\n• 資料更新時重新產生，og:image 網址帶 masterVersion。JPEG q82 progressive，約 94 KB。",
+   "w": 520,
+   "x": 1520,
+   "y": 0
+  },
+  "p1ogcompare-spec-1": {
+   "fill": "blue",
+   "page": "compare",
+   "text": "1｜比較頁 OG\n• 依網址 ids 取前 4 張卡縮圖（252×158，2×2），收在正方形範圍內；超過 4 張時第 4 格改為「+N」灰底格。\n• 標題「比較 N 張卡片」；只有 1 張時只放 1 張大圖。\n• og:description 列出卡名，以「、」分隔，過長截斷。",
+   "w": 520,
+   "x": 1520,
+   "y": 0
+  },
+  "p1ogdetail-spec-1": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "1｜卡片詳情 OG（月太 2026-12-16 定案）\n• 卡面 16:9 完整放在左上（656×369，圓角 16、白框），卡圖上不放任何東西。\n• 卡圖下方：三圍列（表現力、技巧、品味、合計），合計在最右且落在正方形裁切範圍內；數值一律用等級上限＋綻放 5。下面一行取得方式，最下面左下角放 holodori-net 標誌（圖示 30px＋字標 20px，不加底）。\n• 右欄：卡名 32px 粗體（過長時縮小到最小 26px，保持一行）；下一行成員名、星數、屬性、特化（不放期別）；再往下直接列出隊長服裝技能（服裝縮圖＋名稱＋效果）、特殊／主動／被動技能（遊戲圖示＋Lv.2）、協力效果（範圍格子＋Lv.2），不加外框與分隔線。\n• 類型字樣用類型圖示＋粗體 #c2185b，同卡片詳情頁。\n• 檔案：JPEG q82 progressive，實測約 120 KB。\n• 技能文字一律完整顯示，不截斷、不加省略號：內文 16px／行高 21px，技能之間 14px。萬一右欄放不下，整欄依序降到 15px／20px、14px／19px（間距 12px），直到放得下。目前 219 張卡最長的兩張（常夏的陽光慶典、光輝公主的交響曲，見圖 2）在 16px 都放得下，下方還有餘裕。\n• 協力效果的格子依該卡實際範圍畫（星號位置隨範圍調整，同卡片詳情頁）；技能圖示依該卡技能效果類型取遊戲圖示。\n• 屬性與特化（月太 2026-12-16，跟卡片詳情同步）：成員名、星數後面接屬性圖示＋屬性名、特化圓形圖示＋特化名，圖示 26px、文字 19px 粗體 #62628E，特化圓的底色依特化（表現力 #FF3BC8、技巧 #3B89FF、品味 #FFAC1C）加 2px 白框。這一列可以換行：繁中放得下一行；日文「テクニック特化」、英文「Technique specialty」會把特化移到第二行，技能文字仍照字級規則放得下（畫板上的日文、英文圖已確認）。",
+   "w": 520,
+   "x": 1520,
+   "y": 0
+  },
+  "p1oghome-spec-1": {
+   "fill": "blue",
+   "page": "home",
+   "text": "1｜全站共用 OG\n• 首頁、卡片列表、成員列表、搜尋、關於、更新紀錄、404 共用這張，依語系各一張（3 張，靜態檔即可）。\n• 平塗 #fff4f4，站台圖示 160px、wordmark 84px、副標 36px、底部 16px 品牌色條。\n• 搜尋頁與 404 加 robots noindex；404 不輸出 og:url。",
+   "w": 520,
+   "x": 1520,
+   "y": 0
+  },
+  "p1ogmember-spec-1": {
+   "fill": "blue",
+   "page": "member",
+   "text": "1｜成員頁 OG\n• 背景：成員 color1 與白色 20% 混色後平塗（櫻巫女 #FF909E → #ffe3e7）。\n• 兩角各一個 chr_motif_main，透明度 35%，放在正方形範圍外。\n• 中央：4★ 縮圖 240px、成員名 64px、「期別・卡片數」28px。名字過長縮字到 48px。",
+   "w": 520,
+   "x": 1520,
+   "y": 0
+  },
+  "p1ogmembers-spec-1": {
+   "fill": "blue",
+   "page": "members",
+   "text": "1｜成員列表分享預覽（月太 2026-12-16 選定頭像牆）\n• 背景：已實裝成員的頭像（members[].images.icon），依組合順序斜向鋪滿，外圈用各成員 color1；人數不夠鋪滿時從頭重複。\n• 中間白色半透明面板：站名、「成員」（ja メンバー／en Members）、{成員數} 位成員・{組合數} 個組合，由 /api/v1/members 計算（只算已實裝成員與有已實裝成員的組合）。\n• 面板在正方形裁切範圍內，裁成正方形時文字仍完整。\n• 這頁不再用全站共用圖。",
+   "w": 520,
+   "x": 1520,
+   "y": 0
+  },
+  "p1removed-spec-1": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "1｜已從遊戲移除\n• 建置時沿用上一版內容並標記 removedAt；頁面照常回 200，麵包屑下方顯示提示，標題下加「已移除」標籤。\n• 卡片列表、搜尋與成員頁的卡片格同樣帶「已移除」標籤；卡片列表的篩選有「隱藏已移除」，預設不隱藏。",
+   "w": 520,
+   "x": 10920,
+   "y": 0
+  },
+  "p1row-01": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "home",
+   "text": "首頁",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1row-02": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "cards",
+   "text": "卡片列表",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1row-03": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "detail",
+   "text": "卡片詳情",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1row-04": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "members",
+   "text": "成員列表",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1row-05": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "member",
+   "text": "成員頁",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1row-06": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "compare",
+   "text": "卡片比較",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1row-07": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "search",
+   "text": "搜尋",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1row-08": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "about",
+   "text": "關於本站",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1row-09": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "changelog",
+   "text": "資料更新紀錄（含頁首、頁尾）",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1row-10": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "error",
+   "text": "找不到頁面與錯誤",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1row-11": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "shared",
+   "text": "全站共用：顯示設定、圖示、PWA、元件狀態",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p1search-spec-1": {
+   "fill": "blue",
+   "page": "search",
+   "text": "1｜頁首搜尋建議\n• 每一頁都有，按 / 聚焦。搜尋卡片與成員（第二期加上歌曲）。索引的每筆資料帶類別欄位，下拉建議依類別分組（預留新增類別）。\n• 索引：GET /api/v1/search-index?mv=，建置時產生，含所有遊戲語言的卡名、成員名、服裝名與技能文字；第一次聚焦搜尋框時才下載（壓縮後約幾十 KB），用 MiniSearch 載入；之後的搜尋都在瀏覽器執行，輸入時不打 API。\n• 停止輸入 150ms 後搜尋，輸入法組字中不觸發；成員最多 3 筆、卡片最多 5 筆。\n• 上下鍵移動、Enter 開啟選中項目；沒選中時 Enter 前往 /search?q=；Esc 關閉。\n• 選成員 → /members/{id}；選卡片 → /cards/{id}。\n• 第二期起搜尋也包含歌曲，以「第二期：音樂」頁的「搜尋建議與搜尋結果頁（加上歌曲）」為準。",
+   "w": 520,
+   "x": 3040,
+   "y": 0
+  },
+  "p1search-spec-2": {
+   "fill": "blue",
+   "page": "search",
+   "text": "2｜搜尋結果頁\n• 網址 /search?q=，CSR（外殼可快取），noindex。\n• 標題下顯示各類筆數；q 為空時導回首頁。",
+   "w": 520,
+   "x": 3040,
+   "y": 320
+  },
+  "p1search-spec-3": {
+   "fill": "blue",
+   "page": "search",
+   "text": "3｜成員結果\n• 名字比對所有遊戲語言與常見寫法（例如 Lamy、ラミィ）；別名表由 game-data 維護。\n• 點擊前往成員頁 /members/{id}（基本資料與她的卡片）。",
+   "w": 520,
+   "x": 3040,
+   "y": 417
+  },
+  "p1search-spec-4": {
+   "fill": "blue",
+   "page": "search",
+   "text": "4｜卡片結果\n• 依相關度排序（卡名完全符合優先），與卡片列表的「依目前排序」不同。\n• 「在卡片列表中篩選」把同一個關鍵字帶到 /cards?q=，可以再加篩選。",
+   "w": 520,
+   "x": 3040,
+   "y": 534
+  },
+  "p1search-spec-5": {
+   "fill": "blue",
+   "page": "search",
+   "text": "5｜沒有結果\n• 顯示原始關鍵字與建議；不記錄搜尋字到伺服器。",
+   "w": 520,
+   "x": 3040,
+   "y": 631
+  },
+  "p1settings-spec-1": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "1｜顯示設定面板\n• 從頁首右側按鈕開啟，點外面或 Esc 關閉；所有選項點了立即套用，沒有確認按鈕。\n• 設定存在 cookie hd_prefs（JSON、一年），不需要登入、不送到後端；SSR 讀它輸出 data-theme 與卡片欄位，避免閃爍。",
+   "w": 520,
+   "x": 1520,
+   "y": 0
+  },
+  "p1settings-spec-2": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "2｜語言\n• 介面語言改網址第一段 siteLocale，遊戲資料語言改第二段 gameLocale，切換後停在同一頁，並記到 cookie 當作下次進站的預設。\n• 可用語系來自 GET /api/v1/meta。",
+   "w": 520,
+   "x": 1520,
+   "y": 137
+  },
+  "p1settings-spec-3": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "3｜顏色模式\n• 跟隨系統、淺色、深色。跟隨系統時依 prefers-color-scheme，系統切換時即時跟著變。",
+   "w": 520,
+   "x": 1520,
+   "y": 254
+  },
+  "p1settings-spec-4": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "4｜成員布景\n• 清單來自 GET /api/v1/members，依期別分組（CharacterGrouping），可用名字搜尋（含所有語言的名稱與別名）；已從遊戲移除的成員排在該組最後。\n• 點選即套用，布景 CSS 依成員分檔，選了才載入。",
+   "w": 520,
+   "x": 1520,
+   "y": 351
+  },
+  "p1shared-workflow": {
+   "fill": "blue",
+   "page": "rules",
+   "text": "設計流程（月太 2026-12-16 定案，之後所有頁面與功能都照這個做）\n• 先設計：任何預期的畫面變動，先在這張設計稿規劃、畫好，才開始寫程式，小改也一樣。\n• 一頁一列：首頁、卡片列表、卡片詳情、成員列表、成員頁、比較、搜尋、關於、更新紀錄、404／錯誤，最後是全站共用（各期共用的元件）。設計規則這類跨期共通內容放在「設計規則」分頁，不放進各期分頁。\n• 列內順序：分享預覽（P1Og…）→ 淺色 → 深色 → 載入中 → 其他狀態與互動元件。新畫板放進所屬頁面那一列。\n• 每個功能交整套：淺色與深色；每個抓資料或圖片的元件都有載入中、空、錯誤；互動狀態（選單打開、hover、鍵盤焦點、停用、成功與失敗回饋）；分享預覽（三語 OG 圖、正方形裁切、og:title／description、格式與實測大小、靜態或依資料重產）；390 與 1440 都檢查過。\n• 只用真實內容：遊戲素材與 API 資料逐一核對，不畫示意色塊。\n• 規格貼在旁邊：畫板上的編號對應便利貼，定案的寫上日期。\n• 討論：提案並排畫出來，在留言討論並給建議；定案後刪掉沒選的版本、寫規格、交給實作。\n• 增減或改變畫板大小時，從整張設計稿重新布局（後面的列跟著移動，間距一致、不重疊；變小就移回來），不硬塞空位。\n• 發佈前重新讀取線上版合併；每次更新同步到 handoff/docs/design 與 repo 的 docs/design；影響已上線頁面時通知實作。",
+   "w": 560,
+   "x": 0,
+   "y": 0
+  },
+  "p1sharemenu-spec-1": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "1｜分享選單（月太 2026-12-16 選定）\n• 「分享」按鈕外觀不變，aria-haspopup=\"menu\"；點下去在按鈕右緣下方開選單（寬 264px，手機最寬 100vw − 32px），打開時按鈕套 #fff4f4 底。\n• 項目：複製連結、分享到…（只在有 navigator.share 時出現，開系統分享）、下載預覽圖（第二行顯示目前的等級・綻放・語言）。\n• 點外面、Esc、選完項目都會關閉並把焦點還給「分享」；上下鍵移動項目。\n• 分享出去的網址同原本規格，含目前的綻放階段。",
+   "w": 520,
+   "x": 15160,
+   "y": 0
+  },
+  "p1sharemenu-spec-2": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "2｜回饋\n• 複製連結：該項變成綠色打勾「已複製連結」，1.5 秒後關閉選單；同時 role=status 念出。複製失敗（沒有剪貼簿權限）時改為選取網址讓使用者自己複製。\n• 下載：點下去該項換成轉圈「產生圖片中…」並停用，選單保持打開；關閉選單就取消請求。\n• 失敗：該項換成「圖片產生失敗」與「重試」按鈕（role=alert），其他項目照常可用。",
+   "w": 520,
+   "x": 15160,
+   "y": 260
+  },
+  "p1sharemenu-spec-3": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "3｜下載的圖\n• 版型同 P1OgDetail，三圍與技能等級用頁面上目前選的等級與綻放，文字用介面語言。\n• 每次請求即時產生，不快取（回應 Cache-Control: no-store，不進 CDN）；這跟 og:image 那張固定滿級滿綻放、可快取的圖分開。\n• 參數超出範圍（等級大於上限、綻放不在 0–5）回 400。\n• 前端用 fetch 取回 blob 再觸發下載，才能顯示產生中與失敗狀態。檔名 holodori-{卡片 id}-lv{等級}-b{綻放}.jpg。",
+   "w": 520,
+   "x": 15160,
+   "y": 520
+  },
+  "p1sharepreview-spec-1": {
+   "fill": "blue",
+   "page": "rules",
+   "text": "1｜分享預覽總則（所有頁面）\n• 每頁輸出 og:title、og:description、og:image（1200×630，加 og:image:width/height/alt）、og:url（canonical，含語系路徑）、og:site_name=holodori-net、og:locale（zh_TW / ja_JP / en_US）、twitter:card=summary_large_image；同時補 <meta name=\"description\">。\n• 圖只有淺色，伺服器端產生，依網址快取（內容變更時換網址或帶版本參數）。\n• 壓縮（月太要求不要太大）：平塗的成員圖與全站圖用 256 色 PNG（實測約 60 KB）；含卡面的卡片圖與比較圖用 JPEG q82 progressive（實測約 140 KB 與 70 KB）。每張上限 300 KB。\n• 文字一律放在虛線的正方形裁切範圍內（置中 630×630），縮到約 500px 寬仍可讀；背景盡量平塗，不放漸層或雜訊。\n• 字型：Noto Sans TC / JP / 拉丁依語系。\n• 各頁的 og:title／og:description 在各頁那一列最前面的分享預覽畫板；description 約 120 字（中日）／160 字元（英）以內，數字取自 API。",
+   "w": 520,
+   "x": 3400,
+   "y": 0
+  },
+  "p1sort-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜排序選單\n• 單選清單，點選項立即套用；選單不自動關閉，點外面或按 Esc 關閉。\n• chip 顯示目前項目與方向箭頭（↓ 高到低、↑ 低到高）。網址 ?sort=total&dir=desc，預設值不寫入網址。",
+   "w": 520,
+   "x": 27280,
+   "y": 0
+  },
+  "p1sort-spec-2": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "2｜排序項目\n• 預設（依發行日，新到舊）、稀有度、角色（依遊戲內角色順序）、表現力、技巧、品味、三圍合計。三圍項目帶單色圖示。\n• 三圍以卡片最高等級、未綻放的數值排序；同值時依卡片 id，結果穩定。\n• 滑過未選的項目時，右側以淡色箭頭預告點下去的方向。\n• 技能篩選只選了一種效果時，多出「所選效果數值」項目，依該效果的技能數值排序。",
+   "w": 520,
+   "x": 27280,
+   "y": 117
+  },
+  "p1sort-spec-3": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "3｜方向\n• 已選項目右側的箭頭表示方向：↓ 高到低（預設為新到舊），↑ 低到高。\n• 點其他項目：改用該項目的預設方向（角色為遊戲順序 ↑，其餘 ↓）。再點一次已選的項目：反轉方向。\n• 鍵盤同樣用 Enter／Space 操作；螢幕閱讀器念出「三圍合計，高到低」。",
+   "w": 520,
+   "x": 27280,
+   "y": 295
+  },
+  "p1update-spec-1": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "1｜有新版本\n• 新的 Service Worker 在背景下載完成後顯示於右下角；按「重新整理」才啟用新版並重新載入，按 ✕ 則下次開啟網站時才換。\n• 不自動替換，避免同一頁的程式與資料版本混用。",
+   "w": 520,
+   "x": 7880,
+   "y": 0
+  },
+  "p2data-1": {
+   "fill": "blue",
+   "page": "music",
+   "text": "資料盤點（2026-12-16 建立，2026-12-17 更新；以公開 master 鏡像與素材 lookup 核對）\n• API（api.holodori.net/api/v1）目前沒有任何音樂端點；要新增 /music 與 /music/{id}，資料走 game-data 建置，跟卡片一樣帶 masterVersion。\n• master 有：Music（畫板用 2026-12-16 的資料：扣掉教學曲 m9999 共 254 首，已開放 250 首；2026-12-17 最新 master 是 255 首、已開放 252 首，實作時以建置當下為準）、MusicDifficulty（每首 4 個難度等級）、MusicDifficultyChart（Full Combo 音符數、譜面係數 score_coefficient_permyriad_multiply）、MusicMv／MusicMvCategory（MV、圖片輪播 20 張、Live 動畫 14 首）、各語言的曲名、讀音、演唱者名義、作詞作曲編曲、解鎖條件、著作權文字（39 首）；Music 也有 character_ids（演唱成員）、副歌起訖時間、官方 MV 的 YouTube 網址、開放時間、歌曲係數 live_score_coefficient_permil、取得方式（無須解鎖 141／成員關卡解鎖 54／主線任務解鎖 3／商店兌換 52；獎勵類由 ParkQuestStep → ParkQuest.type 區分）、類型（原創 185／翻唱 65）。AssetStreamingMute 列出直播設定開啟時靜音的 72 首。\n• 素材有：封面（2048 與 640 縮圖）、試聽音檔 music_short（FLAC，整首歌，一首約 13 MB；網頁直接播 FLAC，不轉檔）、MV 影片（webm，約 40 MB，沒有聲音，播放時同步播 music_short）、MV 縮圖與 256px 預覽影片、圖片輪播、譜面檔（chart_*.sus，四個難度都有）。\n• 從 .sus 譜面解析出來的（master 沒有）：BPM 與變速、捲動速度變化（各難度分開）、各難度平均 NPS、譜面預覽圖、SP 技能時機（0B）與 Fever 區間（0D），得分效率四項由這些算出。\n• 沒有的：譜面設計者、歌曲說明文字（MV 說明欄是空的）、曲長加成與精選加成的數值（伺服器決定）。開服曲的開放時間是佔位值 2023/1/1，畫面上顯示「開服就有」。\n• 繁中遊戲資料裡的曲名、演唱者名多為羅馬拼音（例：Kawayo），畫面照實呈現，日文原題不同時放在第二行。",
+   "w": 900,
+   "x": 0,
+   "y": -1200
+  },
+  "p2data-2": {
+   "fill": "blue",
+   "page": "music",
+   "text": "使用情境：大家會怎麼在音樂列表找歌（2026-12-16 建立，2026-12-17 更新）\n依據：遊戲資料（Music、MusicDifficulty、全部 1,020 份譜面）與遊戲內選曲畫面的字串。遊戲內選曲只有：樂曲類別（原創／翻唱／收藏）、演唱者篩選；排序：字母、發行日、樂曲 Lv、高分。網站沒有玩家資料，所以收藏和高分不做。\n\n1. 找某一首歌（聽過或看到名字）→ 搜尋：中日英曲名、讀音、演唱者名義、作詞作曲。最常用，放在最上面。\n2. 推的成員唱了哪些歌 → 演唱者（含合唱，多選）＋演唱人數（只看單人）。成員頁也有歌曲區塊。\n3. 組隊：演唱者當隊長能拿到更多分數（遊戲字串「演唱者當隊長遊玩所取得的分數」），技能也有「技能適用樂曲」→ 要快速找到「某成員唱的歌」→ 演唱者篩選放第一個。\n4. 練等、跑任務：找短、簡單的歌 → 排序「長度」（最短 1:30 Renai Circulation）或「難度等級」由低到高。\n5. 挑戰高難度：EXPERT 27–30 共 75 首 → 難度篩選＋排序平均 NPS 或音符數；想專練或避開變速 → 譜面篩選：BPM 變速、捲動速度變化、BPM 範圍。\n6. 衝分、選歌拚分數 → 得分效率排序（預估分數、SP 技能佔比、Fever 佔比、基礎分倍率，選單上方切換難度）＋「得分效率」顯示。\n7. 新玩家想知道歌怎麼拿 → 取得方式（商店兌換 52、成員關卡解鎖 54、主線任務解鎖 3）＋延伸資訊裡的解鎖條件。\n8. 看有沒有新歌 → 預設排序「開放時間」＋NEW 標記（7 天內）。\n9. 想看 MV／Live 動畫 → MV 篩選（Live 只有 14 首）。\n10. 只聽原創或翻唱 → 類型（原創 185、翻唱 65）。\n11. 直播時怕被靜音 → 直播設定篩選（正常播放／靜音 72 首）。\n\n結論（目前畫板的樣子）\n• 篩選：演唱者、難度、類型、演唱人數、取得方式、譜面、MV、直播設定。搜尋永遠在最上面。\n• 排序：開放時間（預設）、遊戲內順序、曲名、長度、BPM、難度等級、音符數、平均 NPS、預估分數、SP 技能佔比、Fever 佔比、基礎分倍率；分難度的項目共用選單上方的難度切換。\n• 卡片上一定要看得到：封面、曲名、演唱者、類型、長度、BPM（變速時顯示範圍）、四個難度的等級、音符數、NPS（捲速變化用「捲」標記）。",
+   "w": 900,
+   "x": 1000,
+   "y": -1200
+  },
+  "p2membersongs-spec-1": {
+   "fill": "blue",
+   "page": "member",
+   "text": "5｜成員頁的歌曲區塊（第二期新增，定案：曲目表）\n• 整張成員頁照第一期 P1Member，只在卡片區塊下面加「歌曲（n）」區塊；頭部資訊多一個「歌曲 n 首」。頁首導覽加上「音樂」。\n• 2026-12-17 月太從 A–E 五個提案選了 C（曲目表），並要求加上各難度 NPS；其他提案已刪除。\n• 一行一首，有表頭：序號、52px 封面、曲名與合唱對象（頭像＋「與 …」）、類型膠囊、長度、BPM（變速時只顯示範圍，例「115–185」，不加「變速」標籤：出現範圍就代表變速；欄寬 64px）。類型、長度、BPM 三欄連同表頭置中、EASY／NORMAL／HARD／EXPERT 四欄。\n• 每個難度欄：等級膠囊（遊戲內難度色）、音符數、下一行該難度的平均 NPS（10px，例「NPS 7.7」）。有捲速變化的難度在等級膠囊右上角標藍色圓形「捲」（同音樂列表）；範例沁音的 8 首都沒有捲速變化，所以畫面上沒有。\n• 手機（390）收成兩行：曲名下面放四個難度格（同樣有等級、音符數、NPS），類型、長度、BPM 隱藏（點進詳情看）。\n• 可排序（2026-12-17 月太）：只用表頭排序，不另外放排序下拉選單。可排的欄：曲名、長度、BPM、EASY～EXPERT（類型、# 不能排）。預設依開放時間新到舊，這時表頭沒有欄位被標示。手機只顯示四個難度的表頭（一樣可點），曲名、長度、BPM 在手機不能排。排序後的樣子見「成員頁：互動元件與狀態」。\n• 只列已開放的歌（還沒開放的不列）。沒有歌的成員不顯示這一區，頭部也不顯示「歌曲」。\n• 深色與其他成員的布景沿用第一期成員頁的做法（由成員色票自動產生），不另外畫；顏色換成成員布景的文字、邊框、底色。\n• 範例：戌神沁音，8 首（資料來自 android-database 與譜面統計）。\n• 試聽（月太 2026-12-17）：點封面就播副歌，封面本身是按鈕（aria-label「試聽副歌：曲名」）。平常封面上不顯示任何圖示；滑鼠停留（只在 hover:hover）或鍵盤聚焦時才出現半透明黑底＋播放圖示。載入中顯示轉圈，播放中顯示暫停圖示，封面底部有 4px 進度條，失敗顯示驚嘆號，點一下重試。手機沒有 hover，直接點封面播放。同時只播一首。\n• 整列仍可點進音樂詳情：連結放在曲名上，用 ::after 撐滿整列；封面按鈕疊在上層（z-index），所以點封面只會播放，不會跳頁。",
+   "w": 520,
+   "x": 3640,
+   "y": 646
+  },
+  "p2memberstates-spec-1": {
+   "fill": "blue",
+   "page": "member",
+   "text": "成員頁：互動元件與狀態｜歌曲排序（只畫歌曲區塊）\n1｜依 EXPERT 排序（高到低）\n• 被排序的欄頭文字改成成員主題的連結色並加 ↓；# 欄序號照目前順序重編。\n• 難度欄依等級排序，同等級再依音符數；長度、BPM（主 BPM）同樣預設高到低；同值時依開放時間新到舊，結果穩定。\n2｜依曲名排序（A→Z）\n• 曲名預設 A→Z，箭頭 ↑。\n• 點同一欄依序循環：第一次＝該欄預設方向，第二次＝反向，第三次＝取消排序、回到預設（開放時間新到舊，表頭沒有欄位被標示、aria-sort 移除）（月太 2026-12-18）。點別的欄改用該欄預設方向。成員頁曲目表和音樂詳情的同成員曲目表都一樣。\n• 表頭按鈕在 hover:hover 裝置上滑過時，未排序的欄顯示淡色 ↓ 預告；鍵盤用 Enter／Space，欄頭帶 aria-sort。\n• 排序只影響當下顯示，不寫入網址、不記住。\n3｜試聽副歌（點封面）\n• 由上到下：滑鼠停在封面上、載入中、播放中（底部進度條）、無法播放。平常不顯示圖示，見成員頁註解。",
+   "w": 520,
+   "x": 9400,
+   "y": 0
+  },
+  "p2music-spec-1": {
+   "fill": "blue",
+   "page": "music",
+   "text": "1｜搜尋\n• 比對曲名（含讀音與各語言）、演唱者名義、作詞作曲編曲。",
+   "w": 520,
+   "x": 3640,
+   "y": 0
+  },
+  "p2music-spec-2": {
+   "fill": "blue",
+   "page": "music",
+   "text": "2｜篩選\n• 類型、演唱者、演唱人數、取得方式、難度、譜面、MV、直播設定。每個下拉的內容見「篩選、排序、顯示」畫板。為什麼是這些：見資料盤點列的「使用情境」註解。",
+   "w": 520,
+   "x": 3640,
+   "y": 128
+  },
+  "p2music-spec-3": {
+   "fill": "blue",
+   "page": "music",
+   "text": "3｜歌曲卡片（提案 D，月太 2026-12-16 定案）\n• 沒有卡片外框。封面正方形圓角＋陰影，完整不被遮（640 縮圖），NEW 標記在左上（開放 7 天內）。\n• 封面下由上到下：曲名（一行）、日文曲名、演唱；類型膠囊（遊戲色，見下方「類型膠囊」）＋長度膠囊（時鐘圖示、粗體）；四個難度（遊戲色的等級格，下方是該難度的音符數與平均 NPS，例「NPS 7.7」，10px；月太 2026-12-16 選了每個難度各自顯示 NPS）；BPM（放在長度膠囊後面，同一行；13px 一般文字，變速時只顯示範圍（例「BPM 102–136」），不加「變速」標籤：出現範圍就代表變速（月太 2026-12-17）；放不下時自動換到下一行，390 寬兩欄時就是自己一行。月太 2026-12-17）；捲動速度變化標在各難度上（每個難度不一定有）：該難度等級格右上角一個 15px 藍色圓形「捲」徽章（淺色底 #1f5fa8 字 #fff、外圈 1.5px #fff8f9；深色底 #8cc4ff 字 #10233a、外圈 #261a1d），不增加格子高度，滑過顯示「EXPERT・捲速變化 6 次」。資料：chart-stats `{曲}_{難度}`.speedChanges > 0；目前除 m0350 的 HARD（4 次）外都只在 EXPERT。月太 2026-12-17 要求各難度分開標，取代原本歌曲層級的「捲速變化」標籤。\n• 畫板上是「顯示」全部打開的樣子，方便看清每個欄位（月太 2026-12-16）。\n• 實作注意：預設只顯示到難度格為止（「歌曲資訊」開）。分隔線以下的 info 表（作詞、作曲、編曲、取得方式、開放時間、MV、直播設定、著作權）整區由「延伸資訊」開關控制，預設關閉（篩選畫板 8）。\n• 得分效率區（月太 2026-12-17）：難度格下方，沒有底色也沒有標題（月太 2026-12-17 從版本比較選 F）。四個項目各一列小標（預估分數、SP 技能佔比、Fever 佔比、基礎分倍率；10px 淡色），每個小標後面接一條 1px 細線延伸到卡片右緣（淺 #e2d8d8／深 #57454a），下面四個數值跟上方難度格同一個 4 欄格線（gap 4px），一欄一個難度，所以數字正對自己的難度格。數值 11px 粗體等寬、平常不畫底線，滑鼠停留（hover:hover）或鍵盤 focus 時才出現虛線底線（月太 2026-12-17；hover 看計算過程，見狀態板 5）。預估分數在 ≤640px 改用「42.0萬」寫法、數值字級 10px，避免 390 寬兩欄時擠在一起。由「得分效率」開關控制，預設關閉；四個難度固定全部顯示，不提供個別難度的開關（月太 2026-12-17）。「歌曲資訊」關閉、「得分效率」開啟時，這一區單獨顯示在封面下。計算方式見篩選畫板 7 的說明。\n• 表的內容：作詞、作曲、編曲（沒有時「—」）；取得方式（成員關卡／主線任務顯示解鎖條件，其他顯示取得方式）；開放時間（日期＋時刻，例「2026/12/12 23:00」，來自 Music.start_time，依瀏覽者時區，24 小時制；開服曲顯示「開服就有」）；MV；直播設定（正常播放／靜音：開啟遊戲「直播設定」時會被靜音的 72 首，資料 master AssetStreamingMute）；著作權（只有 Music.copyright 有文字的 39 首才多這一列，卡片上一行、多行原文合成一行，完整文字放 title，例 Whisper Whisper Whisper）。2026-12-17 月太：直播設定、著作權放進這個表，封面不加標記。\n• 同一列卡片的對齊（月太 2026-12-17）：每張卡片分成三段（封面／曲名到難度格／info 表），用 CSS subgrid（卡片 grid-row: span 3、grid-template-rows: subgrid）跟同一列共用列高。難度格在第二段用 margin-top:auto 推齊；info 表在第三段靠上（align-self:start），某張卡多了著作權那一列時，其他卡片不會被推下去。\n• 桌機 auto-fill 最小 220px（1440 寬 5 欄），手機 2 欄。一次列出全部，封面延遲載入。即將開放的歌曲不放進列表，詳情頁照樣產生。\n• 類型膠囊：顏色取自遊戲色票（APK 1795686214 uPalette：原創 #A4E6FF MusicOriginal、翻唱 #FFCD75 MusicCover），但做成和長度膠囊同樣低調的樣式（月太 2026-12-16：遊戲原樣太突出）。淺色：原創底 #D6F4FF、字 #1D6A86；翻唱底 #FFE8C1、字 #86560A。深色：底是該色 18% 透明、字是該色本身。左邊唱片圖示（ui_999_ico_disc_l）與字同色。無外框。列表與詳情同一個膠囊。\n• 試聽副歌按鈕（月太 2026-12-17）：封面右下角 40px 圓形透明按鈕（#000 22% 底、背景模糊 6px、白色 90% 播放圖示、1px 白色 35% 細邊；月太 2026-12-17 從實心與透明兩版中選了透明），點了才變成實心品牌色 #d6324f，距封面邊 12px，所有卡片都有、不用滑過才出現（手機也點得到）。點了播放該曲副歌（music_short，跟詳情頁的試聽同一段），不會進入詳情頁。各狀態見「音樂列表：互動元件與狀態」2。\n• 連到詳情頁（月太 2026-12-18）：只有曲名和封面是連結，點了進詳情頁；卡片其他地方（日文曲名、演唱、膠囊、難度格、得分效率、info 表）不是連結，可以選取文字、滑過數值看計算細節。封面上的試聽按鈕照舊只播放，不跳頁。",
+   "w": 520,
+   "x": 3640,
+   "y": 256
+  },
+  "p2music-spec-4": {
+   "fill": "blue",
+   "page": "music",
+   "text": "4｜數量與排序\n• 與卡片列表相同（月太 2026-12-18）：數量和排序放在篩選列同一行的最右邊，數量格式「符合 / 總數 首」（例「250 / 250 首」，符合數粗體）。窄螢幕放不下時，數量＋排序一起換到下一行並靠右，不拆開。\n• 只算已開放的歌曲。排序選項見篩選畫板 7。",
+   "w": 520,
+   "x": 3640,
+   "y": 965
+  },
+  "p2music-spec-5": {
+   "fill": "blue",
+   "page": "music",
+   "text": "5｜顯示\n• 兩個整區開關：「歌曲資訊」（預設開）、「延伸資訊」（info 表，預設關）。見篩選畫板 8。",
+   "w": 520,
+   "x": 3640,
+   "y": 1102
+  },
+  "p2musicchart-examples": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "譜面範例｜特殊情況怎麼畫（全是真實 EXPERT 譜面，畫法見下方「譜面畫法」註解）\n• Lethal Dose Paranoid：從 1:00 開始畫，最複雜的一段：1:10–1:30 連續捲速漸變、1:28 瞬停與 ×0.05、第 60–66 小節裝飾導引線曲線、只佔 1 軌的 Tap 是短線。\n• Stardust Capsule：開頭很多 2/4、3/8 小節，拍號改變處標小字。\n• Kawayo：BPM 94–194，BPM 改變處標粉紅線與數字。\n• KINGWORLD：捲速變化 49 次、瞬停 15 次，集中在 1:16 之後（從 1:10 開始畫）；0.6 秒內的連續變化合成一個標籤，例如「×0.9→×0.1」「停⇄×1」。\n• Glitch Through：0:02–0:09 每拍 ×3 再降到 ×0.02（幾乎停住，共 15 次），0:31、1:30 各再 4 次；合成「×3⇄×0.02」，旁邊藍線標範圍。\n• Grave of Halo：EXPERT 29、平均 NPS 10.07（所有歌曲第 2 高），捲速 ×1.2–×4。\n• Sakuraful March：Fever 集氣與 Fever 色條、SP 編號。\n• 只畫一段是為了讓重點出現在第一個畫面；實際頁面是整首，可橫向捲動。上方膠囊（BPM、平均 NPS、combo、小節數、捲速變化次數…）只是範例畫板的標示，頁面上的數值照畫板「譜面」。",
+   "w": 520,
+   "x": 9400,
+   "y": 0
+  },
+  "p2musicchart-spec-4": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "譜面畫法（音樂詳情的譜面預覽、儲存完整譜面都照這份；月太 2026-12-17 定案：每欄 10 秒的 D 版）\n• 12 條軌道，時間由下往上（同遊戲），每欄 10 秒、高 520px；一軌 8px，欄寬 96px。欄左側標小節編號（太密時跳過），欄下標開始時間。超出寬度橫向捲動，手機一樣。淺色、深色都用深色軌道底（深色模式軌道底 #140e10＋1px #4a3a3f 外框，才不會和頁面背景混在一起）。\n• 音符 3px 高、1px 圓角：白 Tap、金色、紅 Flick（上方小箭頭只是裝飾，資料裡 Flick 沒有方向）、綠長押（半透明路徑，照緩動畫曲線），金色長押（起點是金色 note）整條用金色。長押中繼（判定點）畫成橫跨該點整個長押寬度的 2px 綠線，因為那一刻按在長押範圍內任何位置都算（月太 2026-12-17）。附著在 Tap 上的中繼只算 combo，不畫、不影響形狀。\n• 裝飾導引線：顏色照譜面，填色 20%、邊線 1px 實線 50% 不透明，照 7／4 緩動標記畫曲線（7＝緩入 u²、4＝緩出，還沒跟遊戲畫面對過）。不計分。\n• 捲動速度：每欄右側深色細條，藍色寬度＝當下倍率，中線＝1×，最寬 2×；超過 2× 填滿改淺藍。瞬停（速度正好 0）畫淡藍帶標「停」；0 < 速度 < 0.1 畫更淡的帶，標實際倍率（「幾乎停住」）。\n• Fever：欄外左側 4px 色條，集氣（0C）橘 #ffb347、Fever（0D）紫 #e879f9，只有色條不寫字。SP 技能：青色線＋SP1–SP5。BPM 改變：粉紅線＋數字。拍號：只在改變的小節標（拍數＝小節長度×BPM，四捨五入到半拍；整數拍 n/4，半拍 2n/8）。\n• 所有標籤（捲速倍率、停、BPM、SP、拍號）放在譜面外、速度條右邊，直排（writing-mode: vertical-rl＋text-orientation: sideways）、14px 寬、底色 75% 不透明，中心對準事件時間，從譜面右緣拉 1px 細線。重疊時才往右多開一條 16px，那一欄跟著加寬。譜面內只留半透明的線（BPM、SP 線 1.5px、60%）。\n• 連續捲速變化：相隔不到 0.6 秒算一串，3 個以上只出一個標籤＋速度條右側 2px 藍線標範圍。兩值來回「×3⇄×0.02」「停⇄×1」（最後回 ×1 不算）；一路變大或變小「×0.9→×0.1」；其他「最小～最大」。\n• 前端用譜面 JSON 畫 SVG（解析規則見 /chart-data）。各種特殊情況見「譜面範例」畫板；載入中、失敗見「音樂詳情：互動元件與狀態」3。",
+   "w": 520,
+   "x": 9400,
+   "y": 764
+  },
+  "p2musicchartdownload-spec-1": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "1｜儲存完整譜面的輸出圖片（月太 2026-12-17）\n• 按「儲存完整譜面」產生的 PNG。在瀏覽器端用同一份譜面 SVG 組成，不經伺服器。永遠用淺色底（同 OG 圖），不跟深色模式；套用目前的顯示開關。2× 像素密度輸出。\n• 版面（月太 2026-12-17 選 B，左側資訊欄）：左邊 232px 資訊欄，由上而下是封面（232px 方形）、讀音、曲名、演唱者與類型、長度・BPM、難度膠囊、數據清單（音符數、平均 NPS、峰值 NPS、金色 note、譜面長度，每列上方細分隔線），最下面貼底放 holodori-net 字標與資料版本日期。右邊是譜面，下方接圖例（在譜面寬度內換行）。\n• 每欄 10 秒，跟網頁上的譜面預覽一樣（月太：網頁和下載圖要一致）。高度由左側資訊欄或譜面＋圖例中較高者決定。\n• 圖寬跟著譜面走：寬度＝232 ＋ 40 ＋ 欄數 × 148px − 4 ＋ 左右邊距 80，不固定寬度，右邊不會空出一塊。\n• 板上畫兩首（實際尺寸，EXPERT，全部顯示）：最短的 Renai Circulation（m0206，1:30，9 欄，圖 1680 × 738）與最長的 We are GAMERS !!!!（m0342，2:46，17 欄，圖 2864 × 715；奏（かなで）m0131 一樣長）。\n• 檔名：{曲名}_{難度}.png，例 flower rhapsody_EXPERT.png（檔名不允許的字元換成底線）。",
+   "w": 520,
+   "x": 13024,
+   "y": 0
+  },
+  "p2musicdetail-effprop-hover-1": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "得分效率：hover 計算說明（四個範例，EXPERT）\n• 觸發：滑鼠停在表格數字格上（觸控是點一下），浮層貼在格子下方，離開或按 Esc 關閉；鍵盤 focus 也會打開。\n• 基礎分：2.3 × 總合力 × 歌曲係數 × 譜面係數，逐項列出（左邊名稱、右邊數值，例「固定係數 2.3」）和結果，底下小字說明它跟音符數無關。\n• 平均 combo 加成：標題寫規則（每 100 combo +1%，上限 +10%），下面一張小表逐段列出 combo 區間（1–99、100–199…900–935）、加成、該段音符佔全曲基礎分的佔比、貢獻＝佔比 × 加成，最後一列合計 +3.90%（月太 2026-12-17）。\n• SP 段（例 SP2，0:38.7 起 10 秒）：區間內 Tap 54、Flick 6→6.3、長押頭尾 12、中繼・tick 9→0.9，區間加權顆數 73.2 ÷ 全曲加權顆數 734.95 = 10.0%；底下一行是這段的基礎分 253,000 × 10.0% ≈ 25,200 分（依輸入的總合力）。\n• Fever（0:36.0–0:56.0）：同樣逐類計數，142.2 ÷ 734.95 = 19.3%；成功時總分約多 9.7%（總合力 100,000 時約 +24,500 分）。\n• 歌曲係數、譜面係數的格子用同一種浮層，只列公式和原始欄位值。\n• 分數換算都用上方輸入的總合力。\n• 加權顆數：Tap、長押頭尾 1 顆，Flick 1.05 顆，長押中繼和 tick 0.1 顆（遊戲 PERFECT 的分數權重）。一首歌的基礎分依加權顆數平均分給每顆音符，所以區間加權顆數 ÷ 全曲加權顆數＝這段拿到的基礎分比例。\n• 合計列（基礎分的「結果」、SP／Fever 的「區間加權顆數」）上方加分隔線、粗體，和 combo 表的「合計」一致（月太 2026-12-17）。",
+   "w": 520,
+   "x": 7280,
+   "y": 0
+  },
+  "p2musicdetail-spec-1": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "1｜封面\n• 640 縮圖，點開看 2048 原圖。手機時封面在最上面，滿版寬。",
+   "w": 520,
+   "x": 3640,
+   "y": 0
+  },
+  "p2musicdetail-spec-10": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "10｜得分效率（月太 2026-12-17 定案：放置 A，獨立區塊）\n• 位置：「難度與譜面」（含譜面預覽）之後、MV 之前的獨立區塊（編號 10，在 7 和 8 之間）。表頭點選的難度與上方難度表同步，分數分布跟著選中的難度。數字來自解出來的計分公式（APK 1795686214 LiveScoreCalculator）和這首歌的真實譜面；公式還沒用實際遊玩分數驗證。\n• • 區塊標題列右邊控制列：\n  ・「總合力」數字輸入（月太 2026-12-17：既然 SP 秒數可以分開設，基礎分也要能輸入）：輸入隊伍總合力，預設 100,000，千分位顯示、只收數字，記在 localStorage。基礎分由它算出（基礎分＝2.3×總合力×歌曲係數×譜面係數），所以輸入的是總合力，不是基礎分本身；表裡的基礎分和 hover 換算的分數都跟著變。\n  ・「SP 技能持續」：SP1–SP5 各自一個下拉選單，7–15 秒（LiveSpecialSkillLevel 的所有持續時間），各自預設 10 秒。改了只重算那一段的佔比、合計和下方分布圖該段的區間寬度。\n• 四難度比較表（選中的難度淡紫底）：\n  ・歌曲係數＝1＋live_score_coefficient_permil÷1000×(等級−5)，這首 ‰5，所以 EASY 反而 ×0.99。\n  ・譜面係數＝score_coefficient_permyriad_multiply÷10000（11 首不是 1）。\n  ・基礎分＝2.3×輸入的總合力×歌曲係數×譜面係數：全 PERFECT、沒有任何加成時的總分；跟音符數無關。\n  ・平均 combo 加成：全 combo 時每顆音符的 combo 加成（每 100 combo +1%，上限 +10%）依分數權重平均。\n  ・「SP 技能佔比」（標題照月太的意思保留，後面接小字說明）：SP 區間內的加權音符÷全曲加權總和（權重：Tap、長押頭尾 1、Flick 1.05、中繼和 tick 0.1），顯示成百分比（例 10.0%）。小字：分數 +100% 的技能在這段發動，總分約多這個百分比。每列小字寫起點和秒數。下面一列「合計」。\n  ・多人「Fever 區間佔比」：0D 區間的加權音符比例；小字說明 Fever 成功時區間內每顆 ×1.5，所以總分約多佔比的一半。\n  ・分組標題列文字垂直置中。\n• 每個數字格 hover（游標變問號、虛線底線）跳出計算說明，內容見右邊「hover 計算說明」板。\n• 分數分布：選中難度每秒的加權音符長條圖，疊上 SP1–5 區間（青色，標佔比，寬度跟各自的秒數）、Fever 集氣（橘）、Fever（紫，標佔比）。\n• 長押 tick 的時間點：譜面只給總數，這版依長押長度平均分配（佔總分約 2%，影響很小）。\n• 深色見 P2MusicDetailDark；載入中是控制列、表格、分布圖三塊骨架（P2LoadingMusicDetail）；hover 浮層見「音樂詳情：得分效率 hover 計算說明」板。之後列表可加排序「SP 技能佔比」。",
+   "w": 520,
+   "x": 3640,
+   "y": 2130
+  },
+  "p2musicdetail-spec-11": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "11｜BPM 與捲動速度圖（月太 2026-12-17：原本獨立的譜面畫板拿掉，速度條搬到詳細頁）\n• 位置：譜面預覽下面（月太 2026-12-17），一個框。橫軸是整首歌長度（同試聽與歌曲長度），跟譜面同寬，手機也一樣，不用橫向捲動。\n• 標記（月太 2026-12-17 選 D，不放副歌段）：框內由上而下四列：事件、BPM、捲動速度、變化點。\n• 事件列：SP1–SP5 青色小標（#4fd8d0，字 #0b3b38）、Fever 集氣橘色帶 #ffb347（0C）、Fever 紫色帶 #e879f9（0D），跟譜面預覽同色；滑鼠停留顯示「SP2 0:53」「Fever 0:53–1:13」。\n• BPM 列：整首歌一條 12px 長條，主 BPM（佔最久的）灰色、其他段粉紅 #ff7aa8；段夠寬時上方標數值（主 BPM 深色字，其他粉紅字）。左側「BPM」＋主 BPM，有變速時括號寫最低–最高。BPM 跟難度無關。在主 BPM ±5% 以內或短於 1 秒的段算小漂移，畫成灰色、不標數字，左側寫「≈190」，不寫範圍。滑鼠停在某段顯示「0:30–0:50・BPM 200」。\n• 第二列捲動速度：依目前選的難度（跟著上表切換），階梯折線＋淡色填滿，虛線＝×1；縱軸取 log2，×¼ 到 ×4，超出就貼邊。瞬停（速度 0）畫淡藍帶、線落到底；0 < 速度 < 0.1 畫更淡的帶；×8 以上的瞬移（通常只有幾毫秒）畫一條直線到頂。左側「捲動速度」＋「EXPERT・N 次變化」或「無變化」，右側小字刻度 ×4／×1／×¼。\n• 變化點列：每個 BPM 或捲速改變的時間畫一個三角形（BPM 粉紅、捲速藍），旁邊寫時間到 0.1 秒（相隔不到 4 秒只標第一個；手機不寫字）。滑鼠停留顯示「0:37.1・BPM 120」。沒有變化時寫「無」。\n• 譜面目前範圍：譜面預覽目前畫面看得到的時間範圍用淡色底標出（淺色 #d6324f 8%、深色 #ff7aa8 12%），沒有外框，隨譜面捲動移動。點速度圖任一處或拖動這塊底色，譜面捲到那個時間。\n• 最下面時間刻度每 30 秒（手機每 60 秒），最右邊是歌曲長度。\n• 滑鼠停在框內（手機按住拖動）：一條垂直時間線貫穿 BPM 和捲動速度兩列，上方深色提示「0:40・BPM 120・捲速 ×0.6」（瞬停寫「停」），游標為十字。離開就消失。樣子見「互動元件與狀態」5 的 Kawayo。\n• 沒有任何變化的歌（如本頁 flower rhapsody）也一樣顯示，兩條都是平的。有變化的例子（BPM 變速、加速、瞬停、瞬移）見「音樂詳情：互動元件與狀態」5。\n• 手機：左側標籤改成在線條上方同一行（「BPM 180」「捲動速度 EXPERT・無變化」），刻度欄保留。\n• 載入中：一個 237px 的骨架框，在譜面骨架下面（載入中畫板）。",
+   "w": 520,
+   "x": 3640,
+   "y": 2839
+  },
+  "p2musicdetail-spec-12": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "12｜譜面播放（含音樂）（月太 2026-12-17 選 B，播放列常駐顯示）\n• 音檔：asset 的 music_short_{id}.flac 是整首歌（m0076 117.46 秒），.sus 的 #WAVEOFFSET 是 0，所以音樂 0 秒＝譜面 0 秒。直接播原始 FLAC（約 13 MB，不轉檔；月太 2026-12-17。Chrome 56+、Firefox 51+、Safari／iOS 11+ 的 audio 元素都支援）。跟「試聽副歌」用同一個檔、同一個播放器，同時只播一首。遊戲 MV 的 webm 沒有聲音。\n• 位置：譜面預覽下面、速度圖（11）上面，一直顯示；捲動頁面時 position: sticky 貼在畫面底部（bottom 12px），整個「難度與譜面」區塊捲出畫面後才跟著離開。\n• 內容：播放／暫停圓鈕、曲名・目前難度、目前時間／總長、進度條（role=slider，可點可拖，←／→ 跳 5 秒）、速度 0.5×／0.75×／1×（音調不變，preservesPitch）、音量、「跟著捲動」（預設開）、「音符效果音」（預設關）。空白鍵播放／暫停（焦點不在輸入框時）。\n• 從任意時間開始（月太問「點在譜面或時間軸上可以從那邊開始播放嗎」）：可以。點譜面上任何位置、點速度圖（11）任何位置、或點進度條，都跳到那個時間並開始播放（暫停中也會開始）。滑鼠停留的提示多一行「▶ 點擊從這裡播放」。觸控：點一下先顯示提示，提示裡的「從這裡播放」才跳過去，避免捲動譜面時誤觸。\n• 播放中：譜面上目前時間畫 2px 品牌色橫線＋時間標籤，速度圖畫品牌色直線＋圓點。開「跟著捲動」時譜面自動橫向捲動，讓目前那一欄保持在左邊第二欄；使用者手動捲動譜面就暫停跟隨，直到再按播放或重新勾選。換難度時保留目前時間。\n• 手機（≤640px）：兩行，上排播放鈕＋曲名＋時間，下排進度條＋速度按鈕（按一下輪流 1×→0.75×→0.5×）＋跟著捲動圖示鈕＋音符效果音圖示鈕（音符圖示，關閉時無底色、灰色）；不放音量（用裝置按鍵）。\n• 音檔第一次按播放才下載；載入中、失敗的樣子見「譜面播放狀態」畫板。載入中畫面骨架多一條 62px 播放列。\n• 音符效果音（月太 2026-12-18 加）：打開後，播放線經過每顆音符的判定時間就照遊戲規則發聲（等於每顆都 Perfect）：一般音符只響 note-perfect；金色（critical）音符再疊 critical；flick 再疊 flick（金色 flick 用 critical-flick）；長押按住期間循環 note-long-loop（金色用 critical-long-loop）；MISS 不發聲。其餘 cue（tap-normal、middle、damage、note-great、note-good）這裡不用。音效組用遊戲「タップ音」選項的タイプ1（預設，se_live_default-001；另有 002–004 三組）。檔號對應（素材端已用 PCM 比對 44/44 確認；各組順序不同，要按組對照）：001 組為 _001 critical-flick、_002 critical-long-loop、_003 critical、_004 flick、_005 middle、_006 note-good、_007 note-great、_008 note-long-loop、_009 note-perfect、_010 tap-normal、_011 damage；002–004 組的對照在譜面播放實作串。變速播放時音效照譜面時間觸發、音調不變；音量跟著播放列的音量。設定存在瀏覽器。音效檔在第一次打開開關時才下載。",
+   "w": 520,
+   "x": 3640,
+   "y": 3548
+  },
+  "p2musicdetail-spec-2": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "2｜試聽副歌\n• 播 master 的副歌區段；音檔直接用原始 FLAC，不轉檔（月太 2026-12-17）。狀態見「音樂詳情：互動元件與狀態」1。同時只播一首（列表、成員頁、詳情頁共用同一個播放器）。",
+   "w": 520,
+   "x": 3640,
+   "y": 77
+  },
+  "p2musicdetail-spec-3": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "3｜標題\n• 讀音（日文）在上、曲名在下；繁中曲名與日文原題不同時，原題放在曲名下一行。下面是演唱成員膠囊（連到成員頁）。\n• 標籤列：類型（原創／翻唱）、長度、BPM（變速時只顯示範圍，不加標籤，同列表）；右側分享（同卡片詳情的分享選單，但沒有下載預覽圖）。",
+   "w": 520,
+   "x": 3640,
+   "y": 194
+  },
+  "p2musicdetail-spec-4": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "4｜製作與取得資料表\n• 桌機兩欄：左欄作詞、作曲、編曲、取得方式（附解鎖條件）；右欄開放時間、MV、直播設定。手機一欄。標籤欄寬自動（subgrid），不要固定寬度。\n• 開放時間：日期＋時刻（Music.start_time，依瀏覽者時區，yyyy/MM/dd HH:mm），開服曲顯示「開服就有」。\n• 直播設定：正常播放／靜音（AssetStreamingMute 有 music_short_{id} 的 72 首是靜音）。有著作權文字的歌（Music.copyright，39 首）再加一列「著作權」，原文照登、保留換行；flower rhapsody 沒有。不列「評級對象」。\n• 不放「演唱」列（月太 2026-12-18）：演唱者已經用曲名下方的成員膠囊呈現，多人曲也一樣，資料表不再重複列遊戲內的演唱者名義。名義仍可被搜尋比對。\n• 沒有成員資料的歌（14 首全員曲：m0001–m0008、m0135–m0137、m0300、m0301、m0354，演唱名義「hololive IDOL PROJECT」，characterIds 為空）：成員膠囊的位置改放一個名義膠囊，樣式同成員膠囊但沒有頭像、不是連結，文字是遊戲內的演唱名義。有成員資料的歌不顯示名義膠囊。\n• 有官方 MV 時，資料表下方給 YouTube 外部連結按鈕。",
+   "w": 520,
+   "x": 3640,
+   "y": 331
+  },
+  "p2musicdetail-spec-5": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "5｜難度與譜面（月太 2026-12-17 定案：提案 C）\n• 一個區塊放四難度比較表（6）和譜面預覽（7）。比較表的欄頭同時是譜面預覽的難度切換。",
+   "w": 520,
+   "x": 3640,
+   "y": 753
+  },
+  "p2musicdetail-spec-6": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "6｜四難度比較表\n• 欄＝EASY／NORMAL／HARD／EXPERT。欄頭：頂部 4px 難度色邊、難度名膠囊（白色大寫字＋淡陰影）、32px 等級（手機 26px）；有捲速變化的難度在膠囊右上角加藍色圓形「捲」（title「EXPERT・捲速變化 N 次」）。\n• 難度色取自遊戲：EASY #4FDB95、NORMAL #FFBB54、HARD #FD93B6、EXPERT #9A93FF，深色模式不變。\n• 列：音符數、平均 NPS、峰值 NPS（2 秒內，說明小字跟列名同一行，手機隱藏改 title）、金色 note、捲速變化次數、音符組成（遊戲「音符數量詳情」三組：Tap 藍 #5b8def、長押綠 #3ecf8e＝開始＋結束＋中繼＋tick、Flick 粉 #ff5a8a＝Flick＋長押 Flick 結尾；比例條＋三個數字，加起來＝combo）。\n• 點欄頭切換下方譜面；選中的欄整欄淡紫底（深色 #9A93FF 12%），預設 EXPERT，不另寫「預覽中」（只給螢幕閱讀器）。手機維持 4 欄，數字改三行。",
+   "w": 520,
+   "x": 3640,
+   "y": 850
+  },
+  "p2musicdetail-spec-7": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "7｜譜面預覽與顯示開關\n• 標題列：「譜面預覽」＋目前難度膠囊＋說明「點上表的難度切換・譜面長度」。\n• 預覽上方一排顯示開關（月太 2026-12-17）：分四組，音符（Tap、金色、Flick、長押）、標記（BPM 變化、SP 技能時機、拍號、Fever 集氣、Fever）、速度（捲動速度、瞬停、幾乎停住）、裝飾（裝飾導引線）。每個是 aria-pressed 的膠囊按鈕，帶原本的圖例色樣，所以開關同時就是圖例；title 放原本圖例的說明。\n• 預設全開；關掉的變虛線框、色樣變淡、文字刪除線，譜面上對應的東西不畫（標籤也一起拿掉）。「速度」組的開關只影響譜面，不影響下方的 BPM 與捲動速度圖（11）。有任何一個關掉時，右側出現「全部顯示」。設定存在瀏覽器（localStorage），換歌、換難度都沿用。\n• 右上「儲存完整譜面」：輸出目前難度的完整譜面 PNG，套用目前的顯示開關，樣子見「譜面：儲存完整譜面」畫板。產生中、失敗見互動元件與狀態 4。\n• 手機：開關在上方換行、下載按鈕在最上面一列；譜面一樣橫向捲動。譜面畫法見「譜面範例」畫板旁的「譜面畫法」註解。\n• 按鈕文案「儲存完整譜面」（月太 2026-12-17）；產生中「產生譜面中…」，失敗「儲存失敗」＋重試。\n• 滑鼠停在譜面上（月太 2026-12-17）：在那個時間點橫跨該欄畫一條 2px 白線，旁邊深色提示「第 n 小節・m:ss.s・BPM n」（深色模式提示改淺底深字）。下方 BPM 與捲動速度圖（11）同步顯示同一時間的垂直線，反過來在速度圖上移動時，譜面也畫出對應的橫線。樣子見「互動元件與狀態」6。點一下從那個時間開始播放（見 12）。",
+   "w": 520,
+   "x": 3640,
+   "y": 1170
+  },
+  "p2musicdetail-spec-8": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "8｜MV\n• 分頁：MV、圖片輪播、Live 動畫（有的才顯示）。影片按播放才載入，最寬 800px。MV 分頁下方 4 張預覽縮圖與「共 N 張」，點了切到圖片輪播分頁並停在那張；輪播的完整做法見「音樂詳情：互動元件與狀態」7。沒有遊戲內 MV 時整區不顯示。\n• 16:9：素材已重新匯出為 16:9（縮圖 1024×576、輪播 2048×1152），用 object-fit: cover。\n• 聲音：MV 影片本身沒有聲音，播放時同步播放歌曲音檔（music_short FLAC），細節與播放中狀態見「音樂詳情：互動元件與狀態」2（月太 2026-12-17）。",
+   "w": 520,
+   "x": 3640,
+   "y": 1693
+  },
+  "p2musicdetail-spec-9": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "9｜同成員的其他歌曲\n• 用成員頁定案的曲目表：序號、封面、曲名＋合唱對象、類型、長度、BPM（變速只顯示範圍）、四難度的等級＋音符數＋NPS；只靠表頭排序，沒有下拉。手機收成兩行。\n• 單人曲：該成員的其他歌曲；多人曲：每位成員各一張表。右上「在音樂列表中篩選」連到列表並帶入演唱者篩選。\n• 封面點了播副歌，規則同成員頁曲目表（平常不顯示圖示，hover 或播放中才出現）。",
+   "w": 520,
+   "x": 3640,
+   "y": 1932
+  },
+  "p2musicdetailplaystates-spec-1": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "1｜譜面播放（含音樂）（flower rhapsody EXPERT）\n• 播放中停在 0:43：播放列變暫停鈕、進度 37%；譜面第 5 欄畫品牌色橫線＋「0:43」，速度圖同時間畫直線＋圓點。\n• 滑鼠停在速度圖 1:10：提示多一行「▶ 點擊從這裡播放」，點下去就從 1:10 開始播。譜面上的提示（「互動元件與狀態」6）也加了同一行。\n• 手機 390 的播放列、音樂載入中（播放鈕變轉圈、時間位置寫「音樂載入中…」）、載入失敗（播放鈕換成重新載入圖示鈕、旁邊寫「無法載入音樂」）。\n• 規則見「音樂詳情」註解 12。",
+   "w": 520,
+   "x": 21824,
+   "y": 0
+  },
+  "p2musicdetailstates-spec-1": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "1｜試聽\n• 待播、載入中、播放中（進度條）、失敗附重試。同時只播一首。",
+   "w": 520,
+   "x": 18184,
+   "y": 0
+  },
+  "p2musicdetailstates-spec-2": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "2｜MV\n• 播放中（音樂同步）、載入中、失敗附重試。影片按播放才載入。沒有遊戲內 MV 時整個 MV 區塊不顯示；有官方 MV 時只在製作資訊留 YouTube 連結。\n• 播放中（月太 2026-12-17「MV 記得播音樂」）：遊戲 MV 的 webm 沒有聲音，播放時同時播 music_short 原始 FLAC（同譜面播放用的檔）。以音樂為主時鐘：開始、暫停、拖曳進度都同時作用在影片與音樂；兩者相差超過 0.1 秒就把影片 currentTime 對齊音樂。任一邊緩衝時兩邊一起等（顯示載入中），音樂載入失敗也算失敗。\n• 控制列：影片底部漸層上一條進度條（品牌色 #d6324f，可拖曳，白色圓點），下方暫停／播放、「0:43 / 1:57」、靜音、音量條（64px）、全螢幕；淺深色相同（都在影片上）。≤640px 隱藏音量條，只留靜音鈕（iOS 也不能用程式改音量）。\n• 跟試聽副歌、譜面播放共用同一個播放器，同時只播一個：開始播 MV 會停掉其他正在播的音樂，反之亦然。",
+   "w": 520,
+   "x": 18184,
+   "y": 128
+  },
+  "p2musicdetailstates-spec-3": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "3｜譜面\n• 載入中：顯示開關列和欄位骨架。失敗：深色區塊＋重試。\n• 捲動速度變化（例：rirubi，EXPERT 捲速變化 12 次）：比較表欄頭的難度膠囊右上角加「捲」。\n• BPM 小幅漂移（例：Tsuppari High School Rock'n Roll，182–194）：只顯示 BPM ≈190，沒有範圍。",
+   "w": 520,
+   "x": 18184,
+   "y": 468
+  },
+  "p2musicdetailstates-spec-4": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "4｜譜面顯示開關與儲存完整譜面\n• 部分關閉：關掉的開關是虛線框、色樣變淡、文字刪除線；右側出現「全部顯示」。滑鼠停留時框線加深（只在 hover:hover）。\n• 產生中：按鈕停用，轉圈圖示＋「產生譜面中…」。失敗：紅字「儲存失敗」＋「重試」。成功直接下載，不另外提示。",
+   "w": 520,
+   "x": 18184,
+   "y": 626
+  },
+  "p2musicdetailstates-spec-5": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "5｜BPM 與捲動速度圖：有變化的例子（真實 EXPERT 譜面）\n• Gimmick Gimmick Entertainment：BPM 138 ↔ 200 兩次，捲速無變化。\n• Kawayo：BPM 194→120→94→194（94 那段太短，不標數字），同一段捲速 ×0.6。這張畫滑鼠停在 0:40 的樣子：垂直時間線＋上方提示「0:40・BPM 120・捲速 ×0.6」。\n• Grave of Halo：捲速兩次逐步加速到 ×4 再回 ×1。\n• KINGWORLD：一段逐步減速，結尾 15 次瞬停（淡藍帶）。\n• Lethal Dose Paranoid：112 次變化，含 7 次 ×1000 瞬移（直線）、瞬停與幾乎停住。\n• 規則見「音樂詳情」註解 11。\n• 每個例子都有事件列、變化點列和譜面目前範圍底色（0:00–1:17，桌機寬度約 7.7 欄）。",
+   "w": 520,
+   "x": 18184,
+   "y": 801
+  },
+  "p2musicdetailstates-spec-6": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "6｜譜面預覽：滑鼠停在譜面上\n• 例子：Sakuraful March EXPERT，停在第 26 小節。白色 2px 橫線橫跨該欄，旁邊提示「第 26 小節・0:45.4・BPM 132」。\n• 同時，下方速度圖在 0:45.4 畫出垂直時間線（見 5 的樣子）。\n• 觸控：按住拖動時才顯示，放開就消失，不影響橫向捲動。\n• 提示多一行「▶ 點擊從這裡播放」（見「譜面播放狀態」畫板與「音樂詳情」註解 12）。",
+   "w": 520,
+   "x": 18184,
+   "y": 1315
+  },
+  "p2musicdetailstates-spec-7": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "7｜MV：圖片輪播（例：flower rhapsody，共 20 張，停在第 6 張）\n• 進入方式：點「圖片輪播」分頁，或點 MV 分頁下方的 4 張預覽縮圖（直接跳到那一張）。\n• 大圖：16:9、最寬 800px，左右箭頭換張，右上「6 / 20」。滑到最後一張再按下一張會回到第 1 張。\n• 自動播放：切到分頁時開始，每 4 秒換一張；按鈕切換暫停／播放（aria-pressed）。滑鼠停在大圖上、鍵盤焦點在輪播內、分頁不在畫面中、或系統設定減少動態效果時不自動換張。\n• 縮圖列：20 張 104×58 橫向捲動，目前那張有品牌色外框並自動捲進畫面。縮圖用 320×180，大圖用原檔 2048×1152；先載目前與前後各一張。\n• 全螢幕：點大圖或「全螢幕」開啟深色檢視（dialog），大圖盡量放大但不超過原尺寸，底下縮圖列，右上暫停、關閉。←／→ 換張、Esc 關閉，焦點留在檢視內，關閉後回到原本按鈕。\n• 手機：大圖左右滑動換張，箭頭縮為 36px，按鈕只留圖示；全螢幕時可雙指放大。\n• 狀態：大圖載入中先放模糊縮圖加「圖片載入中…」；載入失敗顯示「圖片載入失敗」與重試，縮圖列照常可用。",
+   "w": 520,
+   "x": 18184,
+   "y": 1560
+  },
+  "p2musicfilters-spec-1": {
+   "fill": "blue",
+   "page": "music",
+   "text": "1｜類型\n• 原創 185、翻唱 65（已開放歌曲的實際數量）。多選，數字是該選項單獨的首數。遊戲內的樂曲類別篩選也是這兩項。",
+   "w": 520,
+   "x": 7280,
+   "y": 0
+  },
+  "p2musicfilters-spec-10": {
+   "fill": "blue",
+   "page": "music",
+   "text": "共通\n• 桌機是下拉面板，手機是從底部出來的面板，全寬。「完成」關閉，「清除」只清這一項。符合條件數字即時更新。",
+   "w": 520,
+   "x": 7280,
+   "y": 2492
+  },
+  "p2musicfilters-spec-11": {
+   "fill": "blue",
+   "page": "music",
+   "text": "10｜直播設定（2026-12-17）\n• 正常播放 178、靜音 72。資料：master AssetStreamingMute 列出的 music_short_{曲} 就是開啟遊戲「直播設定」（ja 配信設定、en Streamer Mode）時會被靜音的歌（目前 64 首翻唱＋8 首原創）。給要直播的人挑歌用。\n• 不做「評級對象」篩選：不列入評級的 14 首都是全員曲，用演唱人數「全員」就能篩（月太 2026-12-17）。",
+   "w": 520,
+   "x": 7280,
+   "y": 2314
+  },
+  "p2musicfilters-spec-2": {
+   "fill": "blue",
+   "page": "music",
+   "text": "2｜演唱者（遊戲用語：繁中「演唱者」、日文「歌唱者」、英文 Singer；2026-12-17）\n• 跟卡片列表的角色篩選同一個元件：已選膠囊、搜尋（任一語言名字、暱稱）、依期別分組可整組勾選，三欄。只列可遊玩成員；沒有歌的成員淡化。數字是有唱的首數（含合唱）。",
+   "w": 520,
+   "x": 7280,
+   "y": 97
+  },
+  "p2musicfilters-spec-3": {
+   "fill": "blue",
+   "page": "music",
+   "text": "3｜演唱人數\n• 單人 189、多人 47、全員 14。",
+   "w": 520,
+   "x": 7280,
+   "y": 234
+  },
+  "p2musicfilters-spec-4": {
+   "fill": "blue",
+   "page": "music",
+   "text": "4｜取得方式\n• 無須解鎖 141、成員關卡解鎖 54、主線任務解鎖 3、商店兌換 52，四項同一層（月太 2026-12-16）。「無須解鎖」原本叫「初始開放」，月太 2026-12-17 改名：有些歌不是開服就有，但上線後不用任何條件就能玩。\n• 分類方式：Music.release_type 分初始／獎勵／商店；獎勵的歌從 ParkQuestStep.rewards（RESOURCE_TYPE_MUSIC）找到所屬關卡，再看 ParkQuest.type：CHARACTER＝成員關卡解鎖，MAIN＝主線任務解鎖。不解析解鎖條件文字。API 需要提供這個分類。\n• 卡片、詳情、分享預覽的取得方式標籤用同樣四個名稱。",
+   "w": 520,
+   "x": 7280,
+   "y": 311
+  },
+  "p2musicfilters-spec-5": {
+   "fill": "blue",
+   "page": "music",
+   "text": "5｜難度\n• 四個難度各一列，每列可以設一段等級範圍；可以同時設好幾個難度（月太 2026-12-16：一格一格點多個等級太難選，改成範圍）。\n• 每列：難度色膠囊、目前範圍「Lv 26–28」與首數、× 清除這一列；下面是該難度各等級的首數分布柱狀圖，範圍內的柱子用難度色，範圍外是灰色；再下面是雙把手滑桿，刻度標出最低、最高、5 的倍數和目前的兩端。\n• 操作：拖兩個把手設範圍；點一根柱子＝只選那一級（兩個把手都移過去）；在柱子上拖曳＝直接框一段範圍。沒動過的難度顯示「不限」，把手在兩端、灰色，不算篩選條件。\n• 鍵盤：把手左右鍵每次 1 級；觸控範圍 40px。手機一樣四列直排。\n• 條件之間是「或」：任一難度落在它的範圍內就列出。畫面例子 HARD 25–26（2 首）或 EXPERT 26–28（135 首）＝ 137 首。\n• 列表上「難度」篩選鈕顯示已設範圍的難度數。",
+   "w": 520,
+   "x": 7280,
+   "y": 530
+  },
+  "p2musicfilters-spec-6": {
+   "fill": "blue",
+   "page": "music",
+   "text": "6｜MV\n• 有 MV 179（都同時有圖片輪播）、有 Live 動畫 14、沒有遊戲內 MV 71。",
+   "w": 520,
+   "x": 7280,
+   "y": 830
+  },
+  "p2musicfilters-spec-7": {
+   "fill": "blue",
+   "page": "music",
+   "text": "7｜排序\n• 項目順序：開放時間（預設）、遊戲內順序、曲名、長度、BPM，然後是分難度的三項：難度等級、音符數、平均 NPS（月太 2026-12-17：BPM 移到難度上方，難度相關的排序要分各難度）。\n• 方向：跟卡片列表的排序（P1Sort）同一套操作（月太 2026-12-17：兩頁邏輯要一致）。選中的項目整列變選中底色，右側一個方向箭頭框（↓ 新到舊／高到低，↑ 反向）；再點一次同一個項目就反轉方向，箭頭跟著換。未選的項目不顯示箭頭，滑過（hover:hover 裝置）時右側淡色箭頭預告預設方向。換項目時用該項目的預設方向（開放時間新到舊，數值高到低，曲名正序）。\n• 難度（月太 2026-12-17 選版本 A）：選單最上面一個四段「難度」切換（同顯示設定「主題」的分段按鈕：底色軌道、選中段白底品牌色粗體＋陰影；難度色圓點＋EASY／NORMAL／HARD／EXPERT），預設 EXPERT。所有分難度的項目共用這個難度；這些項目列的右側用小圓點＋難度名（11px 淡色）標出目前套用的難度，選中的那列改顯示方向箭頭框。換難度時如果目前排序是分難度項目，立刻用新難度重排、方向不變。整個排序選單同時只有一個選中項目，跟難度篩選無關。範例見狀態板 6。遊戲內有的排序：字母、發行日、樂曲 Lv。\n• 得分效率四項（月太 2026-12-17：不另外分區）直接接在平均 NPS 後面，沒有分隔線或分組標題。小字說明只留會改變結果的兩個：預估分數「總合力 10 萬・SP 各 10 秒」、Fever 佔比「多人 Live」；其他項目的計算方式看卡片數值的 hover 說明。預設方向高到低。全部用固定條件計算，不跨頁讀取使用者在詳情頁設定的 SP 秒數或技能值：每 10 萬總合力、全 PERFECT、SP1–SP5 各 10 秒、技能 +100%。\n  ・預估分數 = 2.3 × 100000 × 歌曲係數 × 譜面係數 × (1 + 平均連擊加成) × (1 + SP 技能佔比)，四捨五入到整數。\n  ・SP 技能佔比 = 5 段 SP 時間內音符的加權分數合計 ÷ 全曲加權分數（Flick 1.05、長押中繼／tick 0.1、其他 1.0）。\n  ・Fever 佔比 = Fever 區間（.sus 0D）內的加權分數 ÷ 全曲；只對多人 Live 有意義。\n  ・基礎分倍率 = 歌曲係數（1 + live_score_coefficient_permil/1000 ×（等級 − 5））× 譜面係數（score_coefficient_permyriad_multiply）。\n• 不提供效率篩選。",
+   "w": 520,
+   "x": 7280,
+   "y": 907
+  },
+  "p2musicfilters-spec-8": {
+   "fill": "blue",
+   "page": "music",
+   "text": "8｜顯示（月太 2026-12-17 改成兩個整區開關）\n• 順序：歌曲資訊、得分效率、延伸資訊（同卡片上的上下順序；月太 2026-12-17 在畫布上調整）。\n• 歌曲資訊（預設開）：封面下面整區，包括曲名（目前語系）、日文曲名、演唱者、類型與長度膠囊、BPM、四個難度格（等級、音符數、NPS）。關掉時整區隱藏，卡片只剩封面和試聽鈕，適合快速瀏覽封面（月太 2026-12-17）；這時封面連結改成可聚焦、aria-label 是曲名（歌曲資訊開著時，封面連結 tabindex -1、aria-hidden，鍵盤只停在曲名上）。\n• 得分效率（預設關，月太 2026-12-17 加）：難度格下方的得分效率區，四個難度並列。獨立一區，不放進延伸資訊表，因為它是要跨卡片比較的數字，要跟難度格對齊。四個難度固定並列，不提供個別難度開關（月太 2026-12-17）。\n• 延伸資訊（預設關）：分隔線下的整張 info 表，包括作詞、作曲、編曲、取得方式、開放時間、MV、直播設定、著作權（有資料才有）。\n• 不再提供單一欄位的開關。設定存在瀏覽器裡。\n• 重設為預設（月太 2026-12-18）：選單最下面一顆按鈕，樣式和文字同卡片列表的顯示設定面板（外框按鈕、重新整理圖示、「重設為預設」）。按了三個開關回到預設：歌曲資訊開、得分效率關、延伸資訊關，並清掉瀏覽器裡存的顯示設定；選單不關。只重設「顯示」，不動篩選和排序。按鈕一直都在，已經是預設值時按了也沒有變化。",
+   "w": 520,
+   "x": 7280,
+   "y": 1613
+  },
+  "p2musicfilters-spec-9": {
+   "fill": "blue",
+   "page": "music",
+   "text": "9｜譜面\n• BPM 變速 28 首（主 BPM ±5% 以外、超過 1 秒的段才算）、捲動速度變化 24 首（任一難度有就算）。主 BPM 範圍 72～333。\n• 主 BPM 用雙把手滑桿加兩個數字框，兩邊同步：拖把手時數字跟著變，打數字時把手跟著移。\n• 滑桿上方是 250 首主 BPM 的分布（每 10 BPM 一格），範圍外的柱子變淡；下方刻度 100、150…300。滑鼠移到柱子上（手機點一下）顯示「130–139 BPM・34 首」，畫面上是這個狀態。\n• 兩個數字框（含 − / +）平分整列寬度（fluid），中間「～」置中。數字框兩側有 − / + 按鈕，每按一次 1 BPM，長按連續增減；最低不會超過最高。把手觸控範圍 44px，鍵盤左右鍵每次 1、Shift 加左右鍵每次 10。",
+   "w": 520,
+   "x": 7280,
+   "y": 2055
+  },
+  "p2musicstates-eff": {
+   "fill": "blue",
+   "page": "music",
+   "text": "3｜依得分效率排序（「得分效率」顯示關閉）\n• 排序選了得分效率四項之一時，不管「得分效率」顯示開不開，卡片難度格下方都會多一行排序數值：左邊項目名稱（12px），右邊只放所選難度的完整數值（15px 粗體等寬，靠右），其他三個難度不顯示（月太 2026-12-17）。這行的數值任何寬度都不縮寫（手機也是 420,445，不用「42.0萬」）。底色為中性色塊（淺 #f5eaea／深 #4d3b41）。其他排序不顯示這一行，也不另外用顏色標示。\n• 數值格式：預估分數 420,445（千分位整數；只有得分效率區在 ≤640px 用「42.0萬」，排序數值一律完整）；SP 技能佔比、Fever 佔比 64.4%（一位小數）；基礎分倍率 ×1.221（三位小數）。\n• 範例為 EXPERT 排序：預估分數前 5 名（月太 2026-12-17：空間不夠，第二排刪掉），以及其他三項各自的第 1 名（SP m0012、Fever m0058、倍率 m0726）。目前有 9 首 EXPERT 譜面（m0341 m0342 m0354 m0376 m0388 m0404 m0405 m0459 m0549）用我們的解析算出的 combo 跟官方不一致（長押 tick 數），實作時要先修好解析再算這幾首。",
+   "w": 520,
+   "x": 13960,
+   "y": 1290
+  },
+  "p2musicstates-effdiff": {
+   "fill": "blue",
+   "page": "music",
+   "text": "5｜得分效率：計算細節\n• 每個數值都有 hover 計算說明（hover:hover 裝置滑過或鍵盤 focus 出現；觸控裝置點一下數值出現、點別處關閉），樣式同詳情頁得分效率的說明（P2MusicDetailEffPropHover）。內容：\n  ・預估分數：基礎分（2.3 × 100,000 × 歌曲係數 × 譜面係數）、歌曲係數算式、平均 combo 加成、SP 技能佔比，結果。\n  ・SP 技能佔比（月太 2026-12-17：從加權顆數開始寫）：先列全曲加權顆數的組成（Tap、長押頭尾 ×1.0、Flick ×1.05、長押中繼點與 tick ×0.1，各寫「顆數 × 權重 = 小計」，加總成全曲加權顆數），再列 SP1–SP5 各段的時間範圍與「段內加權顆數 ÷ 全曲加權顆數 = 佔比」，結果是段內加權顆數合計 ÷ 全曲。底部一句說明什麼是加權顆數。\n  ・Fever 佔比：同 SP 的寫法，先列全曲加權顆數組成，再列 Fever 區間起訖時間與「區間加權顆數 ÷ 全曲加權顆數」。\n  ・基礎分倍率：歌曲係數算式 × 譜面係數。\n• 狀態板上畫了四個範例（m0206 EXPERT）：預估分數、SP 技能佔比、Fever 佔比（0:58–1:18，84.90 ÷ 472.65 = 18.0%）、基礎分倍率（1.114 × 1.000）。\n• 底部一律註明列表用固定值（每 10 萬總合力、全 PERFECT、SP 各 10 秒、技能 +100%），要用自己的設定請到詳情頁。\n• 範例數字：m0206 EXPERT（Lv.24、‰6）實際資料。",
+   "w": 520,
+   "x": 13960,
+   "y": 4240
+  },
+  "p2musicstates-effon": {
+   "fill": "blue",
+   "page": "music",
+   "text": "4｜顯示得分效率＋效率排序\n• 「得分效率」開啟又依效率四項之一排序時：排序數值那一行照樣放在難度格下方（同 3，只有所選難度、完整數值）；下面的得分效率區照樣列全部四項、四個難度（月太 2026-12-17：就算有排序那一行，原本的各難度也不要消失），不另外標色。\n• 範例：依 SP 技能佔比・EXPERT 排序，前 5 名（m0012 64.4%、m0058 62.9%、m0206 60.3%、m0003 58.7%、m0121 57.8%）。用其他方式排序時只有得分效率區、沒有排序那一行。",
+   "w": 520,
+   "x": 13960,
+   "y": 3150
+  },
+  "p2musicstates-effsort": {
+   "fill": "blue",
+   "page": "music",
+   "text": "6｜排序：選分難度的項目\n• 左：難度切換在 EXPERT，選了 SP 技能佔比（高到低），對應狀態板 3、4 的卡片。整列選中底色（淺 #ffe6e7／深 #5a2533），項目名稱品牌色粗體，右側方向箭頭框 ↓（同 P1Sort）；其他分難度項目右側標「● EXPERT」。難度切換選中段白底（深 #4d3b41）品牌色字。\n• 右：再點一次 SP 技能佔比，方向變低到高，箭頭框變 ↑。",
+   "w": 520,
+   "x": 13960,
+   "y": 4999
+  },
+  "p2musicstates-play": {
+   "fill": "blue",
+   "page": "music",
+   "text": "2｜試聽副歌（列表卡片封面右下角）\n• 未播放（預設）：透明圓鈕（半透明黑底＋背景模糊＋白色播放圖示＋細白邊），不搶封面，aria-label「試聽副歌：曲名」。\n• 播放中：按鈕變實心品牌色，圖示變暫停，按鈕外圈緊貼按鈕（沒有間距）一圈 3.5px 白色軌道＋品牌色進度環（順時針，從 12 點方向開始），曲名變品牌色（深色 #ff8a96）。再點一次暫停；暫停後保留進度，下次從那裡繼續。播完自動回到未播放。\n• 載入中：按鈕變實心品牌色，圖示換成轉動的載入圖示（白色 3/4 圓弧，20px），按鈕外圈不出現任何環（月太 2026-12-17）；aria-busy。載入超過 10 秒視為失敗。\n• 無法播放：白底、品牌色外框與驚嘆號，title／aria-label「無法播放，點一下重試」；點了重試。\n• 同時只播一首：播另一首時，前一首停止並回到未播放。換頁、篩選或排序後若該卡片還在畫面上就繼續播；離開列表頁就停止。\n• 實作：<a> 裡不能放 <button>，卡片要改成外層容器＋覆蓋整張卡片的連結（stretched link），按鈕放在連結上層（z-index）並阻止點擊冒泡。\n• 音量跟詳情頁試聽共用同一個設定。詳情頁「其他歌曲」卡片同樣有這顆按鈕。",
+   "w": 520,
+   "x": 13960,
+   "y": 200
+  },
+  "p2musicstates-spec-3": {
+   "fill": "blue",
+   "page": "music",
+   "text": "1｜列表沒有結果\n• 搜尋或篩選沒有結果時顯示提示與「清除全部條件」。",
+   "w": 520,
+   "x": 13960,
+   "y": 0
+  },
+  "p2ogmusic-spec-1": {
+   "fill": "blue",
+   "page": "music",
+   "text": "1｜音樂列表 OG\n• 同卡片列表 OG 的版型：標題、總數、最新一批開放的膠囊，下方 5 張最新封面 210px。資料更新時重產，JPEG q82。",
+   "w": 520,
+   "x": 1520,
+   "y": 0
+  },
+  "p2ogmusicdetail-spec-1": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "text": "1｜音樂詳情 OG（月太 2026-12-17 定案：提案 C 的資訊＋A/B 的封面，資訊靠上）\n• 白底 1200×630。左邊封面 508px（left 44、top 55，圓角 20、4px 白框＋陰影）。\n• 右邊（x 592、寬 568）由上往下排、靠上：讀音 17px、曲名 46px（一行，太長省略號）、演唱者（頭像 38＋粗體）、類型膠囊（原創 #D6F4FF/#1D6A86、翻唱 #FFE8C1/#86560A，碟片圖示）＋長度膠囊（時鐘、粗體）＋「BPM 180」。\n• 四列難度，每列 40px：白底、1px 邊框、左邊 6px 難度色，寫難度名、等級、音符數，NPS 靠右。\n• 難度下方是作詞／作曲／編曲兩欄表格（標籤欄自動寬度）。品牌字標在右下，最下面 12px 品牌色條。\n• 不放取得方式（og:description 裡有）。每首一張，資料更新時重新產生，JPEG q82。",
+   "w": 520,
+   "x": 1520,
+   "y": 0
+  },
+  "p2row-00": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "music",
+   "text": "第二期：資料盤點（音樂）",
+   "w": 240,
+   "x": 0,
+   "y": -1500
+  },
+  "p2row-01": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "music",
+   "text": "音樂列表",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p2row-02": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "musicdetail",
+   "text": "音樂詳情",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "p3eventdetail-data": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "活動詳情（以 relay-005「飄散至冬日天空的白色氣息」為例，archive 資料）\n• 一般活動（集點、分數挑戰）只有 1 章：章節區改成單一「活動劇情與活動曲」，加成區把「焦點成員」換成「加成成員」，分數挑戰活動沒有活動 Pt 排名，改顯示活動曲合計最高分排名（marathonTotalMusicHighestScoreRankingRewards）。之後補一張一般活動的板子。\n• 沒收錄的舊活動：只有橫幅、標題、類型、開始日期和劇情（master），其他區塊顯示「這個活動早於資料收錄，沒有詳細資料」。",
+   "w": 520,
+   "x": 1500,
+   "y": 2640
+  },
+  "p3eventdetail-spec-1": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "1｜主視覺\n• 橫幅（目前語言版本）＋類型、狀態、標題、進度與剩餘時間。\n• 活動期間 startTime–endTime；排名公布 aggregatedRankingRevealStartTime；兌換截止 exchangeEndTime；焦點成員連到成員頁。",
+   "w": 520,
+   "x": 1500,
+   "y": 3000
+  },
+  "p3eventdetail-spec-2": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "2｜章節（焦點活動）\n• 每章：章節圖、成員、期間（第 1 章從活動開始；之後每章從上一章結束的下一分鐘開始，跟章節曲的開放時間一致）、排名公布（rankingRevealStartTime）、劇情章名、章節曲（bgmAssetId）。\n• 進行中的章節加 2px 品牌色框；其他是「即將開始」或「已結束」。",
+   "w": 520,
+   "x": 1500,
+   "y": 3180
+  },
+  "p3eventdetail-spec-3": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "3｜活動加成（marathonLiveMarathonScoreBonuses，‰÷10 顯示 %）\n• 加成卡片：cardId 列，+50%；小遊戲（marathonMiniGameMarathonScoreBonuses）+20%。\n• 焦點成員：characterId 列，每章只有該章成員 +50%。\n• 稀有度與開花：cardRarity＋cardPotentialUpgradeCount 列（開花 0 沒有加成）。一張卡符合的列全部相加。\n• 小遊戲倍率表（marathonMiniGameMarathonScoreRates）先不畫，等確認意義。",
+   "w": 520,
+   "x": 1500,
+   "y": 3400
+  },
+  "p3eventdetail-spec-4": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "4｜活動曲\n• 各章章節曲，章節開始時開放；marathonMusicScoreBonuses：編入指定卡片時該曲 Live 分數 +10%。\n• 點列到音樂詳情。",
+   "w": 520,
+   "x": 1500,
+   "y": 3640
+  },
+  "p3eventdetail-spec-5": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "5｜獎勵（依章節分頁，預設目前章節）\n• 活動 Pt 排名：marathonScoreRankingRankRewards，名次區間用 endRank 推（上一階 endRank+1）；稱號圖＋段位（MarathonRankingGrade color1→color2 漸層）＋紅鑽石（resourceType 1001 = STONE_TOTAL）。手機版藏段位欄，紅鑽石放到名次下。\n• 累積 Pt 獎勵：marathonScoreRewards。\n• 章節曲最高分排名：marathonMusicHighestScoreRankingRankRewards，獎勵只有稱號。欄位和活動 Pt 排名一樣：稱號圖（img_emb_m_event-<活動>-chapter-NN-<曲 id>-<段位>）＋段位＋名次，手機版一樣藏段位欄。\n• 排名門檻分數不在 archive，要等排名快照（另一份設計）。",
+   "w": 520,
+   "x": 1500,
+   "y": 3820
+  },
+  "p3eventdetail-spec-6": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "6｜劇情\n• EventStoryChapter＋EventStory：每章 2 話。第 1 話是 autoPlayStoryId（進入章節時播放），第 2 話由累積 Pt 獎勵解鎖。",
+   "w": 520,
+   "x": 1500,
+   "y": 4120
+  },
+  "p3eventdetail-spec-7": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "7｜活動兌換所（exchanges/exchange_booth_group-*）\n• 分頁：通用＋各成員，預設「通用」。每格：道具圖、名稱 ×數量、花費（徽章圖＋數量）、限購次數（limitQuantity 0 顯示「不限」）。\n• 各成員徽章可 1:1 換通用徽章（成員分頁第一格）。",
+   "w": 520,
+   "x": 1500,
+   "y": 4280
+  },
+  "p3events-data": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "資料來源（第三期草稿，2026-12-17）\n• 活動本身不在 master：時間、類型、章節、加成、獎勵、兌換所都來自 archive（遊戲 API 的活動列表，holodori-net/archive 的 events/ 與 exchanges/），從 normal-007、relay-003（2026/10/15）開始有收錄。\n• 標題用 master 的海報名稱（LangPoster，焦點活動去掉「（成員）」），16 個活動都有；類型用稱號表判斷：有活動 Pt 排名稱號的一般活動是集點活動，只有歌曲最高分稱號的是分數挑戰活動，跟 archive 收錄的 8 個完全一致。\n• 沒收錄的 8 個活動（normal-001～006、relay-001～002）只有開始日期（海報 priority 的 yyMMdd，跟已收錄的 8 個開始日期都對得上），沒有時間、結束日、加成，卡片上寫「yyyy/MM/dd 開始」。焦點成員從海報名稱的括號取得。\n• 圖片：活動橫幅 img_banner_full_marathon_event-<id>_lang-<語言>（已含標題與類型字樣）、章節圖 img_marathon_event_relay_top-*、稱號 img_emb_m_event-*、道具 img_item_thumb_*。\n• 板上的「現在」是 2026/12/17 19:00（台北）。",
+   "w": 520,
+   "x": 1500,
+   "y": 0
+  },
+  "p3events-spec-1": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "1｜搜尋\n• 比對活動標題（六種遊戲語言）和焦點/加成成員名稱（含 shortName、aliases）。",
+   "w": 520,
+   "x": 1500,
+   "y": 560
+  },
+  "p3events-spec-2": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "2｜類型與成員篩選\n• 類型：全部／集點活動／分數挑戰活動／焦點活動，單選，數字是該類型的活動數。預設「全部」。\n• 成員：下拉多選，比對焦點成員與加成成員（沒收錄加成的舊活動只比對焦點成員）。\n• 類型顏色：集點 #ffe3ec／#a3204f、分數挑戰 #e8e6ff／#4b44b8、焦點 #fff0d6／#8a5300。",
+   "w": 520,
+   "x": 1500,
+   "y": 700
+  },
+  "p3events-spec-3": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "3｜目前活動：進行中\n• 開始 ≤ 現在 < 結束。整列寬卡片：橫幅 16:9 在左，右邊依序是類型、狀態、標題、期間、剩餘時間（天＋小時）、進度條、焦點成員、加成卡片。\n• 焦點活動列出四章成員，目前章節加底色；一般活動改列加成成員。\n• 手機版改成上下排：橫幅在上，其餘照同樣順序往下。",
+   "w": 520,
+   "x": 1500,
+   "y": 900
+  },
+  "p3events-spec-4": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "4｜目前活動：兌換期間\n• 活動已結束、兌換所還開著（結束 ≤ 現在 < exchangeEndTime）。放在進行中卡片下方，一個活動一條細長列：橫幅 200px、類型＋狀態＋標題同一行、結束時間與兌換截止，最右邊是「兌換所剩 X 天 X 小時」。\n• 手機版橫幅縮成 120px，剩餘時間移到文字最後一行。\n• 沒有進行中或兌換中的活動時，整個「目前活動」區不顯示。",
+   "w": 520,
+   "x": 1500,
+   "y": 1080
+  },
+  "p3events-spec-5": {
+   "fill": "blue",
+   "page": "p3",
+   "text": "5｜過去的活動\n• 依開始時間新到舊。橫幅 16:9、類型、日期（yyyy/MM/dd – yyyy/MM/dd，沒收錄的寫「開始」）、標題兩行、成員頭像（焦點成員或加成成員）。\n• 點卡片到活動詳情。",
+   "w": 520,
+   "x": 1500,
+   "y": 1240
+  },
+  "profile-spec-1": {
+   "fill": "blue",
+   "page": "full",
+   "text": "1｜個人資料\n• GET /api/v1/users/{handle}，網址 /@{handle}。\n• 頭像用主推成員的大頭貼；自我介紹為純文字，最多 200 字。\n• 帳號設為不公開時回 404。handle 改名後，舊網址 30 天內轉址。",
+   "w": 520,
+   "x": 3640,
+   "y": 7400
+  },
+  "profile-spec-2": {
+   "fill": "blue",
+   "page": "full",
+   "text": "2｜分頁\n• 公開編隊、收藏的卡片、收藏的編隊，寫入網址 ?tab=。\n• 收藏只有在使用者設為公開時，其他人才看得到。",
+   "w": 520,
+   "x": 3640,
+   "y": 7501
+  },
+  "r1": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "full",
+   "text": "首頁與資料庫瀏覽",
+   "w": 240,
+   "x": 0,
+   "y": 2179
+  },
+  "r3": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "full",
+   "text": "活動、轉蛋與工具",
+   "w": 240,
+   "x": 0,
+   "y": 4820
+  },
+  "r4": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "full",
+   "text": "分享、帳號與行動版",
+   "w": 240,
+   "x": 0,
+   "y": 7100
+  },
+  "rules-datetime": {
+   "fill": "blue",
+   "page": "rules",
+   "text": "日期與時間格式（月太 2026-12-17，全站統一）\n• 有時刻的一律 yyyy/MM/dd HH:mm，24 小時制、補零，例「2026/12/12 23:00」；依瀏覽者的時區顯示。範圍兩端都寫完整年份：「2026/11/26 10:00 – 2026/12/06 09:59」。\n• 只有日期時寫 yyyy/MM/dd。OG 圖與 og:description 在伺服器產生、不知道看的人的時區，只寫日期（以台灣時間 UTC+8 計），例「2026/12/15 新增 4 張」。\n• 日文、英文介面用同一種寫法（「2026/12/15 に 4 枚追加」「4 added on 2026/12/15」）。\n• 生日（每年重複、沒有年份）寫 MM/dd，一樣補零，例「01/12」「10/01」（月太 2026-12-17）。\n• 不適用：歌曲長度、時間軸這類「經過時間」（2:24、0:35–1:07）。\n• 套用的畫板：音樂列表與詳情的開放時間、更新紀錄、卡片詳情的轉蛋期間、首頁新卡片上架、離線與已移除提示、卡片列表與音樂列表 OG、分享預覽。",
+   "w": 520,
+   "x": 1240,
+   "y": 320
+  },
+  "rules-loading": {
+   "fill": "blue",
+   "page": "rules",
+   "text": "載入、空、錯誤狀態：每個載入點都要畫三種狀態\n• 任何會在畫面出現後才抓資料、圖片或媒體的元件（下拉選項、面板、視窗、搜尋建議、載入更多、影片、WebGL、頭像、圖示），設計時必須同時畫：載入中、空（可能為空時）、錯誤（附重試，頁面其他部分照常可用）。\n• 淺色、深色，390、1440 都要有。整頁看 P1Loading*，元件看第一期全站共用列的 P1LoadingParts。\n• 沒畫這三種狀態的設計稿不算完成；實作審查用延遲網路實測這些狀態。",
+   "w": 520,
+   "x": 1240,
+   "y": 0
+  },
+  "rules-title": {
+   "kind": "title1",
+   "maxW": 4400,
+   "page": "rules",
+   "text": "設計規則（所有分期共用）",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "rules-links": {
+   "fill": "blue",
+   "page": "rules",
+   "x": 1240,
+   "y": 700,
+   "w": 520,
+   "text": "跳轉連結的箭頭（月太 2026-12-18，全站統一）\n• 會跳到另一頁的連結（「在音樂列表中篩選」「全部 5 張」「卡片列表」、成員名稱、整列可點的結果列、「並排比較」按鈕），文字後面一律接向右箭頭：Lucide arrow-right（path「M5 12h14」＋「m12 5 7 7-7 7」），顏色跟文字，文字連結 16px、間距 4px。\n• 返回上一層的連結（「回到卡片列表」）放在文字前面，用向左箭頭 arrow-left（「M19 12H5」＋「m12 19-7-7 7-7」）。\n• 不再用 › 形狀的 chevron 當連結箭頭；chevron 只留給下拉選單（向下）和展開收合。開外部網站的連結（例：官方 MV（YouTube））維持外部連結圖示。"
+  },
+  "p2home-spec-7": {
+   "fill": "blue",
+   "page": "home",
+   "text": "7｜新歌曲（月太 2026-12-18：首頁要有歌曲資訊）\n• 位置：「新卡片」下面、「即將生日」上面。其他區塊（1–6）照第一期首頁的說明。分享預覽（OG）不變，仍用全站共用那張。\n• 內容：最新開放的 10 首已開放歌曲，順序同音樂列表預設排序（開放時間新到舊）。標題旁灰字「最新 10 首」，右側「音樂列表 →」連到 /music。\n• 每格就是音樂列表的歌曲卡片，固定用預設顯示（歌曲資訊開、得分效率與延伸資訊關；顯示設定不跨頁共用）：封面＋試聽鈕、NEW（開放 7 天內）、曲名（連到詳情）、日文曲名、演唱、類型＋長度＋BPM、四個難度格。試聽的行為與狀態同音樂列表。\n• 排法：只排一列，向右捲動。桌機卡寬 240px、間距 20px；≤640px 卡寬 168px、間距 12px。scroll-snap 對齊卡片左緣，觸控與觸控板可直接滑。\n• 左右按鈕：36px 圓鈕（上一頁／下一頁），一次捲一個可見寬度。在最左邊時「上一頁」停用、最右邊時「下一頁」停用；全部放得下時兩個都不顯示。觸控裝置（hover:none）和 ≤640px 不顯示按鈕。樣子見「首頁：新歌曲互動與狀態」。\n• 資料：GET /api/v1/home 多一個 newSongs（10 首，欄位同 /music 列表的卡片資料）。沒有歌曲時整區不顯示；/home 失敗時沿用首頁的錯誤畫面。\n• 畫板資料：音樂列表畫板同一份資料（250 首已開放），最新 10 首 m0411 Kawayo … m0407。",
+   "w": 520,
+   "x": 3640,
+   "y": 1137
+  },
+  "p2home-spec-1": {
+   "fill": "blue",
+   "page": "home",
+   "text": "1｜首頁大搜尋框\n• 提示字改為「成員、卡片、歌曲、技能效果」，頁首小搜尋框改為「搜尋成員、卡片、歌曲」（全站畫板已改）。\n• 行為與結果見「搜尋建議與搜尋結果頁（加上歌曲）」，結果分成員、卡片、歌曲三類。",
+   "w": 520,
+   "x": 3640,
+   "y": 2137
+  },
+  "p2loadinghome-spec-1": {
+   "fill": "blue",
+   "page": "home",
+   "text": "1｜新卡片（同第一期）\n2｜新歌曲：載入中\n• 標題照常，「最新 10 首」用骨架；先放 6 格歌曲骨架（封面方塊、三行字、兩個膠囊、四個難度格），寬度同正式卡片（240px／手機 168px）。",
+   "w": 520,
+   "x": 7280,
+   "y": 135
+  },
+  "p2homestates-spec-1": {
+   "fill": "blue",
+   "page": "home",
+   "text": "1｜左右捲動按鈕\n• 中間：兩個都可按。最右邊：「下一頁」停用（opacity .4、不可點）。鍵盤焦點：2px #d6324f 外框、offset 2px。\n2｜捲到最後\n• 最後一首貼齊列表右緣；「上一頁」可按、「下一頁」停用。\n3｜封面\n• 載入中：封面位置是骨架色塊；載入失敗：淡底＋圖片失效圖示＋曲名（同全站圖片失敗規則）。試聽鈕照常可用。\n• 這張畫板是示意，預設樣子以「首頁（加上新歌曲）」為準。",
+   "w": 520,
+   "x": 14560,
+   "y": 0
+  },
+  "p2search-spec-1": {
+   "fill": "blue",
+   "page": "search",
+   "text": "1｜頁首搜尋建議（月太 2026-12-18：全站搜尋要包含歌曲）\n• 搜尋範圍：成員、卡片、歌曲。下拉依類別分組，順序同導覽列：成員（最多 3）、卡片（最多 5）、歌曲（最多 3）；沒有結果的類別整組不顯示。建議清單超過畫面高度時在清單內捲動，底部「查看全部 n 筆結果」固定。\n• 歌曲那一列：32px 方形封面（圓角 6px，左右各留 12px，讓文字和卡片列對齊；成員頭像同樣對齊）、曲名、第二行「演唱 · 類型 · 長度」（例「Ouro Kronii · 原創 · 1:37」）。選歌曲 → /music/{id}。\n• 索引：GET /api/v1/search-index 加上 kind: \"song\" 文件（只收已開放的歌）：曲名（所有遊戲語言＋讀音 ruby）、演唱名義、演唱成員的所有名字與別名（同卡片文件的 member 欄位）、作詞／作曲／編曲（含讀音）。比對前做 NFKC、轉小寫、去掉空白與標點，所以「QED」找得到「Q.E.D.」。\n• 歌曲排序：曲名符合優先，其次是演唱成員符合；成員符合時個人曲優先於多人曲；同等級依開放時間新到舊，再依遊戲內順序。\n• 其他行為同第一期：/ 聚焦、150ms、輸入法組字中不觸發、上下鍵、Enter、Esc。\n• ≤640px：清單改成左右各 16px 的全寬，貼在頁首搜尋框下方。\n• 範例「Kronii」：成員 Ouro Kronii、卡片 3 張（5★/4★/3★）、歌曲 3 首（Daydream、Mafia、Our Promise），資料來自 API 與 master。",
+   "w": 520,
+   "x": 3040,
+   "y": 708
+  },
+  "p2search-spec-2": {
+   "fill": "blue",
+   "page": "search",
+   "text": "2｜搜尋結果頁\n• /search?q=，標題下列各類筆數「成員 1 · 卡片 3 · 歌曲 3」，0 筆的類別不列、整區也不顯示。\n3｜成員　4｜卡片（同第一期）\n5｜歌曲（n）\n• 用音樂列表的歌曲卡片（預設顯示），格線同音樂列表（minmax 220px；手機兩欄）。順序同下拉。\n• 「在音樂列表中篩選 →」帶同一個關鍵字到 /music?q=。",
+   "w": 520,
+   "x": 3040,
+   "y": 1720
+  },
+  "p2loadingsearch-spec-1": {
+   "fill": "blue",
+   "page": "search",
+   "text": "1｜搜尋建議：搜尋資料下載中\n• 成員 1 列、卡片 2 列、歌曲 2 列骨架（歌曲用 32px 方形）。\n2｜結果頁標題照常，筆數用骨架\n3｜歌曲：3 格歌曲卡片骨架（只到難度格，不畫延伸資訊）",
+   "w": 520,
+   "x": 6680,
+   "y": 220
+  },
+  "p2searchstates-spec-1": {
+   "fill": "blue",
+   "page": "search",
+   "text": "1｜頁首搜尋建議\n• 只有一類符合時只顯示那一組。\n• 沒有結果：「找不到「關鍵字」」＋提示文字（三語）：\n　zh：換個關鍵字，或試試成員名、卡名、歌名、技能文字\n　ja：別のキーワードか、メンバー名・カード名・曲名・スキルの文章で試してみてください\n　en：Try another keyword, or a member name, card name, song title or skill text\n• 搜尋資料下載失敗：驚嘆號圖示＋「搜尋暫時無法使用」＋說明＋「重試」（重新下載索引）。\n　zh：搜尋暫時無法使用／搜尋資料下載失敗，請確認網路連線後再試一次\n　ja：検索を利用できません／検索データを読み込めませんでした。接続を確認して、もう一度お試しください\n　en：Search is unavailable / Couldn't load search data. Check your connection and try again.\n2｜搜尋結果頁\n• 沒有結果：同一句提示，後面加「也可以切換遊戲資料語言再試。」（ja：ゲームデータの言語を切り替えて試すこともできます。en：You can also switch the game data language.），下面三個按鈕：成員列表、卡片列表、音樂列表（連結，右箭頭）。\n• 載入失敗：同上方的錯誤＋重試。\n• 只有歌曲符合時，成員、卡片整區不顯示（範例「Fleur」）。",
+   "w": 520,
+   "x": 10320,
+   "y": 0
+  },
+  "p1navpending-spec-1": {
+   "fill": "blue",
+   "page": "shared",
+   "text": "1｜換頁等待中的進度條（全站）\n• 用途：點連結後，新頁面（骨架或內容）出現前的回饋。網址列以外沒有其他提示，所以慢的網路上看起來像沒反應。\n• 時間：按下立刻顯示按下狀態；150 ms 內新頁面還沒出現才顯示進度條。從 8% 開始，之後慢慢接近 90%（越接近越慢，不會自己到 100%）。新頁面骨架或內容出現時補到 100%（150 ms），再 200 ms 淡出。150 ms 內完成的換頁不顯示進度條。取消或又點了別的連結：重新開始計時。\n• 位置：頁首最上緣，高 3px，從左邊長出，右端圓角 2px，蓋在頁首上（z-index 高於頁首，固定在視窗頂端）。\n• 顏色：目前布景的品牌色 token（預設櫻巫女淺色 #b7113a、深色 #ff8a96；換布景時用該成員的品牌色），加同色 6px 光暈（50% 透明）。\n• 減少動態（prefers-reduced-motion）：不慢慢前進也沒光暈，出現時直接整條顯示，完成後直接消失。\n• 無障礙：role=\"progressbar\"，aria-label「頁面載入中」，不顯示文字；等待期間 main 加 aria-busy=\"true\"。\n• 按下狀態：卡片、歌曲等方塊縮到 0.98、透明度 0.7（120 ms），直到新頁面出現；頁首導覽連結立刻換成目前頁的樣式（品牌色＋2px 底線）。\n• 圖上：①進度條（範例在 62%）②按下中的卡片 ③時間軸範例。",
+   "w": 520,
+   "x": 14240,
+   "y": 0
+  },
+  "p1detailvoice-spec-1": {
+   "fill": "blue",
+   "page": "detail",
+   "w": 520,
+   "x": 18800,
+   "y": 0,
+   "text": "1｜卡圖控制列的語音按鈕（月太 2026-12-18 同意找回舊站的卡片語音）\n• 位置：「全螢幕播放」右邊，同一種文字按鈕（品牌色、18px Lucide 圖示、高 40px）。只在 GET /api/v1/cards/{id} 的 media.voice 有值時顯示（目前只有 5★ 卡，111／219 張）；3★、4★ 卡不顯示，也不留空位。\n• 待機：volume-2 圖示＋「播放語音」，aria-pressed=\"false\"。\n• 按下：開始下載 voice（flac，約 2 MB，按下才載入，不預先下載）。還不能播放時顯示轉圈＋「語音載入中」（灰字，aria-busy；減少動態時不轉）。\n• 播放中：square 圖示＋「停止語音」，淡品牌色底（淺色 #fbeef0／深色 #44292f），aria-pressed=\"true\"；再按停止並回到開頭。播完自動回到待機。\n• 失敗（下載或解碼失敗）：rotate-ccw＋「重試語音」，旁邊灰字「語音無法載入」（role=status）；按重試重新請求一次。\n• 滑鼠移入（hover:hover）與鍵盤焦點：淡品牌色底；焦點 2px #d6324f 外框，offset 2px。\n• 640px 以下：「全螢幕播放」與語音按鈕都只留圖示（40×40，文字改為 aria-label），兩個開關維持在同一列。失敗時的「語音無法載入」照常顯示，空間不夠時開關換到下一列（兩個一起）。\n\n2｜全螢幕\n• 進入全螢幕時自動播放一次（進入全螢幕是使用者手勢，瀏覽器允許有聲播放）；如果已經在播放就繼續播，不從頭開始。離開全螢幕時停止。\n• 全螢幕元素左上角（距邊 16px，手機 10px）兩顆 44px 圓鈕（手機 40px），半透明黑底 #0000008c、白色 20px 圖示、背景模糊：重播（rotate-ccw，從頭播放；載入中顯示轉圈）、靜音（volume-2 ↔ volume-x，aria-pressed）。\n• 這兩顆圓鈕要放在全螢幕的那個元素裡面，否則原生全螢幕時看不到。\n• 靜音只在這個分頁內記住（sessionStorage），換卡片仍保留；靜音時自動播放照常進行但沒有聲音，取消靜音就聽到剩下的部分。卡圖控制列的「播放語音」是明確的播放動作，一律有聲播放。\n• 失敗：圓鈕旁出現「語音無法載入」小膠囊（role=status，3 秒後淡出），按重播再請求一次。\n\n3｜共通\n• 同時只有一個聲音：開始播放語音時停止頁面上其他音訊。分頁隱藏（visibilitychange）時暫停，回來不自動續播。離開頁面或切換到另一張卡時停止並釋放。\n• 切換綻放、等級、開關動態卡面或簽名都不影響語音。\n• 畫面上的狀態是示意；預設樣子以「卡片詳情」畫板為準。"
+  }
+ },
+ "order": [
+  "P1SharePreview.dc.html",
+  "P1OgHome.dc.html",
+  "P2Home.dc.html",
+  "P2HomeDark.dc.html",
+  "P2LoadingHome.dc.html",
+  "P2LoadingHomeDark.dc.html",
+  "P1HomeStates.dc.html",
+  "P1HomeStatesDark.dc.html",
+  "P2HomeStates.dc.html",
+  "P2HomeStatesDark.dc.html",
+  "P1OgCards.dc.html",
+  "P1Cards.dc.html",
+  "P1CardsDark.dc.html",
+  "P1LoadingCards.dc.html",
+  "P1LoadingCardsDark.dc.html",
+  "P1CardsStates.dc.html",
+  "P1CardsStatesDark.dc.html",
+  "P1FilterRarity.dc.html",
+  "P1FilterAttr.dc.html",
+  "P1FilterSpec.dc.html",
+  "P1FilterMember.dc.html",
+  "P1FilterSkill.dc.html",
+  "P1ConnectFilter.dc.html",
+  "P1Sort.dc.html",
+  "P1Empty.dc.html",
+  "P1OgDetail.dc.html",
+  "P1Detail.dc.html",
+  "P1DetailDark.dc.html",
+  "P1LoadingDetail.dc.html",
+  "P1LoadingDetailDark.dc.html",
+  "P1Removed.dc.html",
+  "P1OfflineCached.dc.html",
+  "P1ShareMenu.dc.html",
+  "P1ShareMenuDark.dc.html",
+  "P1DetailVoiceStates.dc.html",
+  "P1DetailVoiceStatesDark.dc.html",
+  "P1OgMembers.dc.html",
+  "P1Members.dc.html",
+  "P1MembersDark.dc.html",
+  "P1LoadingMembers.dc.html",
+  "P1LoadingMembersDark.dc.html",
+  "P1MembersStates.dc.html",
+  "P1MembersStatesDark.dc.html",
+  "P1OgMember.dc.html",
+  "P2Member.dc.html",
+  "P1LoadingMember.dc.html",
+  "P1LoadingMemberDark.dc.html",
+  "P2MemberStates.dc.html",
+  "P2OgMusic.dc.html",
+  "P2Music.dc.html",
+  "P2MusicDark.dc.html",
+  "P2MusicFilters.dc.html",
+  "P2MusicFiltersDark.dc.html",
+  "P2LoadingMusic.dc.html",
+  "P2LoadingMusicDark.dc.html",
+  "P2MusicStates.dc.html",
+  "P2MusicStatesDark.dc.html",
+  "P2OgMusicDetail.dc.html",
+  "P2MusicDetail.dc.html",
+  "P2MusicDetailDark.dc.html",
+  "P2MusicDetailEffPropHover.dc.html",
+  "P2MusicChartExamples.dc.html",
+  "P2MusicChartDownload.dc.html",
+  "P2LoadingMusicDetail.dc.html",
+  "P2LoadingMusicDetailDark.dc.html",
+  "P2MusicDetailStates.dc.html",
+  "P2MusicDetailStatesDark.dc.html",
+  "P2MusicDetailPlayStates.dc.html",
+  "P2MusicDetailPlayStatesDark.dc.html",
+  "P1OgCompare.dc.html",
+  "P1Compare.dc.html",
+  "P1CompareDark.dc.html",
+  "P1LoadingCompare.dc.html",
+  "P1LoadingCompareDark.dc.html",
+  "P1CompareControls.dc.html",
+  "P1OgSearch.dc.html",
+  "P2Search.dc.html",
+  "P2SearchDark.dc.html",
+  "P2LoadingSearch.dc.html",
+  "P2LoadingSearchDark.dc.html",
+  "P2SearchStates.dc.html",
+  "P2SearchStatesDark.dc.html",
+  "P1OgAbout.dc.html",
+  "P1About.dc.html",
+  "P1OgChangelog.dc.html",
+  "P1Changelog.dc.html",
+  "P1OgNotFound.dc.html",
+  "P1NotFound.dc.html",
+  "P1Error.dc.html",
+  "P1OfflineMissing.dc.html",
+  "P1Settings.dc.html",
+  "P1Icon.dc.html",
+  "P1Install.dc.html",
+  "P1Update.dc.html",
+  "P1LoadingParts.dc.html",
+  "P1LoadingPartsDark.dc.html",
+  "P1NavPending.dc.html",
+  "P1NavPendingDark.dc.html",
+  "P3Events.dc.html",
+  "P3EventDetail.dc.html",
+  "Main.dc.html",
+  "Event.dc.html",
+  "Gacha.dc.html",
+  "Deck.dc.html",
+  "DeckShare.dc.html",
+  "Profile.dc.html",
+  "Login.dc.html",
+  "Account.dc.html",
+  "Mobile.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "rules",
+   "name": "設計規則"
+  },
+  {
+   "id": "p3",
+   "name": "第三期：活動"
+  },
+  {
+   "id": "home",
+   "name": "首頁"
+  },
+  {
+   "id": "cards",
+   "name": "卡片列表"
+  },
+  {
+   "id": "detail",
+   "name": "卡片詳情"
+  },
+  {
+   "id": "members",
+   "name": "成員列表"
+  },
+  {
+   "id": "member",
+   "name": "成員頁"
+  },
+  {
+   "id": "music",
+   "name": "音樂列表"
+  },
+  {
+   "id": "musicdetail",
+   "name": "音樂詳情"
+  },
+  {
+   "id": "compare",
+   "name": "卡片比較"
+  },
+  {
+   "id": "search",
+   "name": "搜尋"
+  },
+  {
+   "id": "about",
+   "name": "關於本站"
+  },
+  {
+   "id": "changelog",
+   "name": "資料更新紀錄"
+  },
+  {
+   "id": "error",
+   "name": "找不到頁面與錯誤"
+  },
+  {
+   "id": "shared",
+   "name": "全站共用"
+  },
+  {
+   "id": "full",
+   "name": "其他設計草稿"
+  }
+ ],
+ "title": "holodori 新版畫面設計"
+}

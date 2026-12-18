@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/coverage
+.git
+docs
+**/.nuxt
+**/.output
+**/__pycache__
+**/*.pyc

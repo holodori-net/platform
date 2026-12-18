@@ -1,0 +1,122 @@
+{
+  "rules": [
+    {
+      "name": "card-full",
+      "index": true,
+      "pattern": "^img_card_full_(?<id>\\d{5}-\\d+-[a-z0-9]+-\\d+-\\d+)$"
+    },
+    {
+      "name": "card-vertical",
+      "index": true,
+      "pattern": "^img_card_vert_(?<id>\\d{5}-\\d+-[a-z0-9]+-\\d+-\\d+)$"
+    },
+    {
+      "name": "member-card-thumb",
+      "index": true,
+      "pattern": "^img_card_thumb_(?<id>\\d{5})-4-cmmn-0000-00$"
+    },
+    {
+      "name": "live-outfit",
+      "index": true,
+      "pattern": "^img_cos_2d_thumb_(?<id>\\d{5}-[a-z0-9]+-\\d+-\\d+)$"
+    },
+    {
+      "name": "member-icon",
+      "index": true,
+      "pattern": "^img_chr_icon_(?<id>(normal|mini)_(\\d{5}|default))$"
+    },
+    {
+      "name": "member-motif",
+      "index": true,
+      "pattern": "^img_chr_motif_(?<id>(icon_(default|light)_main|main|sub)_\\d{5})$"
+    },
+    {
+      "name": "member-key",
+      "index": true,
+      "pattern": "^img_chr_key_(?<id>(wiring|ring|chain)_\\d{5})$"
+    },
+    {
+      "name": "skill-icon",
+      "index": true,
+      "pattern": "^img_skill_icon_(?<id>(active|passive)_[a-z]+)$"
+    },
+    {
+      "name": "music-chart",
+      "index": true,
+      "pattern": "^chart_(?<id>m\\d+_(easy|normal|hard|expert))\\.sus$"
+    },
+    {
+      "name": "music-jacket",
+      "index": true,
+      "pattern": "^img_music_jacket_(?<id>m\\d{4})$"
+    },
+    {
+      "name": "music-audio",
+      "index": true,
+      "pattern": "^(?<id>music_short_m\\d{4})\\.acb$"
+    },
+    {
+      "name": "music-mv",
+      "index": true,
+      "pattern": "^mov_music_mv_(?<id>m\\d{4}-(?:mv|live)-\\d{2})\\.usm$"
+    },
+    {
+      "name": "music-mv-thumb",
+      "index": true,
+      "pattern": "^img_mv_thumb_(?<id>m\\d{4}-(?:mv|live)-\\d{2})$"
+    },
+    {
+      "name": "music-mv-slide",
+      "index": true,
+      "pattern": "^img_mv_slide_(?<id>m\\d{4}-mv-\\d{2}_\\d{3})$"
+    },
+    {
+      "name": "card-detail-artwork",
+      "index": true,
+      "source": "apk",
+      "objects": "^ui_800_(img_(card|cardname)_(base_wh|outline)_9s|img_ring_mask|thm_skill_(sp|active|passive)_base|ico_thm_skill_(sp|active|passive)_txt)$",
+      "pattern": "^5c7dca536fc387da111cc16aed58d394\\.bundle$"
+    },
+    {
+      "name": "common-frames",
+      "index": true,
+      "source": "apk",
+      "objects": "^ui_999_(inwht_b70_a100_9s|lab_unit_(base|outline)_wh_9s)$",
+      "pattern": "^e7f629315795970b8fbc94cf21766d2c\\.bundle$"
+    },
+    {
+      "name": "pattern-glitter",
+      "index": true,
+      "source": "apk",
+      "objects": "^ui_999_pattern_glitter$",
+      "pattern": "^b2257aa649ca1aa6fb7b75e405610a47\\.bundle$"
+    },
+    {
+      "name": "pattern-wave",
+      "index": true,
+      "source": "apk",
+      "objects": "^ui_999_pattern_wave_3_wide_wh$",
+      "pattern": "^5a37a2b6fe150ea29663029aa16734c2\\.bundle$"
+    },
+    {
+      "name": "rarity-animation",
+      "index": true,
+      "source": "apk",
+      "objects": "^ef_ui_999_rare_anim_001_\\d+$",
+      "animation": {
+        "fps": 60
+      },
+      "pattern": "^bcb23cb8379398fe524f8a993147f492\\.bundle$"
+    },
+    {
+      "name": "card-movie",
+      "index": true,
+      "pattern": "^mov_card_(?<id>(full_\\d|sign)_\\d{5}-\\d+-[a-z0-9]+-\\d+-\\d+)\\.usm$"
+    },
+    {
+      "name": "card-voice",
+      "index": true,
+      "pattern": "^(?<id>vo_card_cmn_\\d{5}_\\d{5}-\\d+-[a-z0-9]+-\\d+-\\d+_situation)\\.acb$"
+    }
+  ]
+}

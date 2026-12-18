@@ -1,0 +1,113 @@
+name: Tools images
+
+# Builds the private tools' images (tools, contract, assets) from a commit of
+# the tools repository, then moves tools.sha on main to that commit, which
+# rebuilds and deploys the orchestrator image on top of them (images.yml).
+# The tools repository sends the dispatch after each push to its main branch;
+# workflow_dispatch rebuilds a commit by hand.
+on:
+  repository_dispatch:
+    types: [tools-push]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit of the tools repository (40 hex characters)
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+# Dispatches can arrive out of order; tools.sha only moves forward in time
+# because each run checks that its commit descends from the current one.
+concurrency:
+  group: tools-images
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    strategy:
+      matrix:
+        include:
+          - service: tools
+            dockerfile: apps/cli/Dockerfile
+          - service: contract
+            dockerfile: apps/cli/contract.Dockerfile
+          - service: assets
+            dockerfile: apps/cli/assets.Dockerfile
+    steps:
+      - id: sha
+        # Through the environment: event data must not become shell text.
+        env:
+          SHA: ${{ github.event.client_payload.sha || inputs.sha }}
+        run: |
+          [[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "not a commit: $SHA" >&2; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      # A read-only deploy key of the tools repository; the repository name is
+      # a secret too, like the GitOps repository's.
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ secrets.TOOLS_REPOSITORY }}
+          ref: ${{ steps.sha.outputs.sha }}
+          ssh-key: ${{ secrets.TOOLS_DEPLOY_KEY }}
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: GIT_SHA=${{ steps.sha.outputs.sha }}
+          secrets: |
+            npmrc=//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
+          tags: |
+            ghcr.io/holodori-net/holodori-${{ matrix.service }}:${{ steps.sha.outputs.sha }}
+            ghcr.io/holodori-net/holodori-${{ matrix.service }}:main
+          cache-from: type=gha,scope=tools-${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=tools-${{ matrix.service }}
+
+  # A push with a deploy key (not GITHUB_TOKEN), so images.yml runs on it.
+  pin:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.PLATFORM_DEPLOY_KEY }}
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ secrets.TOOLS_REPOSITORY }}
+          ssh-key: ${{ secrets.TOOLS_DEPLOY_KEY }}
+          fetch-depth: 0
+          path: tools
+          persist-credentials: false
+      - env:
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          old=$(cat tools.sha)
+          if [ "$old" = "$SHA" ]; then echo "tools.sha is already ${SHA::7}."; exit 0; fi
+          if ! git -C tools merge-base --is-ancestor "$old" "$SHA"; then
+            echo "Not moving tools.sha to ${SHA::7}: it does not descend from ${old::7}."
+            exit 0
+          fi
+          echo "$SHA" > tools.sha
+          git config user.name "holodori-ci"
+          git config user.email "holodori-ci@users.noreply.github.com"
+          git commit --quiet --message "build: tools ${SHA::7}" tools.sha
+          for attempt in 1 2 3; do
+            git push --quiet origin HEAD:main && exit 0
+            git pull --quiet --rebase origin main
+          done
+          exit 1

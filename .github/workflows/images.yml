@@ -1,0 +1,105 @@
+name: Images
+
+# Builds each service image on main, pushes it to GHCR tagged with the commit,
+# then writes the new tag into the GitOps repo so Argo CD deploys it. Commits
+# that only touch documentation build nothing and leave the deployed tag alone.
+# A pull request that changes how images are built gets a build without a push.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+    paths:
+      - .github/workflows/images.yml
+      - .dockerignore
+      - '**/*Dockerfile'
+      - tools.sha
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+# On main a run always finishes, so every pushed image set is complete; a
+# pull request only keeps the build of its newest commit.
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Jobs run on GitHub's runners. When the repository variable CI_RUNNER names
+# the label of our own fallback runners, runs that do not come from a pull
+# request use those instead. A pull request always gets a GitHub runner; this
+# line is a routing rule, not the protection (a pull request can edit it).
+# The protection is on the runner side: the runner group has to be limited
+# to these workflows as they are on main before any runner is started.
+jobs:
+  build:
+    runs-on: ${{ github.event_name != 'pull_request' && vars.CI_RUNNER || 'ubuntu-latest' }}
+    strategy:
+      matrix:
+        include:
+          - service: api
+            dockerfile: apps/api/Dockerfile
+          - service: web
+            dockerfile: apps/web/Dockerfile
+          - service: render
+            dockerfile: apps/render/Dockerfile
+          - service: data
+            dockerfile: packages/game-data/Dockerfile
+          - service: orchestrator
+            dockerfile: packages/orchestrator/Dockerfile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: tools
+        run: echo "sha=$(cat tools.sha)" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v7
+        env:
+          # No build-record artifact per image: nothing reads them.
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            PLATFORM_SHA=${{ github.sha }}
+            TOOLS_SHA=${{ steps.tools.outputs.sha }}
+          secrets: |
+            npmrc=//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
+          tags: |
+            ghcr.io/holodori-net/holodori-${{ matrix.service }}:${{ github.sha }}
+            ghcr.io/holodori-net/holodori-${{ matrix.service }}:main
+          cache-from: type=gha,scope=${{ matrix.service }}
+          # Pull requests read the cache main wrote and write none of their own.
+          cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope={0}', matrix.service) || '' }}
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ${{ github.event_name != 'pull_request' && vars.CI_RUNNER || 'ubuntu-latest' }}
+    steps:
+      # The full history, to tell whether a commit is older than the deployed one.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          path: source
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ secrets.GITOPS_REPOSITORY }}
+          ssh-key: ${{ secrets.GITOPS_DEPLOY_KEY }}
+          path: gitops
+      - name: Pin new image tags
+        run: |
+          git -C gitops config user.name "holodori-ci"
+          git -C gitops config user.email "holodori-ci@users.noreply.github.com"
+          source/.github/scripts/pin-image-tags.sh gitops source "$GITHUB_SHA"

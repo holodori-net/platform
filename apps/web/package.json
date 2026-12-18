@@ -1,0 +1,28 @@
+{
+  "name": "@holodori/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "postinstall": "nuxt prepare",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@holodori/game-data": "workspace:*",
+    "@holodori/og": "workspace:*",
+    "@holodori/ui": "workspace:*",
+    "@lucide/vue": "1.91.0",
+    "nuxt": "4.7.1",
+    "vue": "3.5.47",
+    "vue-router": "5.7.1"
+  },
+  "devDependencies": {
+    "vue-tsc": "3.4.1"
+  }
+}

@@ -1,0 +1,184 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: read
+
+# A new push to a pull request replaces the run of the one before it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Jobs run on GitHub's runners. When the repository variable CI_RUNNER names
+# the label of our own fallback runners, runs that do not come from a pull
+# request use those instead. A pull request always gets a GitHub runner; this
+# line is a routing rule, not the protection (a pull request can edit it).
+# The protection is on the runner side: the runner group has to be limited
+# to these workflows as they are on main before any runner is started.
+jobs:
+  # What a pull request has to check. The web layout run renders only the
+  # states its changes can affect (`scripts/web-layout/affected.mjs`, judged
+  # by the paths each state visited on the last run on main) and is split
+  # over up to six machines. Every push to main, and every change to this
+  # workflow, runs everything.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      layout-only: ${{ steps.plan.outputs.only }}
+      layout-states: ${{ steps.plan.outputs.states }}
+      layout-shards: ${{ steps.plan.outputs.shards }}
+      layout-shard-list: ${{ steps.plan.outputs.shard-list }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history, to diff a pull request against its base.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # The paths every layout state visited on the newest run on main.
+      - uses: actions/cache/restore@v6
+        if: github.event_name == 'pull_request'
+        with:
+          path: web-layout-routes.json
+          key: web-layout-routes-${{ github.sha }}
+          restore-keys: web-layout-routes-
+      - id: plan
+        # Through the environment: a branch name must not become shell text.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          args=()
+          if [ "$EVENT" = pull_request ]; then
+            git diff --name-only "origin/$BASE_REF...HEAD" > changed.txt
+            cat changed.txt
+            # A pull request that changes a screen carries the boards it
+            # implements (CONTRIBUTING.md, "Design baseline").
+            if grep -qE '^apps/web/app/(assets|components|layouts|pages)/|^apps/web/app/(app|error)\.vue$' changed.txt &&
+              ! grep -q '^docs/design/' changed.txt; then
+              echo '::warning title=Design boards::This pull request changes the site'"'"'s screens but not docs/design/. Add the boards it implements, or say in the description why the screens stay as designed.'
+            fi
+            if ! grep -qE '^(\.github/workflows/ci\.yml|\.nvmrc|pnpm-lock\.yaml)$' changed.txt; then
+              args=(--changed changed.txt --routes web-layout-routes.json)
+            fi
+          fi
+          # The layout run needs no installed workspace to plan.
+          plan=$(node scripts/web-layout/run.mjs --plan "${args[@]}")
+          echo "$plan"
+          states=$(jq -r .states <<< "$plan")
+          # About 30 states per machine, at most six machines.
+          shards=$(( (states + 29) / 30 ))
+          [ "$shards" -le 6 ] || shards=6
+          {
+            echo "only=$(jq -r '.only // ""' <<< "$plan")"
+            echo "states=$states"
+            echo "shards=$shards"
+            echo "shard-list=$(jq -cn --argjson n "$shards" '[range(1; $n + 1)]')"
+          } >> "$GITHUB_OUTPUT"
+
+  check:
+    runs-on: ${{ github.event_name != 'pull_request' && vars.CI_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@holodori-net'
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit messages
+        if: github.event_name == 'pull_request'
+        # Through the environment: a branch name must not become shell text.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: corepack pnpm exec commitlint --from "origin/$BASE_REF" --to HEAD --verbose
+      - run: corepack pnpm check
+
+  web-layout:
+    needs: changes
+    if: needs.changes.outputs.layout-states != '0'
+    runs-on: ${{ github.event_name != 'pull_request' && vars.CI_RUNNER || 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.changes.outputs.layout-shard-list) }}
+    name: web-layout (${{ matrix.shard }}/${{ needs.changes.outputs.layout-shards }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@holodori-net'
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The layout run launches headless Chromium only: the headless shell
+      # is enough, and much smaller to download than the full browser.
+      - run: corepack pnpm exec playwright install --with-deps --only-shell chromium
+      - run: corepack pnpm --filter @holodori/web build
+      # Layout rules and page states at 390/768/1280/1600px, every n-th of
+      # the planned states on this machine, in parallel (one per CPU).
+      - run: corepack pnpm layout --shard "$SHARD/$SHARDS" ${ONLY:+--only "$ONLY"}
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.changes.outputs.layout-shards }}
+          ONLY: ${{ needs.changes.outputs.layout-only }}
+          # Where the screenshots load stored assets from (a secret so logs mask it;
+          # fork pull requests get none and show no stored images).
+          NUXT_PUBLIC_ASSETS_BASE: ${{ secrets.ASSETS_BASE }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: web-layout-${{ github.event.pull_request.head.sha || github.sha }}-${{ matrix.shard }}
+          path: web-layout-out/
+          retention-days: 1
+
+  # Joins the machines' screenshots (and the matching design files) into one
+  # review page, kept as an artifact; on main it also stores the paths each
+  # state visited, for pull requests to pick their states by.
+  web-layout-review:
+    needs: [changes, web-layout]
+    if: always() && needs.web-layout.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/web-layout
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: web-layout-${{ github.event.pull_request.head.sha || github.sha }}-*
+          path: shards
+      # With a single matching artifact (a pull request that renders one
+      # shard), download-artifact unpacks it into shards/ itself, not into
+      # a folder per artifact.
+      - run: |
+          if [ -f shards/pairs.json ]; then set -- shards; else set -- shards/*; fi
+          node scripts/web-layout/merge.mjs web-layout-out "$@"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-layout-${{ github.event.pull_request.head.sha || github.sha }}
+          path: web-layout-out/
+          retention-days: 7
+      - if: github.event_name != 'pull_request'
+        run: cp web-layout-out/routes.json web-layout-routes.json
+      - uses: actions/cache/save@v6
+        if: github.event_name != 'pull_request'
+        with:
+          path: web-layout-routes.json
+          key: web-layout-routes-${{ github.sha }}

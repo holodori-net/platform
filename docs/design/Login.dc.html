@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>登入</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#b7113a}a:hover{color:#b7113a}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button,input,select{font:inherit}
+
+</style>
+</helmet>
+<div style="min-height:100vh;background:#fff8f9;color:#3e3536;font-family:'Noto Sans','Noto Sans TC','Noto Sans JP',system-ui,sans-serif;font-size:15px;line-height:24px;display:flex;flex-direction:column">
+<header style="background:#ffeaec;border-bottom:1px solid #e2d8d8">
+<div style="max-width:1600px;margin:0 auto;padding:12px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px">
+<a href="Main.dc.html" style="text-decoration:none;color:#3e3536;font-size:24px;line-height:32px;letter-spacing:-0.01em"><span>holodori<i style="color:#b7113a;font-style:italic;font-weight:600;padding-left:1px">-net</i></span></a>
+<nav aria-label="主要導覽" style="display:flex;flex-wrap:wrap;gap:4px"><a href="Cards.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;color:#3e3536;font-weight:500">卡片</a><a href="Songs.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;color:#3e3536;font-weight:500">歌曲</a><a href="Member.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;color:#3e3536;font-weight:500">成員</a><a href="Event.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;color:#3e3536;font-weight:500">活動</a><a href="Gacha.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;color:#3e3536;font-weight:500">轉蛋</a><a href="Deck.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;color:#3e3536;font-weight:500">工具</a></nav>
+<div style="flex:1 1 0"></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<label style="display:flex;align-items:center;gap:8px;min-height:40px;width:240px;padding:0 12px;border:1px solid #817878;border-radius:10px;background:#ffffff;color:#6a6161"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="sr">搜尋</span><input type="search" placeholder="搜尋卡片、歌曲、成員" style="border:0;outline:0;background:transparent;color:#3e3536;font-size:14px;width:100%"></label>
+<button type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="顯示設定（目前布景：櫻巫女）" title="顯示設定" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 6px;border:1px solid #e2d8d8;border-radius:999px;background:#ffffff;color:#3e3536;cursor:pointer"><span aria-hidden="true" style="flex:none;display:inline-block;width:32px;height:32px;border-radius:999px;background:#FF909E url(assets/av/img_chr_icon_normal_00015.webp) center / cover no-repeat;"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
+<a href="Account.dc.html" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;background:#d6324f;color:#ffffff;text-decoration:none;font-size:14px;font-weight:500">登入</a>
+</div>
+</div>
+</header>
+<main style="position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:64px 24px">
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden">
+<span style="position:absolute;left:-60px;top:80px;width:420px;height:120px;border-radius:999px;background:#ff909e"></span>
+<span style="position:absolute;left:120px;top:240px;width:220px;height:64px;border-radius:999px;background:#dd3654"></span>
+<span style="position:absolute;left:40px;top:340px;width:140px;height:140px;border-radius:999px;background:#ffd64f"></span>
+<span style="position:absolute;right:-80px;bottom:60px;width:380px;height:110px;border-radius:999px;background:#ffccd0"></span>
+</div>
+<section aria-labelledby="lt" style="position:relative;width:100%;max-width:440px;display:flex;flex-direction:column;gap:20px;padding:40px;border:1px solid #e2d8d8;border-radius:24px;background:#ffffff;box-shadow:0 8px 28px #2a161a1f">
+<div style="font-size:28px;line-height:36px">holodori<i style="color:#b7113a;font-style:italic;font-weight:600;padding-left:1px">-net</i></div>
+<h1 id="lt" style="margin:0;font-size:22px;line-height:30px">登入以同步編隊與建立個人頁</h1>
+<p style="margin:0;color:#6a6161">登入後可以分享編隊、收藏卡片、建立個人頁，並讓編隊在每台裝置同步。瀏覽資料庫不需要登入。</p>
+<a href="Account.dc.html" style="position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;border:1px solid #817878;border-radius:12px;background:#ffffff;color:#1f1f1f;text-decoration:none;font-size:15px;font-weight:500"><span aria-hidden="true" data-spec-pin="1" style="position:absolute;left:-10px;top:-10px;z-index:7;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:99px;background:#2f74c0;color:#fff;font:700 12px/1 system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 2px 6px #0003">1</span><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>使用 Google 帳號登入</a>
+<p style="margin:0;font-size:13px;line-height:20px;color:#6a6161">我們只保存 Google 帳號識別碼與你設定的暱稱，不讀取信箱內容或聯絡人。繼續即表示同意<a href="#">使用條款</a>與<a href="#">隱私權政策</a>。</p>
+</section></main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "@holodori/game-data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "production": "./dist/index.js",
+      "default": "./src/index.ts"
+    },
+    "./model/*": {
+      "production": "./dist/model/*.js",
+      "default": "./src/model/*.ts"
+    },
+    "./charts/*": {
+      "production": "./dist/charts/*.js",
+      "default": "./src/charts/*.ts"
+    },
+    "./language": {
+      "production": "./dist/language.js",
+      "default": "./src/language.ts"
+    },
+    "./theme": {
+      "production": "./dist/theme.js",
+      "default": "./src/theme.ts"
+    },
+    "./files": {
+      "production": "./dist/files.js",
+      "default": "./src/files.ts"
+    },
+    "./search": {
+      "production": "./dist/search.js",
+      "default": "./src/search.ts"
+    },
+    "./theme-tokens": {
+      "production": "./dist/theme-tokens.js",
+      "default": "./src/theme-tokens.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@holodori/core": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.4",
+    "minisearch": "7.2.0",
+    "zod": "4.6.7"
+  }
+}

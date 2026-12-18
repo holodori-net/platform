@@ -1,0 +1,4 @@
+dist/
+pnpm-lock.yaml
+docs/design/
+scripts/web-layout/fixtures/

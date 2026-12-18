@@ -1,0 +1,20 @@
+{
+  "name": "@holodori/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "start": "node --conditions=production dist/server.js"
+  },
+  "dependencies": {
+    "@holodori/core": "workspace:*",
+    "@holodori/game-data": "workspace:*",
+    "@hono/node-server": "2.1.11",
+    "hono": "5.0.2",
+    "zod": "4.6.7"
+  }
+}

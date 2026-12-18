@@ -1,0 +1,24 @@
+{
+  "name": "@holodori/orchestrator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "production": "./dist/index.js",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@holodori/core": "workspace:*",
+    "@holodori/game-data": "workspace:*",
+    "@holodori/og": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

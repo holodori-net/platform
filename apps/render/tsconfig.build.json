@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.package.json",
+  "references": [
+    { "path": "../../packages/core/tsconfig.build.json" },
+    { "path": "../../packages/game-data/tsconfig.build.json" },
+    { "path": "../../packages/og/tsconfig.build.json" }
+  ]
+}

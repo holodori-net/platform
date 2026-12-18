@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/core/tsconfig.build.json" },
+    { "path": "./packages/game-data/tsconfig.build.json" },
+    { "path": "./packages/og/tsconfig.build.json" },
+    { "path": "./packages/orchestrator/tsconfig.build.json" },
+    { "path": "./apps/api/tsconfig.build.json" },
+    { "path": "./apps/render/tsconfig.build.json" }
+  ]
+}

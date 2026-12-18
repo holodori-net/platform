@@ -1,0 +1,123 @@
+import type { GameLocale, SiteLocale } from '@holodori/game-data/language';
+
+/**
+ * The link preview images (P1SharePreview), drawn by the server route
+ * `server/routes/og/[...path].get.ts`. Every image is 1200×630 JPEG; `v`
+ * names the data or app version, so a new version gets a new address and
+ * the old one can be cached for long.
+ */
+export const shareImageSize = { height: 630, width: 1200 } as const;
+
+export type ShareImage =
+  | {
+      game: GameLocale;
+      id: string;
+      kind: 'card';
+      /** A level and bloom stage to draw the card at; fully grown when none. */
+      pick?: { bloom: number; level: number };
+      site: SiteLocale;
+    }
+  | { game: GameLocale; id: string; kind: 'member'; site: SiteLocale }
+  | {
+      game: GameLocale;
+      /** The first cards, which the image shows. */
+      ids: string[];
+      kind: 'compare';
+      site: SiteLocale;
+      /** How many cards the comparison has in all. */
+      total: number;
+    }
+  | { game: GameLocale; kind: 'cards'; site: SiteLocale }
+  | { game: GameLocale; kind: 'members'; site: SiteLocale }
+  | {
+      game: GameLocale;
+      kind: 'music';
+      /**
+       * The newest released song: songs open at set times between data
+       * updates, so the address changes when the list does.
+       */
+      latest: string;
+      site: SiteLocale;
+    }
+  | {
+      game: GameLocale;
+      /** One song (P2OgMusicDetail). */
+      id: string;
+      kind: 'song';
+      site: SiteLocale;
+    }
+  | { kind: 'site'; site: SiteLocale };
+
+/** The compare image shows this many cards (the last as "+N" when more). */
+export const shareCompareShown = 4;
+
+/**
+ * The image's path on the site, without the version. A card picked at a
+ * level and bloom stage (the download of the share menu) carries them in
+ * the query; it is drawn at twice the size (2400×1260) on every request
+ * and never cached.
+ */
+export function shareImagePath(image: ShareImage): string {
+  if (image.kind === 'card' && image.pick)
+    return `/og/${image.site}/${image.game}/card/${encodeURIComponent(image.id)}.jpg?lv=${image.pick.level}&bloom=${image.pick.bloom}`;
+  switch (image.kind) {
+    case 'card':
+    case 'member':
+    case 'song':
+      return `/og/${image.site}/${image.game}/${image.kind}/${encodeURIComponent(image.id)}.jpg`;
+    case 'compare':
+      return `/og/${image.site}/${image.game}/compare/${image.total}/${image.ids
+        .slice(0, shareCompareShown)
+        .map(encodeURIComponent)
+        .join(',')}.jpg`;
+    case 'cards':
+    case 'members':
+      return `/og/${image.site}/${image.game}/${image.kind}.jpg`;
+    case 'music':
+      return `/og/${image.site}/${image.game}/music/${encodeURIComponent(image.latest)}.jpg`;
+    case 'site':
+      return `/og/${image.site}/site.jpg`;
+  }
+}
+
+/** Reads a path made by `shareImagePath`; null for anything else. */
+export function parseShareImagePath(
+  path: string,
+  isSite: (value: string) => value is SiteLocale,
+  isGame: (value: string) => value is GameLocale,
+): null | ShareImage {
+  const parts = path.replace(/^\/+/, '').split('/');
+  if (parts[0] === 'og') parts.shift();
+  const [site, second, kind, ...rest] = parts;
+  if (!site || !isSite(site) || !second) return null;
+  if (second === 'site.jpg' && kind === undefined)
+    return { kind: 'site', site };
+  if ((kind === 'cards.jpg' || kind === 'members.jpg') && rest.length === 0)
+    return isGame(second)
+      ? { game: second, kind: kind === 'cards.jpg' ? 'cards' : 'members', site }
+      : null;
+  const total = kind === 'compare' ? Number(rest.shift()) : null;
+  const file = rest[0];
+  if (!isGame(second) || !file?.endsWith('.jpg') || rest.length !== 1)
+    return null;
+  let name: string;
+  try {
+    name = decodeURIComponent(file.slice(0, -'.jpg'.length));
+  } catch {
+    return null;
+  }
+  if (!name) return null;
+  if (kind === 'card') return { game: second, id: name, kind, site };
+  if (kind === 'member') return { game: second, id: name, kind, site };
+  if (kind === 'song' && /^m\d+$/.test(name))
+    return { game: second, id: name, kind, site };
+  if (kind === 'music' && /^m\d+$/.test(name))
+    return { game: second, kind, latest: name, site };
+  if (kind === 'compare' && total !== null && Number.isSafeInteger(total)) {
+    const ids = name.split(',').filter(Boolean);
+    if (ids.length === 0 || ids.length > shareCompareShown) return null;
+    if (total < ids.length || total > 1000) return null;
+    return { game: second, ids, kind, site, total };
+  }
+  return null;
+}

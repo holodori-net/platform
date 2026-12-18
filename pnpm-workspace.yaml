@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  esbuild: true
+# Patched versions of build-time transitive dependencies of nitropack
+# (@vercel/nft → @mapbox/node-pre-gyp → tar; archiver → readdir-glob →
+# minimatch), until their dependents allow them.
+overrides:
+  tar@<8.0.2: ^8.0.2
+  minimatch@<11.0.8: ^11.0.8

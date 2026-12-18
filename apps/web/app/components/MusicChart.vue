@@ -1,0 +1,555 @@
+<script setup lang="ts">
+import {
+  type ChartPreviewData,
+  type ChartShow,
+  chartColumns,
+  chartModel,
+  parseChartShow,
+  showAll,
+} from '~/utils/chart-layout';
+import { useAssetUrl } from '~/utils/game-assets';
+import {
+  type Difficulty,
+  difficultyChip,
+  difficultyName,
+  formatClock,
+  type MusicItem,
+} from '~/utils/music';
+import type { PlayerRate } from '~/utils/music-player';
+import { NoteSoundEngine, noteSoundPlan } from '~/utils/note-sounds';
+
+/**
+ * The chart preview of the music detail page (P2MusicDetail 7, 11, 12):
+ * the display toggles, the chart columns, the playback bar and the BPM and
+ * scroll speed strip. The chart loads in the browser only: it is large and
+ * nothing in it matters to search engines or link previews.
+ */
+const props = defineProps<{ music: MusicItem }>();
+const difficulty = defineModel<Difficulty>('difficulty', { required: true });
+const tc = useChartText();
+
+const SHOW_KEY = 'hd-chart-show';
+const show = ref<ChartShow>(showAll());
+onMounted(() => {
+  try {
+    const stored = localStorage.getItem(SHOW_KEY);
+    if (stored) show.value = parseChartShow(JSON.parse(stored));
+  } catch {
+    // A broken or blocked store keeps everything on.
+  }
+});
+watch(
+  show,
+  (value) => {
+    try {
+      localStorage.setItem(SHOW_KEY, JSON.stringify(value));
+    } catch {
+      // Not saved; the toggles still work on this page.
+    }
+  },
+  { deep: true },
+);
+
+const base = apiBase();
+const {
+  data: chart,
+  error,
+  refresh,
+  status,
+} = useAsyncData(
+  () => `music-chart:${props.music.id}:${difficulty.value}`,
+  () =>
+    $fetch<ChartPreviewData>(
+      `/music/${props.music.id}/charts/${difficulty.value}`,
+      { baseURL: base, retry: 1 },
+    ),
+  { lazy: true, server: false, watch: [difficulty] },
+);
+const model = computed(() => (chart.value ? chartModel(chart.value) : null));
+const columns = computed(() =>
+  model.value ? chartColumns(model.value, show.value) : [],
+);
+const level = computed(() => props.music.difficulties[difficulty.value].level);
+const total = computed(() =>
+  Math.max(props.music.length * 1000, model.value?.lastNote ?? 0),
+);
+const loading = computed(
+  () => !model.value && !error.value && status.value !== 'error',
+);
+const failed = computed(() => !model.value && !!error.value);
+
+// The site's one player: the chart plays the song from where it is asked.
+const player = useMusicPlayer();
+const assetUrl = useAssetUrl();
+const src = computed(() => assetUrl(props.music.audio));
+const current = computed(() => !!src.value && player.src.value === src.value);
+/**
+ * The playback position in ms, moved on every frame while playing: the
+ * player's state follows `timeupdate` (a few times a second), which made
+ * the playhead and progress bar move in steps. Between two readings that
+ * do not change, it runs on at the playback rate.
+ */
+const smoothMs = ref(0);
+let frame = 0;
+let lastRead = -1;
+let lastReadAt = 0;
+function tick() {
+  const now = performance.now();
+  const read = player.position();
+  if (read !== lastRead) {
+    lastRead = read;
+    lastReadAt = now;
+  }
+  const ahead = Math.min(0.5, (now - lastReadAt) / 1000) * player.rate.value;
+  smoothMs.value = (read + ahead) * 1000;
+  frame = requestAnimationFrame(tick);
+}
+function stopTicking() {
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+}
+watch(
+  () => [current.value, player.playing.value, player.loading.value] as const,
+  ([isCurrent, playing, loading]) => {
+    stopTicking();
+    lastRead = -1;
+    if (import.meta.client && isCurrent && playing && !loading) tick();
+  },
+);
+onBeforeUnmount(stopTicking);
+const ticking = computed(
+  () => current.value && player.playing.value && !player.loading.value,
+);
+const playMs = computed(() =>
+  current.value
+    ? ticking.value
+      ? smoothMs.value
+      : player.currentTime.value * 1000
+    : null,
+);
+
+// Hit sounds (音符效果音): off by default, kept in the browser. The clips
+// load the first time they are turned on.
+const SOUND_KEY = 'hd-chart-se';
+const noteSound = ref(false);
+let sounds: NoteSoundEngine | null = null;
+function soundEngine() {
+  if (!sounds && import.meta.client) {
+    sounds = new NoteSoundEngine((path) => assetUrl(path) ?? path);
+    if (model.value) sounds.setPlan(noteSoundPlan(model.value));
+    sounds.setVolume(player.muted.value ? 0 : player.volume.value);
+  }
+  return sounds;
+}
+onMounted(() => {
+  try {
+    noteSound.value = localStorage.getItem(SOUND_KEY) === '1';
+  } catch {
+    // Off when the store is blocked.
+  }
+});
+watch(noteSound, (on) => {
+  try {
+    if (on) localStorage.setItem(SOUND_KEY, '1');
+    else localStorage.removeItem(SOUND_KEY);
+  } catch {
+    // Not saved; the switch still works on this page.
+  }
+  if (on) void soundEngine()?.load();
+  else sounds?.stop();
+});
+watch(model, (value) => {
+  if (value) sounds?.setPlan(noteSoundPlan(value));
+});
+watch(
+  () => (player.muted.value ? 0 : player.volume.value),
+  (volume) => sounds?.setVolume(volume),
+);
+watch(playMs, (ms) => {
+  if (!sounds) return;
+  if (
+    noteSound.value &&
+    ticking.value &&
+    ms !== null &&
+    player.owner.value === 'chart'
+  )
+    sounds.update(ms, player.rate.value);
+  else sounds.stop();
+});
+onBeforeUnmount(() => sounds?.dispose());
+/** Lets the hit sounds start: browsers allow audio only after a click. */
+function unlockSounds() {
+  if (noteSound.value) void soundEngine()?.load();
+}
+
+function take() {
+  unlockSounds();
+  if (!src.value) return false;
+  player.load(src.value, { musicId: props.music.id, owner: 'chart' });
+  return true;
+}
+function seek(ms: number) {
+  if (!take()) return;
+  follow.value = true;
+  void player.play({ at: ms / 1000 });
+}
+function toggle() {
+  if (!current.value) {
+    if (take()) void player.play({ at: 0 });
+    return;
+  }
+  if (player.owner.value !== 'chart') take();
+  if (player.playing.value) player.pause();
+  else void player.play();
+}
+function barSeek(ms: number) {
+  if (!take()) return;
+  if (player.playing.value) void player.play({ at: ms / 1000 });
+  else player.seek(ms / 1000);
+}
+
+const follow = ref(true);
+const hover = ref<null | number>(null);
+const view = ref<[number, number]>([0, 0]);
+const track = ref<null | {
+  scrollToTime: (time: number, smooth?: boolean) => void;
+}>(null);
+watch(difficulty, () => {
+  hover.value = null;
+});
+
+// Space plays and pauses while the chart is on screen and nothing that
+// takes keys has focus.
+const root = ref<HTMLElement | null>(null);
+let visible = false;
+let observer: IntersectionObserver | null = null;
+function onKey(event: KeyboardEvent) {
+  if (event.key !== ' ' || !visible || event.repeat) return;
+  const target = event.target as HTMLElement | null;
+  if (
+    target?.closest(
+      'input, textarea, select, button, a, [contenteditable], [role="slider"], [role="dialog"]',
+    )
+  )
+    return;
+  event.preventDefault();
+  toggle();
+}
+onMounted(() => {
+  window.addEventListener('keydown', onKey);
+  if (root.value) {
+    observer = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+    });
+    observer.observe(root.value);
+  }
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey);
+  observer?.disconnect();
+});
+
+// Saving the whole chart as a PNG (P2MusicChartDownload).
+const saving = ref<'error' | 'idle' | 'saving'>('idle');
+const { data: meta } = useNuxtData<{ builtAt?: string }>('meta');
+const { site } = useSite();
+const siteIcon = useSiteIcon();
+async function save() {
+  if (!model.value || saving.value === 'saving') return;
+  saving.value = 'saving';
+  try {
+    const { saveChartImage } = await import('~/utils/chart-image');
+    await saveChartImage({
+      builtAt: meta.value?.builtAt ?? null,
+      difficulty: difficulty.value,
+      jacket: assetUrl(props.music.images.jacket),
+      locale: site.value,
+      logo: siteIcon.icons.value.logo,
+      model: model.value,
+      music: props.music,
+      show: show.value,
+    });
+    saving.value = 'idle';
+  } catch {
+    saving.value = 'error';
+  }
+}
+watch(difficulty, () => {
+  if (saving.value === 'error') saving.value = 'idle';
+});
+</script>
+
+<template>
+  <div ref="root" class="music-chart">
+    <div class="music-chart__head">
+      <h3>{{ tc('chart.title') }}</h3>
+      <span class="music-chart__diff" :style="difficultyChip(difficulty)">
+        <span class="music-chart__diff-name">{{
+          difficultyName(difficulty)
+        }}</span>
+        <span class="music-chart__diff-level">{{ level }}</span>
+      </span>
+      <span v-if="model" class="music-chart__hint">{{
+        tc('chart.hint', { length: formatClock(model.lastNote) })
+      }}</span>
+    </div>
+
+    <MusicChartToggles v-model="show">
+      <div class="music-chart__save">
+        <button
+          type="button"
+          class="music-chart__save-button"
+          :disabled="!model || saving === 'saving'"
+          @click="save"
+        >
+          <span v-if="saving === 'saving'" class="spin" aria-hidden="true" />
+          <svg
+            v-else
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 15V3" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
+          {{ saving === 'saving' ? tc('save.saving') : tc('save.button') }}
+        </button>
+        <span
+          v-if="saving === 'error'"
+          class="music-chart__save-error"
+          role="alert"
+        >
+          {{ tc('save.failed') }}
+          <button type="button" @click="save">{{ tc('save.retry') }}</button>
+        </span>
+      </div>
+    </MusicChartToggles>
+
+    <div v-if="failed" class="music-chart__error" role="alert">
+      <b>{{ tc('chart.error') }}</b>
+      <button type="button" @click="refresh()">{{ tc('save.retry') }}</button>
+    </div>
+    <div
+      v-else-if="loading || !model"
+      class="music-chart__loading"
+      aria-busy="true"
+    >
+      <p class="hd-sr" role="status">{{ tc('chart.loading') }}</p>
+      <div class="music-chart__sk-columns" aria-hidden="true">
+        <span v-for="i in 8" :key="i" class="sk music-chart__sk-column" />
+      </div>
+      <span class="sk music-chart__sk-bar" aria-hidden="true" />
+    </div>
+    <template v-else>
+      <MusicChartTrack
+        ref="track"
+        :label="
+          tc('chart.aria', {
+            combo: music.difficulties[difficulty].notes,
+            difficulty: difficultyName(difficulty),
+            measures: model.measures.length,
+            title: music.title,
+          })
+        "
+        :columns="columns"
+        :follow="follow"
+        :hover-time="hover"
+        :model="model"
+        :play-time="playMs"
+        :playing="current && player.playing.value"
+        :show="show"
+        @hover="hover = $event"
+        @seek="seek"
+        @user-scroll="follow = false"
+        @view="view = $event"
+      />
+    </template>
+
+    <MusicChartPlayer
+      v-if="src"
+      v-model:follow="follow"
+      v-model:note-sound="noteSound"
+      class="music-chart__player"
+      :current="playMs ?? 0"
+      :duration="
+        current && player.duration.value
+          ? player.duration.value * 1000
+          : music.length * 1000
+      "
+      :error="current && player.error.value"
+      :label="`${difficultyName(difficulty)} ${level}`"
+      :loading="current && player.loading.value"
+      :muted="player.muted.value"
+      :playing="current && player.playing.value"
+      :rate="player.rate.value as PlayerRate"
+      :title="music.title"
+      :volume="player.volume.value"
+      @retry="player.retry()"
+      @seek="barSeek"
+      @set-muted="player.setMuted($event)"
+      @set-rate="player.setRate($event)"
+      @set-volume="player.setVolume($event)"
+      @toggle="toggle"
+    />
+
+    <MusicChartSpeed
+      v-if="model"
+      :bpm="music.bpm"
+      :difficulty="difficulty"
+      :hover-time="hover"
+      :model="model"
+      :play-time="playMs"
+      :total="total"
+      :view="view"
+      @hover="hover = $event"
+      @scroll="track?.scrollToTime($event, false)"
+      @seek="seek"
+    />
+  </div>
+</template>
+
+<style scoped>
+.music-chart {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+.music-chart__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.music-chart__head h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+.music-chart__diff {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-weight: 700;
+}
+.music-chart__diff-name {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+.music-chart__diff-level {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.music-chart__hint {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.music-chart__save {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.music-chart__save-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong, #817878);
+  background: var(--surface);
+  color: var(--text-brand);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.music-chart__save-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.music-chart__save-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--danger);
+}
+.music-chart__save-error button {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.music-chart__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 260px;
+  border-radius: 12px;
+  background: #1f1a1c;
+  color: #f4eff0;
+  text-align: center;
+}
+.music-chart__error b {
+  font-size: 14px;
+}
+.music-chart__error button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #ffffff55;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.music-chart__loading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.music-chart__sk-columns {
+  display: flex;
+  gap: 4px;
+  padding: 4px 0 8px;
+  overflow: hidden;
+}
+.music-chart__sk-column {
+  flex: none;
+  width: 96px;
+  height: 520px;
+  margin: 0 20px 0 28px;
+}
+.music-chart__sk-bar {
+  height: 62px;
+  border-radius: 14px;
+}
+.music-chart__player {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+}
+</style>

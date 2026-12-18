@@ -1,0 +1,30 @@
+name: PR cleanup
+
+# Temporary CI output of a PR (the web-layout screenshots) is deleted once
+# the PR is merged or closed; retention-days in ci.yml is the fallback.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write
+
+jobs:
+  artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the PR's workflow artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          gh api --paginate "repos/$REPO/actions/runs?event=pull_request&branch=$BRANCH" \
+            -q '.workflow_runs[].id' |
+          while read -r run; do
+            gh api --paginate "repos/$REPO/actions/runs/$run/artifacts" -q '.artifacts[].id' |
+            while read -r artifact; do
+              echo "deleting artifact $artifact of run $run"
+              gh api -X DELETE "repos/$REPO/actions/artifacts/$artifact"
+            done
+          done
