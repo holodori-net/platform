@@ -11,7 +11,8 @@ import { ChevronLeft, ChevronRight } from '@lucide/vue';
 const props = defineProps<{
   /** What the row shows; the buttons measure again when it changes. */
   items?: unknown;
-  /** The scrolling row. */
+  /** The scrolling row; none while it loads, as the skeleton has no buttons
+   * (P2LoadingHome). */
   row: HTMLElement | null;
 }>();
 const h = useHomeText();
@@ -22,7 +23,10 @@ const more = ref({ next: false, prev: false });
 const overflows = ref(false);
 function measure() {
   const el = props.row;
-  if (!el) return;
+  if (!el) {
+    overflows.value = false;
+    return;
+  }
   overflows.value = el.scrollWidth > el.clientWidth + 1;
   more.value = {
     next: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
@@ -49,13 +53,13 @@ watch(
   () => props.row,
   (el, old) => {
     release(old);
+    measure();
     if (!el) return;
     el.addEventListener('scroll', measure, { passive: true });
     if (typeof ResizeObserver === 'function') {
       observer = new ResizeObserver(measure);
       observer.observe(el);
     }
-    measure();
   },
   { flush: 'post', immediate: true },
 );
