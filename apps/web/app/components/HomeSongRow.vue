@@ -102,6 +102,13 @@ const row = useTemplateRef<HTMLElement>('row');
   display: flex;
   align-items: center;
 }
+/* Phones put the link and buttons on their own line, so the head keeps its
+   height whether the buttons show, the note is long or the row is loading. */
+@media (max-width: 640px) {
+  .home-songs__actions {
+    flex-basis: 100%;
+  }
+}
 .home-songs__all {
   display: inline-flex;
   align-items: center;
