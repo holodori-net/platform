@@ -3,10 +3,12 @@ import type { SiteLocale } from '@holodori/game-data/language';
 // The texts of the card detail page and its states, kept apart from
 // `messages.ts` so the page loads them alone.
 const zhTW = {
+  'art.closeFullscreen': '關閉全螢幕',
   'art.controls': '卡圖控制',
   'art.fullscreen': '全螢幕播放',
   'art.motion': '動態卡面',
   'art.signature': '顯示簽名',
+  'art.viewerLabel': '{name} 全螢幕',
   'art.voice': '播放語音',
   'art.voiceFailed': '語音無法載入',
   'art.voiceLoading': '語音載入中',
@@ -77,10 +79,12 @@ const zhTW = {
 export type CardDetailMessageKey = keyof typeof zhTW;
 
 const ja: Record<CardDetailMessageKey, string> = {
+  'art.closeFullscreen': '全画面を閉じる',
   'art.controls': 'カードイラストの操作',
   'art.fullscreen': '全画面で再生',
   'art.motion': 'アニメーション',
   'art.signature': 'サイン',
+  'art.viewerLabel': '{name} 全画面',
   'art.voice': 'ボイスを再生',
   'art.voiceFailed': 'ボイスを読み込めません',
   'art.voiceLoading': 'ボイスを読み込み中',
@@ -151,10 +155,12 @@ const ja: Record<CardDetailMessageKey, string> = {
 };
 
 const en: Record<CardDetailMessageKey, string> = {
+  'art.closeFullscreen': 'Close fullscreen',
   'art.controls': 'Card art controls',
   'art.fullscreen': 'Play fullscreen',
   'art.motion': 'Animation',
   'art.signature': 'Signature',
+  'art.viewerLabel': '{name} fullscreen',
   'art.voice': 'Play voice',
   'art.voiceFailed': 'Voice could not load',
   'art.voiceLoading': 'Loading voice',
