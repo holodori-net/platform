@@ -10,10 +10,12 @@ set -euo pipefail
 gitops=$1
 source=$2
 sha=$3
-# The tools' images (tools, contract, assets) are not pinned here: the
+# The tools' job images (contract, assets) are not pinned here: the
 # orchestrator image is built on the contract image of tools.sha, and `hd probe`
-# inside it names the tools' job images with that commit.
+# inside it names the tools' job images with that commit. The tools image the
+# GitOps repository runs itself (the egress proxy) follows tools.sha below.
 services=(api web render orchestrator)
+tools_sha=$(cat "$source/tools.sha")
 
 branch=$(git -C "$gitops" rev-parse --abbrev-ref HEAD)
 
@@ -43,6 +45,10 @@ for attempt in 1 2 3; do
     # The orchestrator starts Hangar jobs from the same commit's images.
     sed -i -E "s#(name: IMAGE_TAG, value: ')[0-9a-f]{40}#\1${sha}#" "$gitops/apps/holodori/$svc"/*.yaml
   done
+
+  if [ -d "$gitops/apps/holodori/tools" ]; then
+    sed -i -E "s#(ghcr.io/holodori-net/holodori-tools):[0-9a-f]{40}#\1:${tools_sha}#" "$gitops/apps/holodori/tools"/*.yaml
+  fi
 
   if git -C "$gitops" diff --quiet; then
     echo "${sha::7} is already deployed."
