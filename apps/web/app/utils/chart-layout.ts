@@ -23,7 +23,7 @@ export interface ChartPreviewData {
 }
 
 export const COLUMN_MS = 10_000;
-export const TRACK_HEIGHT = 520;
+export const TRACK_HEIGHT = 650;
 export const TRACK_WIDTH = 96;
 export const LANE_WIDTH = 8;
 /** Space left of the track for measure numbers and the fever strips. */

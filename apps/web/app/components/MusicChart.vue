@@ -541,7 +541,7 @@ watch(difficulty, () => {
 .music-chart__sk-column {
   flex: none;
   width: 96px;
-  height: 520px;
+  height: 650px;
   margin: 0 20px 0 28px;
 }
 .music-chart__sk-bar {

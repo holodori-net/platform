@@ -17,7 +17,8 @@ import {
  * The BPM and scroll speed strip under the chart (P2MusicDetail 11): the
  * whole song on one line, the part of the chart in view highlighted.
  * Hovering shows the time, BPM and speed; a click plays from there (on touch
- * a tap shows the tip first); dragging scrolls the chart.
+ * a tap shows the tip first, a second tap there plays); dragging scrolls the
+ * chart.
  */
 const props = defineProps<{
   bpm: MusicItem['bpm'];
@@ -181,7 +182,8 @@ const overlay = computed(() => ({
   '--w': (share(props.view[1]) - share(props.view[0])).toFixed(4),
 }));
 
-// Pointer: hover tip, click plays, drag scrolls the chart, touch tap = tip.
+// Pointer: hover tip, click plays, drag scrolls the chart; on touch the
+// first tap shows the tip and a second tap on the same spot plays.
 const box = ref<HTMLElement | null>(null);
 const tap = ref<null | number>(null);
 /** The pointer is over the strip: only then the tip shows here. */
@@ -196,6 +198,8 @@ function timeFromEvent(event: PointerEvent) {
   );
 }
 let down: null | { pointer: string; x: number } = null;
+/** Where the last touch tap was, to tell a second tap on the same spot. */
+let lastTap: null | number = null;
 let dragged = false;
 function onDown(event: PointerEvent) {
   if ((event.target as HTMLElement).closest('button')) return;
@@ -209,6 +213,7 @@ function onMove(event: PointerEvent) {
   if (down && dragged) {
     emit('scroll', time);
     tap.value = null;
+    lastTap = null;
   }
   if (event.pointerType !== 'touch') {
     own.value = true;
@@ -221,21 +226,21 @@ function onUp(event: PointerEvent) {
   if (!start || dragged) return;
   const time = timeFromEvent(event);
   if (start.pointer === 'touch') {
-    tap.value = time;
-    emit('hover', time);
-    return;
+    if (lastTap === null || Math.abs(event.clientX - lastTap) > 16) {
+      lastTap = event.clientX;
+      tap.value = time;
+      emit('hover', time);
+      return;
+    }
+    lastTap = null;
+    tap.value = null;
+    emit('hover', null);
   }
   emit('seek', time);
 }
 function onLeave(event: PointerEvent) {
   if (event.pointerType === 'touch' || down) return;
   own.value = false;
-  emit('hover', null);
-}
-function playFromTip() {
-  if (tap.value === null) return;
-  emit('seek', tap.value);
-  tap.value = null;
   emit('hover', null);
 }
 
@@ -258,7 +263,6 @@ const tip = computed(() => {
     p: share(time).toFixed(4),
     speed: formatSpeed(at.speed),
     time: formatClock(time),
-    touch: tap.value !== null,
   };
 });
 </script>
@@ -296,35 +300,6 @@ const tip = computed(() => {
         <b>{{ tip.time }}</b>
         <span>BPM {{ tip.bpm }}</span>
         <span>{{ tc('strip.speedTip', { speed: tip.speed }) }}</span>
-        <button
-          v-if="tip.touch"
-          type="button"
-          class="chart-speed__play"
-          @click.stop="playFromTip"
-        >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M8 5v14l11-7z" />
-          </svg>
-          {{ tc('chart.playHereTouch') }}
-        </button>
-        <span v-else class="chart-speed__play">
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M8 5v14l11-7z" />
-          </svg>
-          {{ tc('chart.playHere') }}
-        </span>
       </div>
     </template>
 
@@ -623,22 +598,6 @@ html[data-theme$='dark'] .chart-speed {
   box-shadow: 0 4px 12px #0003;
   z-index: 6;
   pointer-events: none;
-}
-.chart-speed__play {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 0 0 8px;
-  border: 0;
-  border-left: 1px solid currentColor;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-}
-button.chart-speed__play {
-  pointer-events: auto;
-  cursor: pointer;
 }
 .chart-speed__row {
   display: grid;
