@@ -15,7 +15,7 @@ import {
   formatClock,
   type MusicItem,
 } from '~/utils/music';
-import type { PlayerRate } from '~/utils/music-player';
+import { heardDelay, type PlayerRate } from '~/utils/music-player';
 import { NoteSoundEngine, noteSoundPlan } from '~/utils/note-sounds';
 
 /**
@@ -87,7 +87,8 @@ const current = computed(() => !!src.value && player.src.value === src.value);
  * The playback position in ms, moved on every frame while playing: the
  * player's state follows `timeupdate` (a few times a second), which made
  * the playhead and progress bar move in steps. Between two readings that
- * do not change, it runs on at the playback rate.
+ * do not change, it runs on at the playback rate. It trails the element by
+ * heardDelay, so the playhead and note sounds meet the music as heard.
  */
 const smoothMs = ref(0);
 let frame = 0;
@@ -100,8 +101,9 @@ function tick() {
     lastRead = read;
     lastReadAt = now;
   }
-  const ahead = Math.min(0.5, (now - lastReadAt) / 1000) * player.rate.value;
-  smoothMs.value = (read + ahead) * 1000;
+  const rate = player.rate.value;
+  const ahead = Math.min(0.5, (now - lastReadAt) / 1000) * rate;
+  smoothMs.value = Math.max(0, read + ahead - heardDelay(rate)) * 1000;
   frame = requestAnimationFrame(tick);
 }
 function stopTicking() {

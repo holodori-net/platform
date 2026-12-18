@@ -64,6 +64,17 @@ export const initialPlayerState = (): PlayerState => ({
 
 const HAVE_FUTURE_DATA = 3;
 
+/**
+ * How far, in seconds of the song, the music heard runs behind the audio
+ * element's `currentTime` at a playback rate: Chromium reports the position
+ * it has handed to its audio pipeline, which still holds about 90 ms at 1x
+ * (measured on a desktop recording and in Chromium), less at slower rates.
+ * The chart playhead and its note sounds follow the music heard.
+ */
+export function heardDelay(rate: number) {
+  return (0.034 + 0.052 * rate) * rate;
+}
+
 /** How long the audio may stay loading before the player shows an error. */
 export const LOAD_TIMEOUT_MS = 10_000;
 

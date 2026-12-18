@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import {
   createMusicPlayer,
+  heardDelay,
   LOAD_TIMEOUT_MS,
   type PlayerAudio,
   playerRates,
@@ -250,4 +251,10 @@ test('position reads the element between timeupdates', async () => {
   audio().currentTime = 10.37;
   assert.equal(last().currentTime, 10);
   assert.equal(player.position(), 10.37);
+});
+
+test('heardDelay trails about 90 ms at 1x and less at slower rates', () => {
+  assert.equal(Math.round(heardDelay(1) * 1000), 86);
+  assert.equal(Math.round(heardDelay(0.5) * 1000), 30);
+  assert.equal(Math.round(heardDelay(0.25) * 1000), 12);
 });
