@@ -239,6 +239,13 @@ const shown = computed(() =>
     collator.value,
   ),
 );
+// P2MusicBatchStates: draw 40 songs, then 40 more near the end.
+const batches = useListBatches(
+  () => shown.value,
+  () => [filters.value, game.value],
+  'musicList',
+);
+const sentinel = batches.setSentinel;
 const catCounts = computed(() =>
   countBy(passing('cat'), (song) => [song.category]),
 );
@@ -752,11 +759,16 @@ const sortValue = computed(() =>
           </span>
         </div>
       </div>
-      <div v-if="shown.length" class="music-grid">
+      <div
+        v-if="shown.length"
+        :ref="(el) => (batches.grid.value = el as HTMLElement | null)"
+        class="music-grid"
+        :aria-busy="batches.busy.value"
+      >
         <!-- The first row loads its jackets at once, the first one first:
              it is the page's largest picture. -->
         <MusicTile
-          v-for="(song, i) in shown"
+          v-for="(song, i) in batches.visible.value"
           :key="song.id"
           :priority="i === 0 ? 'high' : i < 5 ? 'eager' : undefined"
           :song="song"
@@ -765,6 +777,19 @@ const sortValue = computed(() =>
           :now="now"
           :sort-value="sortValue"
         />
+        <MusicTileSkeleton
+          v-for="n in batches.skeletons.value"
+          :key="`sk-${n}`"
+          :ref="n === 1 ? sentinel : undefined"
+          :display="display"
+          aria-hidden="true"
+        />
+        <span v-if="batches.hasMore.value" role="status" class="hd-sr">{{
+          list('batch.loaded', {
+            n: batches.visible.value.length,
+            total: shown.length,
+          })
+        }}</span>
       </div>
       <div v-else class="empty-state">
         <h2>{{ list('empty') }}</h2>
@@ -777,6 +802,9 @@ const sortValue = computed(() =>
           {{ list('clearAll') }}
         </button>
       </div>
+      <p v-if="batches.showEnd.value" role="status" class="list-batch-end">
+        {{ list('batch.all', { total: shown.length }) }}
+      </p>
     </template>
   </div>
 </template>

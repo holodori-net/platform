@@ -223,6 +223,14 @@ const shown = computed(() =>
   ),
 );
 
+// P1CardsBatchStates: draw 40 cards, then 40 more near the end.
+const batches = useListBatches(
+  () => shown.value,
+  () => [filters.value, game.value],
+  'cardList',
+);
+const sentinel = batches.setSentinel;
+
 type Card = (typeof all.value)[number];
 /** Cards that pass every filter but `skip`. */
 const passing = (skip: FilterKey) =>
@@ -768,11 +776,16 @@ const conditions = computed(() => {
           </span>
         </div>
       </div>
-      <div v-if="shown.length" class="card-grid">
+      <div
+        v-if="shown.length"
+        :ref="(el) => (batches.grid.value = el as HTMLElement | null)"
+        class="card-grid"
+        :aria-busy="batches.busy.value"
+      >
         <!-- The first row loads at once, the first tile first: it is the
              page's largest picture on a phone. -->
         <CardTile
-          v-for="(card, i) in shown"
+          v-for="(card, i) in batches.visible.value"
           :key="card.id"
           :card="card"
           :priority="i === 0 ? 'high' : i < 4 ? 'eager' : undefined"
@@ -780,6 +793,19 @@ const conditions = computed(() => {
           name-tag="h2"
           compare
         />
+        <CardTileSkeleton
+          v-for="n in batches.skeletons.value"
+          :key="`sk-${n}`"
+          :ref="n === 1 ? sentinel : undefined"
+          :sections="cardDisplay.shown.value"
+          aria-hidden="true"
+        />
+        <span v-if="batches.hasMore.value" role="status" class="hd-sr">{{
+          t('cards.batchLoaded', {
+            n: batches.visible.value.length,
+            total: shown.length,
+          })
+        }}</span>
       </div>
       <div v-else class="empty-state">
         <h2>{{ t('cards.empty') }}</h2>
@@ -794,6 +820,9 @@ const conditions = computed(() => {
           {{ t('cards.clearAll') }}
         </button>
       </div>
+      <p v-if="batches.showEnd.value" role="status" class="list-batch-end">
+        {{ t('cards.batchAll', { total: shown.length }) }}
+      </p>
       <CompareTray :cards="all" :avatar="(card) => avatar(card.characterId)" />
     </template>
   </div>

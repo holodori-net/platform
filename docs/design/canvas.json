@@ -101,6 +101,26 @@
    "x": 2120,
    "y": 0
   },
+  "P1CardsBatchStates.dc.html": {
+   "expand": "fill",
+   "h": 3364,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表：分批顯示",
+   "w": 1440,
+   "x": 30000,
+   "y": 0
+  },
+  "P1CardsBatchStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 3364,
+   "is_interactive": true,
+   "page": "cards",
+   "title": "卡片列表：分批顯示（深色）",
+   "w": 1440,
+   "x": 32120,
+   "y": 0
+  },
   "P1CardsDark.dc.html": {
    "expand": "fill",
    "h": 2872,
@@ -741,6 +761,26 @@
    "x": 2120,
    "y": 0
   },
+  "P2MusicBatchStates.dc.html": {
+   "expand": "fill",
+   "h": 2403,
+   "is_interactive": true,
+   "page": "music",
+   "title": "音樂列表：分批顯示",
+   "w": 1440,
+   "x": 16080,
+   "y": 0
+  },
+  "P2MusicBatchStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 2403,
+   "is_interactive": true,
+   "page": "music",
+   "title": "音樂列表：分批顯示（深色）",
+   "w": 1440,
+   "x": 18200,
+   "y": 0
+  },
   "P2MusicChartDownload.dc.html": {
    "expand": "fill",
    "h": 1573,
@@ -1378,7 +1418,9 @@
   "p2loadingsearch-spec-1",
   "p2searchstates-spec-1",
   "p1navpending-spec-1",
-  "p1detailvoice-spec-1"
+  "p1detailvoice-spec-1",
+  "p2musicbatch-spec-1",
+  "p1cardsbatch-spec-1"
  ],
  "notes": {
   "account-spec-1": {
@@ -1788,6 +1830,14 @@
    "w": 520,
    "x": 3640,
    "y": 1963
+  },
+  "p1cardsbatch-spec-1": {
+   "fill": "blue",
+   "page": "cards",
+   "text": "1｜分批顯示（月太 2026-12-18 選「捲到底自動載入下一批」；手機上一次畫完全部太慢：音樂約 11k、卡片約 22k 個節點）\n• 資料仍然一次取得全部；篩選、搜尋、排序都作用在全部資料，只有「畫出來的數量」分批。上方的「N / 總數 張」照舊是符合條件的總數，不是已畫出的數量。\n• 第一批 40 張（SSR 也只輸出這 40 張）。列表最後放一個看不見的觸發點，捲到距離它約一個畫面高（IntersectionObserver rootMargin 100% 底部）時接上下一批 40 張，直到全部畫完。\n• 下一批還沒畫好的位置顯示一列骨架（同列表載入中的骨架），畫好就換成內容；列表加 aria-busy，並用 role=status 的隱藏文字告知「已載入 80 / 總數 張」。\n• 全部畫完後，列表最後一行顯示「已顯示全部 N 張」（13px 灰字 #6a6161／深色 #d4c4c7，兩側細線，role=status）。符合條件的數量 ≤ 40 時不顯示這一行。\n• 改篩選、搜尋或排序時回到第一批 40 張，捲動位置不變（同現在）。\n• 從詳情頁按上一頁回來時，恢復到離開時已載入的數量與捲動位置（存 history.state）。\n• 瀏覽器的頁內搜尋（Ctrl+F）只找得到已畫出的項目；要找特定項目請用列表的搜尋框。\n• 畫板上的卡片是範例，代表一批的最後一列與列表的最後一列，不是實際排序下的位置。",
+   "w": 520,
+   "x": 31520,
+   "y": 0
   },
   "p1cardsstates-spec-1": {
    "fill": "blue",
@@ -2920,6 +2970,14 @@
    "x": 3640,
    "y": 1102
   },
+  "p2musicbatch-spec-1": {
+   "fill": "blue",
+   "page": "music",
+   "text": "1｜分批顯示（月太 2026-12-18 選「捲到底自動載入下一批」；手機上一次畫完全部太慢：音樂約 11k、卡片約 22k 個節點）\n• 資料仍然一次取得全部；篩選、搜尋、排序都作用在全部資料，只有「畫出來的數量」分批。上方的「N / 總數 首」照舊是符合條件的總數，不是已畫出的數量。\n• 第一批 40 首（SSR 也只輸出這 40 首）。列表最後放一個看不見的觸發點，捲到距離它約一個畫面高（IntersectionObserver rootMargin 100% 底部）時接上下一批 40 首，直到全部畫完。\n• 下一批還沒畫好的位置顯示一列骨架（同列表載入中的骨架），畫好就換成內容；列表加 aria-busy，並用 role=status 的隱藏文字告知「已載入 80 / 總數 首」。\n• 全部畫完後，列表最後一行顯示「已顯示全部 N 首」（13px 灰字 #6a6161／深色 #d4c4c7，兩側細線，role=status）。符合條件的數量 ≤ 40 時不顯示這一行。\n• 改篩選、搜尋或排序時回到第一批 40 首，捲動位置不變（同現在）。\n• 從詳情頁按上一頁回來時，恢復到離開時已載入的數量與捲動位置（存 history.state）。\n• 瀏覽器的頁內搜尋（Ctrl+F）只找得到已畫出的項目；要找特定項目請用列表的搜尋框。\n• 畫板上的歌曲是範例，代表一批的最後一列與列表的最後一列，不是實際排序下的位置。",
+   "w": 520,
+   "x": 17600,
+   "y": 0
+  },
   "p2musicchart-examples": {
    "fill": "blue",
    "page": "musicdetail",
@@ -3669,7 +3727,11 @@
   "Profile.dc.html",
   "Login.dc.html",
   "Account.dc.html",
-  "Mobile.dc.html"
+  "Mobile.dc.html",
+  "P2MusicBatchStates.dc.html",
+  "P2MusicBatchStatesDark.dc.html",
+  "P1CardsBatchStates.dc.html",
+  "P1CardsBatchStatesDark.dc.html"
  ],
  "pages": [
   {
