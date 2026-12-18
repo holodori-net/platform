@@ -724,13 +724,14 @@ export function columnSvg(
       );
     }
   }
+  // Tag text reads bottom to top, like chart time, baseline to the right.
   const tagX = column.hasSpeedBar ? SPEED_X + SPEED_WIDTH + 4 : TRACK_WIDTH + 4;
   for (const tag of column.tags) {
     const x = tagX + tag.lane * TAG_LANE;
     out.push(
       `<rect x="${TRACK_WIDTH}" y="${r1(tag.y - 0.5)}" width="${x - TRACK_WIDTH + 1}" height="1" fill="${tag.color}" opacity=".7"/>`,
       `<rect x="${x}" y="${r1(tag.top)}" width="${TAG_WIDTH}" height="${tag.length}" rx="3" fill="${tag.color}" fill-opacity=".75"/>`,
-      `<text transform="translate(${x + 3.5} ${r1(tag.top + tag.length / 2)}) rotate(90)" text-anchor="middle" font-size="10" font-weight="700" fill="${chartColors.tagText}">${escapeXml(tag.text)}</text>`,
+      `<text transform="translate(${x + TAG_WIDTH - 3.5} ${r1(tag.top + tag.length / 2)}) rotate(-90)" text-anchor="middle" font-size="10" font-weight="700" fill="${chartColors.tagText}">${escapeXml(tag.text)}</text>`,
     );
   }
   for (const label of column.measureLabels)
