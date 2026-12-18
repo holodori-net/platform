@@ -128,10 +128,10 @@ const playMs = computed(() =>
     : null,
 );
 
-// Hit sounds (音符效果音): off by default, kept in the browser. The clips
-// load the first time they are turned on.
+// Hit sounds (音符效果音): on by default like follow, the choice kept in the
+// browser. The clips load with the song on the first play while it is on.
 const SOUND_KEY = 'hd-chart-se';
-const noteSound = ref(false);
+const noteSound = ref(true);
 let sounds: NoteSoundEngine | null = null;
 function soundEngine() {
   if (!sounds && import.meta.client) {
@@ -143,20 +143,21 @@ function soundEngine() {
 }
 onMounted(() => {
   try {
-    noteSound.value = localStorage.getItem(SOUND_KEY) === '1';
+    const stored = localStorage.getItem(SOUND_KEY);
+    if (stored !== null) noteSound.value = stored === '1';
   } catch {
-    // Off when the store is blocked.
+    // On when the store is blocked.
   }
 });
 watch(noteSound, (on) => {
   try {
-    if (on) localStorage.setItem(SOUND_KEY, '1');
-    else localStorage.removeItem(SOUND_KEY);
+    localStorage.setItem(SOUND_KEY, on ? '1' : '0');
   } catch {
     // Not saved; the switch still works on this page.
   }
-  if (on) void soundEngine()?.load();
-  else sounds?.stop();
+  // Turned on while the song plays: load now (a click allows audio).
+  if (on && current.value && player.playing.value) unlockSounds();
+  else if (!on) sounds?.stop();
 });
 watch(model, (value) => {
   if (value) sounds?.setPlan(noteSoundPlan(value));
