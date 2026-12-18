@@ -5,6 +5,7 @@ import {
   createMusicPlayer,
   LOAD_TIMEOUT_MS,
   type PlayerAudio,
+  playerRates,
   type PlayerState,
 } from '../app/utils/music-player.ts';
 
@@ -138,6 +139,15 @@ test('rate survives a new source and keeps the pitch', async () => {
   assert.equal(audio().playbackRate, 0.75);
   assert.equal(audio().preservesPitch, true);
   assert.equal(last().rate, 0.75);
+});
+
+test('the slowest speed is a quarter', () => {
+  assert.deepEqual([...playerRates], [1, 0.75, 0.5, 0.25]);
+  const { audio, last, player } = setup();
+  player.load('a.flac');
+  player.setRate(0.25);
+  assert.equal(audio().playbackRate, 0.25);
+  assert.equal(last().rate, 0.25);
 });
 
 test('seek clamps to the song', () => {

@@ -1,5 +1,5 @@
 /** Playback speeds the chart player offers (the pitch stays the same). */
-export const playerRates = [1, 0.75, 0.5] as const;
+export const playerRates = [1, 0.75, 0.5, 0.25] as const;
 export type PlayerRate = (typeof playerRates)[number];
 
 /** The part of an audio element the player drives (a fake in tests). */
