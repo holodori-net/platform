@@ -586,14 +586,18 @@ a {
   margin: 0;
   accent-color: var(--action);
 }
-.card-tile__name {
+.card-tile__title {
   flex: 1;
+  margin: 0;
   font-size: 16px;
   line-height: 1.4;
   font-weight: 700;
+  min-width: 0;
+}
+.card-tile__name {
+  display: block;
   color: var(--text);
   text-decoration: none;
-  min-width: 0;
 }
 .card-tile__member {
   padding: 0 16px;

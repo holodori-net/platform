@@ -186,7 +186,7 @@ async function paced(task) {
 }
 
 /** Movies and sounds on the asset host, by their file type. */
-const mediaFile = /\.(?:flac|webm)$/;
+const mediaFile = /\.(?:flac|m4a|webm)$/;
 const busy = (status) => status === 429 || status >= 500;
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

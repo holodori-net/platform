@@ -84,7 +84,10 @@ export interface MusicBpm {
 export interface MusicListItem {
   /** True for the songs the game had at launch (their start time is a placeholder). */
   atLaunch: boolean;
-  /** Stored path of the song audio (FLAC, the whole song). */
+  /**
+   * Stored path of the song audio (the whole song): the AAC (MP4) copy,
+   * which Safari seeks in exactly, or the FLAC when the revision has none.
+   */
   audio: null | string;
   bpm: MusicBpm | null;
   category: MusicCategory;
@@ -347,7 +350,9 @@ export function buildMusic(
       );
     const titleJa = required(song.titleLangId).jpn;
     const item: MusicListItem = {
-      audio: resolve('music-audio', `music_short_${song.assetId}`),
+      audio:
+        resolve('music-audio', `music_short_${song.assetId}`, 'aac') ??
+        resolve('music-audio', `music_short_${song.assetId}`),
       atLaunch: start !== null && start <= LAUNCH_PLACEHOLDER,
       bpm,
       category,

@@ -41,6 +41,11 @@ const props = defineProps<{
   members: ReadonlyMap<string, MusicTileMember>;
   /** Now, for the NEW mark. */
   now: number;
+  /**
+   * How soon the jacket loads: `high` for the page's largest picture,
+   * `eager` for the rest of the first row; lazy otherwise.
+   */
+  priority?: 'eager' | 'high';
   /** The efficiency sort and its difficulty, for the value under the cells. */
   sortValue?: { difficulty: Difficulty; key: EfficiencyKey } | null;
   song: MusicItem;
@@ -190,7 +195,8 @@ const copyright = computed(() =>
           v-img-error="() => (broken = true)"
           :src="jacket"
           :alt="props.song.title"
-          loading="lazy"
+          :loading="props.priority ? 'eager' : 'lazy'"
+          :fetchpriority="props.priority === 'high' ? 'high' : undefined"
           width="640"
           height="640"
         /><span v-else class="music-tile__broken"

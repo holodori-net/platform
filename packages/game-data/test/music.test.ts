@@ -164,7 +164,10 @@ function withMaster<T>(run: (path: string) => T): T {
 }
 
 const resolve = (rule: string, id: string, variant = 'default') =>
-  `${rule}/${id}/${variant}`;
+  // m0002's audio has no AAC copy (an older asset revision).
+  variant === 'aac' && id === 'music_short_m0002'
+    ? null
+    : `${rule}/${id}/${variant}`;
 
 test('songs are listed in game order with their unlock, media and texts', () => {
   const built = withMaster((path) =>
@@ -184,7 +187,9 @@ test('songs are listed in game order with their unlock, media and texts', () => 
   assert.equal(first?.unlock, null);
   assert.equal(first?.title.cht, 'cht m0001');
   assert.equal(first?.titleJa, 'jpn m0001');
-  assert.equal(first?.audio, 'music-audio/music_short_m0001/default');
+  // The AAC copy when the revision has one, else the FLAC.
+  assert.equal(first?.audio, 'music-audio/music_short_m0001/aac');
+  assert.equal(second?.audio, 'music-audio/music_short_m0002/default');
   assert.deepEqual(first?.mv, { live: false, mv: true, slides: 2 });
   assert.deepEqual(first?.chorus, { end: 2000, start: 1000 });
   // Missing credits fall back to Japanese; an empty one is null.

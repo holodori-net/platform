@@ -26,6 +26,8 @@ const props = defineProps<{
    * first), `eager` for other tiles in the first screenful; lazy otherwise.
    */
   priority?: 'eager' | 'high';
+  /** Heading level of the card name, so it fits the page outline. */
+  nameTag?: 'h2' | 'h3';
   skills?: CardTileSkills;
 }>();
 const { game, path, t } = useSite();
@@ -141,12 +143,14 @@ const format = (value: number) => value.toLocaleString('en-US');
       </span>
     </NuxtLink>
     <div class="card-tile__head">
-      <NuxtLink
-        :to="detail"
-        class="card-tile__name"
-        :lang="gameLanguageTags[game]"
-        >{{ card.name }}</NuxtLink
-      >
+      <component :is="props.nameTag ?? 'h3'" class="card-tile__title">
+        <NuxtLink
+          :to="detail"
+          class="card-tile__name"
+          :lang="gameLanguageTags[game]"
+          >{{ card.name }}</NuxtLink
+        >
+      </component>
       <label v-if="props.compare" class="card-tile__compare">
         <input
           type="checkbox"
