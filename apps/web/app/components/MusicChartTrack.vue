@@ -21,7 +21,8 @@ import { formatClock } from '~/utils/music';
 /**
  * The chart columns (P2MusicDetail 7): scrolls sideways, shows the hover
  * line and tip, the playback position, and turns a click into "play from
- * here". On touch a tap only shows the tip, whose button plays.
+ * here". On touch the first tap shows the tip; a second tap on the same
+ * spot plays from there.
  */
 const props = defineProps<{
   label: string;
@@ -73,6 +74,8 @@ const offsets = computed(() => {
 const scroller = ref<HTMLElement | null>(null);
 /** The hovered or tapped time in this chart, and whether it came from touch. */
 const pointer = ref<null | { time: number; touch: boolean }>(null);
+/** Where the last touch tap was, to tell a second tap on the same spot. */
+let lastTap: null | { x: number; y: number } = null;
 
 function timeFromEvent(event: PointerEvent | MouseEvent, index: number) {
   const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -101,17 +104,20 @@ function onUp(event: PointerEvent, index: number) {
   if (moved) return;
   const time = timeFromEvent(event, index);
   if (event.pointerType === 'touch') {
-    pointer.value = { time, touch: true };
-    emit('hover', time);
-    return;
+    const again =
+      lastTap &&
+      Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) <= 16;
+    if (!again) {
+      lastTap = { x: event.clientX, y: event.clientY };
+      pointer.value = { time, touch: true };
+      emit('hover', time);
+      return;
+    }
+    lastTap = null;
+    pointer.value = null;
+    emit('hover', null);
   }
   emit('seek', time);
-}
-function playFromTip() {
-  if (!pointer.value) return;
-  emit('seek', pointer.value.time);
-  pointer.value = null;
-  emit('hover', null);
 }
 
 /** The line to draw: this chart's pointer, else the strip's hover. */
@@ -258,23 +264,11 @@ watch(
         <div
           v-if="pointer"
           class="chart-track__tip"
-          :class="{ 'is-touch': pointer.touch }"
-          :style="{ top: `${line.y}px` }"
+          :style="{ '--y': `${line.y}px` }"
         >
           <span
             ><b>{{ tc('chart.measure', { n: line.measure }) }}</b
             >・{{ formatChartTenths(line.time) }}・BPM {{ line.bpm }}</span
-          >
-          <button
-            v-if="pointer.touch"
-            type="button"
-            class="chart-track__tip-play"
-            @click="playFromTip"
-          >
-            ▶ {{ tc('chart.playHereTouch') }}
-          </button>
-          <span v-else class="chart-track__tip-hint"
-            >▶ {{ tc('chart.playHere') }}</span
           >
         </div>
       </template>
@@ -296,7 +290,7 @@ watch(
 .chart-track__column {
   flex: none;
   position: relative;
-  height: 540px;
+  height: 670px;
 }
 .chart-track__svg :deep(svg) {
   display: block;
@@ -311,7 +305,7 @@ html[data-theme$='dark']
 .chart-track__hit {
   position: absolute;
   top: 0;
-  height: 520px;
+  height: 650px;
   cursor: pointer;
   touch-action: pan-x pan-y;
 }
@@ -345,8 +339,10 @@ html[data-theme$='dark']
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
+/* Beside the line, kept inside the track so the scroll box never cuts it. */
 .chart-track__tip {
   position: absolute;
+  top: clamp(17px, var(--y), 633px);
   left: 130px;
   z-index: 3;
   transform: translateY(-50%);
@@ -363,27 +359,9 @@ html[data-theme$='dark']
   box-shadow: 0 4px 12px #0000004d;
   pointer-events: none;
 }
-.chart-track__tip.is-touch {
-  pointer-events: auto;
-}
 html[data-theme$='dark'] .chart-track__tip {
   background: #fff4f4;
   color: #2a2023;
-}
-.chart-track__tip-hint {
-  font-weight: 700;
-}
-.chart-track__tip-play {
-  align-self: flex-start;
-  min-height: 32px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--action);
-  color: var(--on-action);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
 }
 .chart-track__column:last-child .chart-track__tip,
 .chart-track__column:nth-last-child(2) .chart-track__tip {

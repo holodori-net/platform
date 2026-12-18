@@ -147,10 +147,10 @@ test('times to the tenth, rounded down', () => {
 });
 
 test('y and time are inverse within a column', () => {
-  assert.equal(yAt(0, 0), 520);
+  assert.equal(yAt(0, 0), 650);
   assert.equal(yAt(0, 10_000), 0);
-  assert.equal(yAt(1, 15_000), 260);
-  assert.equal(timeAtY(1, 260), 15_000);
+  assert.equal(yAt(1, 15_000), 325);
+  assert.equal(timeAtY(1, 325), 15_000);
 });
 
 test('columns: widths, measure labels and tags follow the toggles', () => {
