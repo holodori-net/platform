@@ -122,8 +122,19 @@ export function loopsAt(holds: NoteSoundHold[], time: number) {
 
 /** How far ahead, in seconds of real time, sounds are scheduled. */
 const LOOKAHEAD = 0.1;
-/** A position that moves more than this (ms) from the last one is a seek. */
+/**
+ * A position that moves more than this (ms × rate) from the last one is a
+ * seek. Smaller steps back are the smoothed clock catching up with the
+ * audio (its time comes in steps on some browsers): they must not stop the
+ * sounds already playing or schedule them a second time.
+ */
 const JUMP = 400;
+
+/** Whether a move from `last` to `time` (ms) at `rate` is a seek. */
+export function isSeek(last: number, time: number, rate: number) {
+  const limit = JUMP * Math.max(1, rate);
+  return last < 0 || time < last - limit || time > last + limit;
+}
 
 /**
  * Plays the hit sounds against the chart's playback position, on the Web
@@ -220,11 +231,7 @@ export class NoteSoundEngine {
     if (!buffers || !context || !gain) return;
     if (context.state === 'suspended') void context.resume();
     const { events, holds } = this.plan;
-    if (
-      this.lastTime < 0 ||
-      time < this.lastTime - 1 ||
-      time > this.lastTime + JUMP * Math.max(1, rate)
-    ) {
+    if (isSeek(this.lastTime, time, rate)) {
       // A start or a seek: carry on from here without the sounds passed.
       this.stop();
       this.cursor = firstEventAt(events, time);
