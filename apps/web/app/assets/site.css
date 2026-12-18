@@ -586,6 +586,27 @@ a {
   margin: 0;
   accent-color: var(--action);
 }
+/* P1CardsBatchStates / P2MusicBatchStates: the line after a long list
+   once every batch is drawn. */
+.list-batch-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-muted);
+}
+/* 14px under the grid, as on the boards: the page gap less 6px. */
+.page-stack > .list-batch-end {
+  margin-top: -6px;
+}
+.list-batch-end::before,
+.list-batch-end::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
 .card-tile__title {
   flex: 1;
   margin: 0;

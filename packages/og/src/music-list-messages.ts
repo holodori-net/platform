@@ -4,6 +4,8 @@ import type { SiteLocale } from '@holodori/game-data/language';
 // P2MusicStates); the words every music page shares are in
 // `music-messages.ts`.
 const zhTW = {
+  'batch.all': '已顯示全部 {total} 首',
+  'batch.loaded': '已載入 {n} / {total} 首',
   clearAll: '清除全部條件',
   countOf: '/ {total} 首',
   description:
@@ -71,6 +73,8 @@ const zhTW = {
 export type MusicListMessageKey = keyof typeof zhTW;
 
 const ja: Record<MusicListMessageKey, string> = {
+  'batch.all': '全 {total} 曲を表示しました',
+  'batch.loaded': '{n} / {total} 曲を読み込みました',
   clearAll: 'すべての条件をクリア',
   countOf: '/ {total} 曲',
   description:
@@ -136,6 +140,8 @@ const ja: Record<MusicListMessageKey, string> = {
 };
 
 const en: Record<MusicListMessageKey, string> = {
+  'batch.all': 'All {total} songs shown',
+  'batch.loaded': 'Loaded {n} of {total} songs',
   clearAll: 'Clear all',
   countOf: '/ {total} songs',
   description:
