@@ -1,7 +1,7 @@
 import type { S3Client } from '@holodori/core';
 import type { OgBuildDeps, OgPictureOptions } from '@holodori/og/build';
 
-import { stableJson } from '@holodori/core';
+import { retry, stableJson } from '@holodori/core';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -18,13 +18,28 @@ export class ApiError extends Error {
   }
 }
 
+/** Answers that say the API is busy or rolling out, not that the request is wrong. */
+const TRANSIENT_STATUSES = new Set([429, 502, 503, 504]);
+
 /**
  * Reads the API. Answers are kept for a short while: one batch of images
  * (pregen, or a page's few previews) reads the same lists many times.
+ * A transient failure (no connection, 429, 502, 503, 504, as while the API
+ * rolls out a new version) is tried again, `attempts` times in all, waiting
+ * `retryDelayMs` and then twice as long each time.
  */
 export function createApi(
-  deps: { fetch: typeof globalThis.fetch; now: () => number },
-  options: { base: string; ttlMs: number },
+  deps: {
+    fetch: typeof globalThis.fetch;
+    now: () => number;
+    sleep: (ms: number) => Promise<void>;
+  },
+  options: {
+    attempts: number;
+    base: string;
+    retryDelayMs: number;
+    ttlMs: number;
+  },
 ): OgBuildDeps['api'] {
   const cache = createLru<string, { at: number; value: Promise<unknown> }>(256);
   const base = options.base.replace(/\/+$/, '');
@@ -33,14 +48,23 @@ export function createApi(
     const hit = cache.get(url);
     if (hit && deps.now() - hit.at < options.ttlMs)
       return hit.value as Promise<T>;
-    const value = (async () => {
-      // A network failure reads as 503: the API cannot be reached for now.
-      const response = await deps.fetch(url).catch(() => {
-        throw new ApiError(url, 503);
-      });
-      if (!response.ok) throw new ApiError(url, response.status);
-      return (await response.json()) as T;
-    })();
+    const value = retry(
+      { sleep: deps.sleep },
+      {
+        attempts: options.attempts,
+        baseDelayMs: options.retryDelayMs,
+        retryable: (error) =>
+          error instanceof ApiError && TRANSIENT_STATUSES.has(error.statusCode),
+      },
+      async () => {
+        // A network failure reads as 503: the API cannot be reached for now.
+        const response = await deps.fetch(url).catch(() => {
+          throw new ApiError(url, 503);
+        });
+        if (!response.ok) throw new ApiError(url, response.status);
+        return (await response.json()) as T;
+      },
+    );
     value.catch(() => cache.delete(url));
     cache.set(url, { at: deps.now(), value });
     return value;

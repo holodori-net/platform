@@ -62,8 +62,13 @@ for (;;) {
 }
 
 const api = createApi(
-  { fetch: globalThis.fetch, now: Date.now },
-  { base: config.RENDER_API_BASE, ttlMs: 10 * 60_000 },
+  { fetch: globalThis.fetch, now: Date.now, sleep },
+  {
+    attempts: 5,
+    base: config.RENDER_API_BASE,
+    retryDelayMs: 1000,
+    ttlMs: 10 * 60_000,
+  },
 );
 
 const images = await fixedImages(api, Date.now());
