@@ -48,8 +48,14 @@ export async function createContext(config: RenderConfig) {
   const fonts = await loadFonts(config.RENDER_FONT_DIR);
   const builder = createOgBuilder({
     api: createApi(
-      { fetch: globalThis.fetch, now: Date.now },
-      { base: config.RENDER_API_BASE, ttlMs: 60_000 },
+      { fetch: globalThis.fetch, now: Date.now, sleep },
+      // Up to 15 s of waiting covers an API rollout.
+      {
+        attempts: 5,
+        base: config.RENDER_API_BASE,
+        retryDelayMs: 1000,
+        ttlMs: 60_000,
+      },
     ),
     asset: cachedAssets(
       createAssetReader(
