@@ -122,6 +122,31 @@ export function loopsAt(holds: NoteSoundHold[], time: number) {
 
 /** How far ahead, in seconds of real time, sounds are scheduled. */
 const LOOKAHEAD = 0.1;
+/** The most output delay we make up for (s); more is a bad reading. */
+const MAX_LEAD = 0.5;
+
+/**
+ * Seconds from now (on the audio clock) at which a sound for `eventMs`
+ * must start so it is heard at that point of the song. The song's time
+ * already allows for the output delay (what it reports is what is heard),
+ * but Web Audio does not: a sound started now is heard `lead` seconds
+ * later (a few ms on wired speakers, 150 ms or more on Bluetooth). So it
+ * starts that much earlier; one already due starts at once.
+ */
+export function startDelay(
+  eventMs: number,
+  nowMs: number,
+  rate: number,
+  lead: number,
+) {
+  return Math.max(0, (eventMs - nowMs) / 1000 / rate - lead);
+}
+
+/** The audio context's delay from a start call to the speaker (s). */
+function outputLead(context: AudioContext) {
+  const lead = (context.baseLatency || 0) + (context.outputLatency || 0);
+  return Number.isFinite(lead) ? Math.min(MAX_LEAD, Math.max(0, lead)) : 0;
+}
 /**
  * A position that moves more than this (ms × rate) from the last one is a
  * seek. Smaller steps back are the smoothed clock catching up with the
@@ -237,11 +262,11 @@ export class NoteSoundEngine {
       this.cursor = firstEventAt(events, time);
     }
     this.lastTime = time;
-    const horizon = time + LOOKAHEAD * 1000 * rate;
+    const lead = outputLead(context);
+    const horizon = time + (LOOKAHEAD + lead) * 1000 * rate;
     while (this.cursor < events.length && events[this.cursor]!.time < horizon) {
       const event = events[this.cursor]!;
-      const at =
-        context.currentTime + Math.max(0, (event.time - time) / 1000 / rate);
+      const at = context.currentTime + startDelay(event.time, time, rate, lead);
       for (const sound of event.sounds) {
         const buffer = buffers[sound];
         if (!buffer) continue;
