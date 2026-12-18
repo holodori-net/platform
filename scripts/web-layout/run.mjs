@@ -385,9 +385,9 @@ const scenarios = [
   },
   {
     // The new songs (P2Home 7, P2HomeStates 1): ten music cards in one row
-    // of 240px columns (168px on phones). The buttons show where the row
-    // runs past the screen and a pointer can hover: they page through it,
-    // each disabled at its end.
+    // of 240px columns (168px on phones). As on the new cards row, the
+    // buttons show whenever the row runs past the screen, phones included:
+    // they page through it, each disabled at its end.
     act: async (page) => {
       const width = page.viewportSize()?.width ?? 0;
       const row = page.locator('.home-songs__row');
@@ -401,12 +401,12 @@ const scenarios = [
       const wanted = width <= 640 ? 168 : 240;
       if (column !== wanted)
         throw new Error(`a song is ${column}px wide, not ${wanted}`);
-      const prev = page.locator('.home-songs__move').first();
-      const next = page.locator('.home-songs__move').last();
-      if (width <= 640) {
-        if (await next.isVisible()) throw new Error('phones show the buttons');
-        return;
-      }
+      const prev = page.locator('.home-songs .home-moves__button').first();
+      const next = page.locator('.home-songs .home-moves__button').last();
+      if (!(await next.isVisible())) throw new Error('no buttons show');
+      const cardButtons = page.locator('.home-row .home-moves__button');
+      if (!(await cardButtons.last().isVisible()))
+        throw new Error('the new cards show no buttons');
       if (!(await prev.isDisabled()))
         throw new Error('prev works at the start');
       for (let step = 0; step < 6 && !(await next.isDisabled()); step++) {

@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight } from '@lucide/vue';
-
 import type { CardItem } from '~/utils/api-types';
 
 /**
- * A titled row of cards that scrolls sideways, with buttons that move it a
- * screenful and a link to the whole list. Without cards it is the row's
+ * A titled row of cards that scrolls sideways, with a link to the whole list
+ * and the buttons that move it (HomeRowMoves). Without cards it is the row's
  * skeleton (P1LoadingHome): four tiles, and a bar for the note.
  */
 defineProps<{
@@ -20,37 +18,6 @@ const { path } = useSite();
 const h = useHomeText();
 
 const row = useTemplateRef<HTMLElement>('row');
-/** Which ends the row can still scroll towards. */
-const more = ref({ next: false, prev: false });
-/** Whether the cards run past the row; the buttons only show when they do. */
-const overflows = ref(false);
-function measure() {
-  const el = row.value;
-  if (!el) return;
-  overflows.value = el.scrollWidth > el.clientWidth + 1;
-  more.value = {
-    next: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
-    prev: el.scrollLeft > 1,
-  };
-}
-function move(direction: -1 | 1) {
-  const el = row.value;
-  if (!el) return;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  el.scrollBy({
-    behavior: calm ? 'auto' : 'smooth',
-    left: direction * el.clientWidth * 0.9,
-  });
-}
-let observer: ResizeObserver | undefined;
-onMounted(() => {
-  measure();
-  if (row.value && typeof ResizeObserver === 'function') {
-    observer = new ResizeObserver(measure);
-    observer.observe(row.value);
-  }
-});
-onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
@@ -69,29 +36,11 @@ onBeforeUnmount(() => observer?.disconnect());
         <NuxtLink :to="path('/cards')" class="home-row__all"
           >{{ h('new.all') }}<LinkArrow
         /></NuxtLink>
-        <button
-          v-show="overflows"
-          type="button"
-          class="home-row__move"
-          :aria-label="h('new.prev')"
-          :disabled="!more.prev"
-          @click="move(-1)"
-        >
-          <ChevronLeft :size="18" aria-hidden="true" />
-        </button>
-        <button
-          v-show="overflows"
-          type="button"
-          class="home-row__move"
-          :aria-label="h('new.next')"
-          :disabled="!more.next"
-          @click="move(1)"
-        >
-          <ChevronRight :size="18" aria-hidden="true" />
-        </button>
+
+        <HomeRowMoves :row="row" :items="cards" />
       </div>
     </div>
-    <div ref="row" class="home-row__cards" @scroll.passive="measure">
+    <div ref="row" class="home-row__cards">
       <template v-if="cards">
         <!-- The row is at the top of the page: the tiles of the first
              screenful (four at 1440 px) load at once, the first one first,
@@ -144,14 +93,12 @@ onBeforeUnmount(() => observer?.disconnect());
 .home-row__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
 }
 .home-row__all {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   min-height: 32px;
-  margin-right: 8px;
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -161,30 +108,6 @@ onBeforeUnmount(() => observer?.disconnect());
     text-decoration: underline;
   }
 }
-.home-row__move {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-@media (hover: hover) {
-  .home-row__move:hover:not(:disabled) {
-    background: var(--brand-subtle);
-    border-color: var(--brand-muted);
-  }
-}
-.home-row__move:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.home-row__move:focus-visible,
 .home-row__all:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
