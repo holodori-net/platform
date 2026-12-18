@@ -1,0 +1,51 @@
+name: Publish core
+
+# Publishes packages/core to GitHub Packages as @holodori-net/core, for the
+# private tools, which install it under its workspace name
+# ("@holodori/core": "npm:@holodori-net/core@^0.1.0"). Every change to core on
+# main publishes 0.1.<run number>. The package carries only the built dist/
+# with declarations: Node does not strip types inside node_modules, so the
+# tools resolve core to JavaScript in tests and images alike.
+on:
+  push:
+    branches: [main]
+    paths: [packages/core/**, .github/workflows/publish-core.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-core
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@holodori-net'
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile --filter '@holodori/core...'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: corepack pnpm exec tsc -b packages/core/tsconfig.build.json
+      - name: Publish
+        working-directory: packages/core
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: 0.1.${{ github.run_number }}
+        run: |
+          rm -f dist/tsconfig.build.tsbuildinfo
+          jq --arg v "$VERSION" '.name = "@holodori-net/core" | .version = $v
+            | del(.private) | .files = ["dist"]
+            | .exports = {".": {"types": "./dist/index.d.ts", "default": "./dist/index.js"}}
+            | .repository = {"type": "git", "url": "https://github.com/holodori-net/platform", "directory": "packages/core"}
+            | .publishConfig = {"registry": "https://npm.pkg.github.com"}' package.json > package.tmp
+          mv package.tmp package.json
+          npm publish
