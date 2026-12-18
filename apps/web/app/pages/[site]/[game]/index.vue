@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { HomePayload } from '@holodori/game-data/model/home';
 
-import { upcomingBirthdays } from '@holodori/game-data/model/home';
+import {
+  homeNewSongs,
+  upcomingBirthdays,
+} from '@holodori/game-data/model/home';
 import { Cake } from '@lucide/vue';
 
 import type { MusicTileMember } from '~/components/MusicTile.vue';
@@ -11,7 +14,6 @@ import type { MessageKey } from '@holodori/og/messages';
 import { attributeKeys } from '~/composables/useCardFilters';
 import { formatMonthDay } from '@holodori/og/date-format';
 import { gameLanguageTags } from '~/utils/locales';
-import { isReleased } from '~/utils/music';
 
 /** The fields of the roster the home page uses. */
 interface HomeRoster {
@@ -118,15 +120,23 @@ const newNote = computed(() => {
     : { at: null, text: h('new.count', { n }) };
 });
 
-// --- New songs: the ten newest open now (P2Home 7) ---
+// --- New songs: those opened within 7 days, or the latest day's (P2Home 7) ---
 // Read once per render pass; NEW and opening only need the minute.
 const now = useState('home-now', () => Date.now());
 onMounted(() => (now.value = Date.now()));
 const newSongs = computed(() =>
-  (data.value?.newSongs ?? [])
-    .filter((song) => isReleased(song, now.value))
-    .slice(0, 10),
+  homeNewSongs(data.value?.newSongs ?? [], now.value),
 );
+/** "7 天內開放・2 首", or "{date} 開放・2 首" for the latest day's songs. */
+const songsNote = computed(() => {
+  const { openedAt, songs } = newSongs.value;
+  return openedAt
+    ? {
+        at: openedAt,
+        text: h('songs.opened', { date: '{date}', n: songs.length }),
+      }
+    : { at: undefined, text: h('songs.recent', { n: songs.length }) };
+});
 
 // --- Birthdays within a month, counted from the visitor's today ---
 /** A calendar date in a time zone, or in the browser's own without one. */
@@ -204,8 +214,10 @@ const birthdays = computed(() =>
     />
 
     <HomeSongRow
-      v-if="!skeleton && newSongs.length"
-      :songs="newSongs"
+      v-if="!skeleton && newSongs.songs.length"
+      :songs="newSongs.songs"
+      :note="songsNote.text"
+      :note-at="songsNote.at"
       :members="singers"
       :now="now"
     />

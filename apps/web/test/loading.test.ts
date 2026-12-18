@@ -92,3 +92,20 @@ test('dispose stops every timer', () => {
   loading.dispose();
   assert.equal(timers.size, 0);
 });
+
+test('a page opened without its data shows the skeleton at once', () => {
+  const { advance, last, loading } = setup();
+  loading.start({ atOnce: true });
+  assert.equal(last().skeleton, true);
+  advance(20);
+  // No minimum time on screen: it was there from the first frame.
+  loading.done();
+  assert.equal(last().skeleton, false);
+});
+
+test('a page opened without its data still times out', () => {
+  const { advance, last, loading } = setup();
+  loading.start({ atOnce: true });
+  advance(10_000);
+  assert.deepEqual(last(), { skeleton: false, timedOut: true });
+});

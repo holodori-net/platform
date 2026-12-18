@@ -3,8 +3,9 @@ import { test } from 'node:test';
 
 import {
   buildHome,
+  homeNewSongs,
   newestCards,
-  newestSongs,
+  newSongCandidates,
   upcomingBirthdays,
 } from '../src/model/home.ts';
 import { cardItem, text } from './fixtures.ts';
@@ -113,26 +114,65 @@ const song = (id: string, releasedAt: null | string, order: number) => ({
   releasedAt,
 });
 
-test('the newest songs: those not open yet, then the newest open ones', () => {
+test('new songs: those opened within seven days, newest first', () => {
   const now = Date.parse('2026-12-10T00:00:00.000Z');
   const songs = [
-    song('launch-1', null, 1),
-    song('launch-2', null, 2),
-    song('old', '2026-10-01T00:00:00.000Z', 3),
-    song('batch-a', '2026-12-01T00:00:00.000Z', 4),
-    song('batch-b', '2026-12-01T00:00:00.000Z', 5),
+    song('launch', null, 1),
+    song('old', '2026-11-01T00:00:00.000Z', 2),
+    song('week-ago', '2026-12-03T00:00:00.000Z', 3),
+    song('batch-a', '2026-12-05T00:00:00.000Z', 4),
+    song('batch-b', '2026-12-05T00:00:00.000Z', 5),
     song('later', '2026-12-20T00:00:00.000Z', 6),
   ];
-  assert.deepEqual(ids(newestSongs(songs, now, 3)), [
-    'later',
-    'batch-b',
-    'batch-a',
-    'old',
-  ]);
-  assert.deepEqual(ids(newestSongs(songs, now)).slice(-2), [
-    'launch-2',
-    'launch-1',
-  ]);
+  assert.deepEqual(homeNewSongs(songs, now).openedAt, null);
+  assert.deepEqual(ids(homeNewSongs(songs, now).songs), ['batch-b', 'batch-a']);
+  // A song opens without a new build, and leaves seven days later.
+  assert.deepEqual(
+    ids(homeNewSongs(songs, Date.parse('2026-12-20T00:00:00.000Z')).songs),
+    ['later'],
+  );
+});
+
+test('without songs from the last seven days, the latest open day', () => {
+  const now = Date.parse('2026-12-20T00:00:00.000Z');
+  const songs = [
+    song('launch', null, 1),
+    song('older', '2026-12-01T02:00:00.000Z', 2),
+    // The same day in Japan, the day before in UTC.
+    song('day-a', '2026-12-04T16:00:00.000Z', 3),
+    song('day-b', '2026-12-05T11:00:00.000Z', 4),
+    song('later', '2026-12-25T00:00:00.000Z', 5),
+  ];
+  assert.deepEqual(homeNewSongs(songs, now), {
+    openedAt: '2026-12-05T11:00:00.000Z',
+    songs: [songs[3], songs[2]],
+  });
+  assert.deepEqual(homeNewSongs([song('launch', null, 1)], now), {
+    openedAt: null,
+    songs: [],
+  });
+});
+
+test('the new song candidates cover any later time', () => {
+  const built = Date.parse('2026-12-10T00:00:00.000Z');
+  const songs = [
+    song('launch', null, 1),
+    song('old', '2026-11-01T00:00:00.000Z', 2),
+    song('batch-a', '2026-12-05T00:00:00.000Z', 3),
+    song('batch-b', '2026-12-08T00:00:00.000Z', 4),
+    song('later', '2026-12-20T00:00:00.000Z', 5),
+  ];
+  const candidates = newSongCandidates(songs, built);
+  assert.deepEqual(ids(candidates), ['later', 'batch-b', 'batch-a']);
+  for (const day of [0, 1, 4, 9, 12, 30, 400]) {
+    const at = built + day * 86_400_000;
+    assert.deepEqual(homeNewSongs(candidates, at), homeNewSongs(songs, at));
+  }
+  // Nothing within seven days: the latest day's songs stay in.
+  assert.deepEqual(
+    ids(newSongCandidates(songs, Date.parse('2026-12-17T00:00:00.000Z'))),
+    ['later', 'batch-b'],
+  );
 });
 
 test('home has a new songs section when there are songs', () => {

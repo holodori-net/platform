@@ -36,8 +36,12 @@ export interface LoadingController {
   dispose(): void;
   /** The data is no longer awaited (it arrived, or the request failed). */
   done(): void;
-  /** The page starts, or starts again, to wait for its data. */
-  start(): void;
+  /**
+   * The page starts, or starts again, to wait for its data. `atOnce` draws
+   * the skeleton now, with no minimum time on screen: for a page that opens
+   * without its data, whose first frame would otherwise be empty.
+   */
+  start(options?: { atOnce?: boolean }): void;
 }
 
 export function createLoading(
@@ -85,9 +89,14 @@ export function createLoading(
         set({ skeleton: false });
       }, left);
     },
-    start() {
+    start(options = {}) {
       dispose();
       set({ timedOut: false });
+      if (options.atOnce && !view.skeleton) {
+        // Up from the first frame, nothing flashes: it may go at once.
+        shownAt = deps.now() - timing.minShown;
+        set({ skeleton: true });
+      }
       // A skeleton still up from the last wait stays, and keeps counting
       // its time on screen from when it appeared.
       if (!view.skeleton) {

@@ -599,7 +599,7 @@ export function createPayloadSchemas<Text extends z.ZodType>(text: Text) {
     newSongs: z
       .array(MusicListItem)
       .describe(
-        'The newest songs, newest release first: the ten newest released when the data was built and any not open yet. The reader shows the first ten that are open.',
+        "The songs the home page may show as new, newest release first: those opened within seven days when the data was built, any not open yet, and the latest day's songs. The reader shows those open within seven days of now, or else the latest open day's songs (`homeNewSongs`).",
       ),
     sections: z
       .array(z.enum(['birthdays', 'newCards', 'newSongs']))

@@ -151,11 +151,11 @@ test('builds, uploads and makes the version live', async () => {
     builtAt: '2026-12-14T01:00:00.000Z',
     masterVersion: mv,
     previous: null,
-    schemaVersion: 13,
+    schemaVersion: 14,
     versionCode: 100,
   });
   assert.deepEqual(read(objects, 'data/versions.json'), {
-    schemaVersion: 13,
+    schemaVersion: 14,
     versions: [
       {
         assetRevision: '100-7',
@@ -167,7 +167,7 @@ test('builds, uploads and makes the version live', async () => {
       },
     ],
   });
-  assert.equal(read(objects, `data/${mv}/_done.json`).key, `${mv}@100-7@13`);
+  assert.equal(read(objects, `data/${mv}/_done.json`).key, `${mv}@100-7@14`);
 });
 
 test('an asset revision exported again builds the data again', async () => {
@@ -178,7 +178,7 @@ test('an asset revision exported again builds the data again', async () => {
   await runDataBuild(deps, { masterVersion: mv });
   assert.equal(
     read(objects, `data/${mv}/_done.json`).key,
-    `${mv}@100-7@1@raaaaaaaa@13`,
+    `${mv}@100-7@1@raaaaaaaa@14`,
   );
   assert.equal((await runDataBuild(deps, { masterVersion: mv })).skipped, true);
   objects.set(marker, done('100-7@1@rbbbbbbbb'));
@@ -369,7 +369,7 @@ for (const format of [1, 2] as const)
     );
     const removed = read(objects, `data/${mv}/cards/b.json`);
     assert.equal(removed.masterVersion, mv);
-    assert.equal(removed.schemaVersion, 13);
+    assert.equal(removed.schemaVersion, 14);
     assert.deepEqual(removed.lastSeen, {
       builtAt: '2026-12-10T00:00:00.000Z',
       masterVersion: 'old',
@@ -551,7 +551,7 @@ test('replaying the earlier versions dates the cards and lists every version', a
     read(objects, 'data/current.json').builtAt,
     '2026-04-01T00:00:00.000Z',
   );
-  assert.equal(read(objects, `data/${mv}/_done.json`).key, `${mv}@100-7@13`);
+  assert.equal(read(objects, `data/${mv}/_done.json`).key, `${mv}@100-7@14`);
 
   // An ordinary rebuild afterwards keeps what the replay worked out.
   await runDataBuild(deps, { assetRevision: '100-8', masterVersion: mv });
@@ -606,7 +606,7 @@ test('the build reads the gachas, and keeps the live ones when the archive is do
     built.files.set(`data/${context.masterVersion}/gachas.json`, {
       gachas: context.gachas ?? [],
       masterVersion: context.masterVersion,
-      schemaVersion: 13,
+      schemaVersion: 14,
     });
     return built;
   };
@@ -625,7 +625,7 @@ test('the build reads the gachas, and keeps the live ones when the archive is do
     gachaRevision: 'aaaa',
     masterVersion: mv,
   });
-  assert.equal(first.key, `${mv}@100-7@13@gaaaa`);
+  assert.equal(first.key, `${mv}@100-7@14@gaaaa`);
   assert.equal(read(objects, `data/${mv}/_done.json`).key, first.key);
   // The same gacha list is up to date; another one builds again.
   assert.equal(
