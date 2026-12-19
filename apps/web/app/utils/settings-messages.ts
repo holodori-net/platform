@@ -2,7 +2,6 @@ import type { SiteLocale } from './locales';
 
 // The texts of the display settings panel, kept apart from `messages.ts`.
 const zhTW = {
-  'button.current': '顯示設定（目前布景：{name}）',
   'button.label': '顯示設定',
   'language.game': '遊戲資料語言',
   'language.site': '介面語言',
@@ -24,7 +23,6 @@ const zhTW = {
 export type SettingsMessageKey = keyof typeof zhTW;
 
 const ja: Record<SettingsMessageKey, string> = {
-  'button.current': '表示設定（現在のテーマ：{name}）',
   'button.label': '表示設定',
   'language.game': 'ゲームデータの言語',
   'language.site': '表示言語',
@@ -44,7 +42,6 @@ const ja: Record<SettingsMessageKey, string> = {
 };
 
 const en: Record<SettingsMessageKey, string> = {
-  'button.current': 'Display settings (current theme: {name})',
   'button.label': 'Display settings',
   'language.game': 'Game data language',
   'language.site': 'Interface language',
