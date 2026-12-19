@@ -44,9 +44,9 @@ const baseURL = apiBase();
 const siteThemeMember = 'chr-00015';
 const currentId = computed(() => prefs.value.theme?.id ?? siteThemeMember);
 
-// The current member's name and icon, for the button and the panel's
-// "current" row, which shows even while the member list loads
-// (P1LoadingParts 1). It takes one small request.
+// The current member's name and icon, for the panel's "current" row,
+// which shows even while the member list loads (P1LoadingParts 1). It
+// takes one small request.
 const { data: currentMember } = await useAsyncData(
   () => `settings-current-member-${game.value}-${currentId.value}`,
   async () => {
@@ -206,23 +206,10 @@ const skeletonGroups = [64, 52, 52, 52, 72, 52];
       class="site-settings__button"
       aria-haspopup="dialog"
       :aria-expanded="open"
-      :aria-label="
-        current?.name
-          ? s('button.current', { name: current.name })
-          : s('button.label')
-      "
+      :aria-label="s('button.label')"
       :title="s('button.label')"
       @click="open = !open"
     >
-      <span
-        class="site-settings__avatar"
-        :style="
-          current?.icon
-            ? { backgroundImage: `url(${assetUrl(current.icon)})` }
-            : undefined
-        "
-        aria-hidden="true"
-      />
       <SlidersVertical :size="18" aria-hidden="true" />
     </button>
 
@@ -410,9 +397,10 @@ const skeletonGroups = [64, 52, 52, 52, 72, 52];
 .site-settings__button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  width: 44px;
   min-height: 44px;
-  padding: 0 10px 0 6px;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
@@ -696,8 +684,8 @@ const skeletonGroups = [64, 52, 52, 52, 72, 52];
     position: static;
   }
   .site-settings__button {
+    width: 40px;
     min-height: 40px;
-    padding: 0 8px 0 4px;
   }
   .settings-panel {
     position: fixed;
