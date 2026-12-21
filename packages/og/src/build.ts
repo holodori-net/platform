@@ -5,7 +5,7 @@ import { buildConnectGraphGrid } from '@holodori/game-data/model/cards/connect-g
 import type { CardItem, MembersResponse } from './api.ts';
 import type { CardDetail, SkillTables } from './card-detail.ts';
 import type { MusicItem } from './music.ts';
-import type { ShareImage } from './share-image.ts';
+import type { OgTheme, ShareImage } from './share-image.ts';
 
 import { translateCardDetail } from './card-detail-messages.ts';
 import { skillEffectTypes, skillTextSegments } from './card-detail.ts';
@@ -29,6 +29,12 @@ import {
   type MusicDetailResponse,
   newestMusic,
 } from './music.ts';
+import {
+  defaultOgPalettes,
+  type OgPalette,
+  ogPalette,
+  type ThemesResponse,
+} from './palette.ts';
 import { translateShare } from './share-messages.ts';
 import {
   cardOg,
@@ -255,6 +261,58 @@ export function createOgBuilder(deps: OgBuildDeps) {
     return icon;
   }
 
+  /**
+   * A theme's colours (rules-sharecolours): the member's tokens from
+   * `GET /themes`, the site's own for no member, an unknown one or when the
+   * themes cannot be read.
+   */
+  async function themePalette(
+    theme: OgTheme,
+    game: string,
+  ): Promise<OgPalette> {
+    if (!theme.member) return defaultOgPalettes[theme.mode];
+    const themes = await deps
+      .api<ThemesResponse>('/themes', { game })
+      .catch(() => null);
+    const tokens = themes?.themes[theme.member]?.[theme.mode];
+    return tokens
+      ? ogPalette(tokens, theme.mode)
+      : defaultOgPalettes[theme.mode];
+  }
+
+  /**
+   * The site icon of a member's theme (P1Icon: their 4★ card thumbnail), as
+   * the header shows it while their theme is on; the default one when the
+   * member or their icon cannot be read.
+   */
+  async function themeIcon(
+    member: null | string,
+    game: string,
+    scale: number,
+  ): Promise<string> {
+    const fallback = async () => (await siteIcon()).src;
+    if (!member) return fallback();
+    const detail = await deps
+      .api<{
+        theme?: null | {
+          images?: {
+            icon192?: null | string;
+            iconLogo?: null | string;
+            logo?: null | string;
+          };
+        };
+      }>(`/members/${encodeURIComponent(member)}`, { game })
+      .catch(() => null);
+    const images = detail?.theme?.images;
+    const path = images?.icon192 ?? images?.iconLogo ?? images?.logo;
+    const asset = path ? await deps.asset(path).catch(() => null) : null;
+    if (!asset) return fallback();
+    return deps.picture(asset.bytes, asset.type, {
+      fit: { height: 72 * scale, width: 72 * scale },
+      opaque: false,
+    });
+  }
+
   async function build(image: ShareImage, scale = 1): Promise<OgNode> {
     const icon = await siteIcon();
     const site = image.site;
@@ -439,6 +497,17 @@ export function createOgBuilder(deps: OgBuildDeps) {
       const card = detail.card;
       const grown = cardShareGrowth(detail.growth, image.pick);
       if (!grown) throw new OgError(400);
+      // A download takes the viewer's theme; the page's own image the card
+      // member's light theme (rules-sharecolours).
+      const theme = image.theme ?? {
+        member: card.characterId,
+        mode: 'light' as const,
+      };
+      const [palette, logo] = await Promise.all([
+        themePalette(theme, image.game),
+        themeIcon(theme.member, image.game, scale),
+      ]);
+      const dark = palette.mode === 'dark';
       const types = skillEffectTypes(card, skills);
       const icons = await gameIcons(scale);
       const tile = { height: 46, width: 46 };
@@ -452,6 +521,9 @@ export function createOgBuilder(deps: OgBuildDeps) {
           segment.attribute
             ? {
                 attribute: icons.attribute[segment.attribute] ?? null,
+                ...(dark
+                  ? { color: palette[`attr-${segment.attribute}`] }
+                  : {}),
                 text: segment.text,
               }
             : { text: segment.text },
@@ -528,7 +600,10 @@ export function createOgBuilder(deps: OgBuildDeps) {
           detail.connectExtents[connect.extentGroupId] ?? [],
         );
         rows.push({
-          icon: { kind: 'connect', src: connectGridSvg(grid.cells, grid.size) },
+          icon: {
+            kind: 'connect',
+            src: connectGridSvg(grid.cells, grid.size, palette),
+          },
           level: `Lv.${connect.level}`,
           text: runs(connect.description),
           title: translateCardDetail(site, 'connect.title'),
@@ -542,10 +617,11 @@ export function createOgBuilder(deps: OgBuildDeps) {
           name: translate(site, `attr.${card.attributeType}` as MessageKey),
         },
         fontFamily: family,
-        icon: icon.src,
+        icon: logo,
         member: card.characterName,
         name: card.name,
         obtain: cardShareObtain(site, detail.obtain?.gachas ?? []),
+        palette,
         rows,
         specs: card.specializations.map((stat) => ({
           color: specColors[stat],
@@ -586,23 +662,26 @@ export function createOgBuilder(deps: OgBuildDeps) {
       const group = roster.groups
         .filter((entry) => entry.characterIds.includes(member.id))
         .sort((a, b) => a.order - b.order)[0];
-      const [thumb, motif] = await Promise.all([
+      const [thumb, motif, palette, logo] = await Promise.all([
         picture(common?.images?.thumbnail ?? member.images?.icon, true, {
           height: 224,
           width: 224,
         }),
         picture(member.images?.motif, false, { height: 360, width: 360 }),
+        // The member's own light theme (P1OgMember 2).
+        themePalette({ member: member.id, mode: 'light' }, image.game),
+        themeIcon(member.id, image.game, scale),
       ]);
       return memberOg({
-        color: member.color1 ?? null,
         fontFamily: family,
-        icon: icon.src,
+        icon: logo,
         lead: [
           ...(group ? [group.name] : []),
           translateShare(site, 'member.cards', { n: cards.length }),
         ].join(translateShare(site, 'separator')),
         motif: motif?.src ?? null,
         name: member.name,
+        palette,
         picture: thumb?.src ?? null,
       });
     }

@@ -1,5 +1,7 @@
 import type { GameLocale, SiteLocale } from '@holodori/game-data/language';
 
+import type { OgMode } from './palette.ts';
+
 /**
  * The link preview images (P1SharePreview), drawn by the server route
  * `server/routes/og/[...path].get.ts`. Every image is 1200×630 JPEG; `v`
@@ -16,6 +18,12 @@ export type ShareImage =
       /** A level and bloom stage to draw the card at; fully grown when none. */
       pick?: { bloom: number; level: number };
       site: SiteLocale;
+      /**
+       * The visitor's theme, for the download (P1OgDetailThemes): a member
+       * (null for the site's own theme) and the colour mode. Without it the
+       * card wears its member's light theme (P1OgDetail 3).
+       */
+      theme?: OgTheme;
     }
   | { game: GameLocale; id: string; kind: 'member'; site: SiteLocale }
   | {
@@ -48,6 +56,15 @@ export type ShareImage =
     }
   | { kind: 'site'; site: SiteLocale };
 
+/** A theme to draw an image in: a member's (null: the site's own) and a mode. */
+export interface OgTheme {
+  member: null | string;
+  mode: OgMode;
+}
+
+/** A member id as the API names one, the only theme a query may ask for. */
+export const ogThemeMember = /^chr-\d{5}$/;
+
 /** The compare image shows this many cards (the last as "+N" when more). */
 export const shareCompareShown = 4;
 
@@ -58,8 +75,12 @@ export const shareCompareShown = 4;
  * and never cached.
  */
 export function shareImagePath(image: ShareImage): string {
-  if (image.kind === 'card' && image.pick)
-    return `/og/${image.site}/${image.game}/card/${encodeURIComponent(image.id)}.jpg?lv=${image.pick.level}&bloom=${image.pick.bloom}`;
+  if (image.kind === 'card' && image.pick) {
+    const theme = image.theme
+      ? `&mode=${image.theme.mode}${image.theme.member ? `&theme=${image.theme.member}` : ''}`
+      : '';
+    return `/og/${image.site}/${image.game}/card/${encodeURIComponent(image.id)}.jpg?lv=${image.pick.level}&bloom=${image.pick.bloom}${theme}`;
+  }
   switch (image.kind) {
     case 'card':
     case 'member':

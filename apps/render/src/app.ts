@@ -1,7 +1,11 @@
 import { LATEST_CACHE_TAG } from '@holodori/core';
 import { isGameLocale, isSiteLocale } from '@holodori/game-data/language';
 import { ogDownloadScale, OgError } from '@holodori/og/build';
-import { parseShareImagePath, type ShareImage } from '@holodori/og/share-image';
+import {
+  ogThemeMember,
+  parseShareImagePath,
+  type ShareImage,
+} from '@holodori/og/share-image';
 import { Hono } from 'hono';
 
 import type { Queue } from './queue.ts';
@@ -31,7 +35,7 @@ const level = (value: string | undefined) =>
 /**
  * The link preview images at the website's paths: /og/{site}/{game}/….jpg
  * and /og/{site}/site.jpg (see share-image.ts), the card download with
- * ?lv=&bloom= at twice the size.
+ * ?lv=&bloom= at twice the size, in the viewer's theme (&theme=&mode=).
  */
 export function createApp(deps: AppDeps) {
   const app = new Hono();
@@ -63,7 +67,17 @@ export function createApp(deps: AppDeps) {
       const pick = { bloom: level(bloom), level: level(lv) };
       if (Number.isNaN(pick.bloom) || Number.isNaN(pick.level))
         return c.text('Bad request', 400);
-      request = { ...image, pick };
+      // The viewer's theme (P1OgDetailThemes): one the query cannot name
+      // draws in the site's own light theme.
+      const theme = c.req.query('theme');
+      const member =
+        theme !== undefined && ogThemeMember.test(theme) ? theme : null;
+      const mode = member || theme === undefined ? c.req.query('mode') : null;
+      request = {
+        ...image,
+        pick,
+        theme: { member, mode: mode === 'dark' ? 'dark' : 'light' },
+      };
       scale = ogDownloadScale;
     }
     try {

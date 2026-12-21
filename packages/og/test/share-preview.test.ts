@@ -1,7 +1,9 @@
 import type { GameLocale, SiteLocale } from '@holodori/game-data/language';
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import {
   cardShareFacts,
@@ -10,6 +12,12 @@ import {
   latestShareCards,
   shareDate,
 } from '../src/card-share.ts';
+import {
+  defaultOgPalettes,
+  ogPalette,
+  ogPaletteTokens,
+  withAlpha,
+} from '../src/palette.ts';
 import {
   parseShareImagePath,
   type ShareImage,
@@ -21,7 +29,8 @@ import {
   cardOg,
   cardSkillSize,
   compareOg,
-  memberBackground,
+  connectGridSvg,
+  memberOg,
   membersOg,
   type OgNode,
   ogText,
@@ -102,11 +111,73 @@ test('share texts fill in their values per locale', () => {
   );
 });
 
-test('the member background mixes 20% of their color into white', () => {
-  assert.equal(memberBackground('000000'), '#cccccc');
-  assert.equal(memberBackground('FFFFFF'), '#ffffff');
-  // No color: the site's red.
-  assert.equal(memberBackground(null), memberBackground('d6324f'));
+test("the site's own palette is the site's default theme tokens", () => {
+  const css = readFileSync(
+    fileURLToPath(new URL('../../ui/styles/tokens.css', import.meta.url)),
+    'utf8',
+  );
+  for (const mode of ['light', 'dark'] as const) {
+    const block = css.match(
+      new RegExp(`\\[data-theme='${mode}'\\][^{]*\\{([^}]*)\\}`),
+    )?.[1];
+    assert.ok(block, `no ${mode} block in tokens.css`);
+    for (const token of ogPaletteTokens) {
+      const value: string | undefined = block.match(
+        new RegExp(`--${token}:\\s*(#[\\da-f]{6});`, 'i'),
+      )?.[1];
+      assert.equal(
+        defaultOgPalettes[mode][token],
+        value?.toLowerCase(),
+        `${mode} ${token}`,
+      );
+    }
+  }
+});
+
+test("a member's palette takes their tokens and the site's for the rest", () => {
+  const palette = ogPalette(
+    { 'text-brand': '#5159AE', text: 'red', surface: '#fff' },
+    'dark',
+  );
+  assert.equal(palette['text-brand'], '#5159ae');
+  // Only #rrggbb: anything else keeps the site's colour.
+  assert.equal(palette.text, defaultOgPalettes.dark.text);
+  assert.equal(palette.surface, defaultOgPalettes.dark.surface);
+  assert.equal(palette.mode, 'dark');
+  assert.deepEqual(ogPalette(null, 'light'), defaultOgPalettes.light);
+  assert.equal(withAlpha('#5159ae', 0.15), '#5159ae26');
+});
+
+test('the member image wears their theme', () => {
+  const palette = ogPalette(
+    { 'brand-subtle': '#e6ecff', 'text-brand': '#5159ae' },
+    'light',
+  );
+  const tree = memberOg({
+    fontFamily: 'Noto Sans',
+    icon: 'icon',
+    lead: '0期生',
+    motif: null,
+    name: 'A',
+    palette,
+    picture: 'p',
+  });
+  const json = JSON.stringify(tree);
+  assert.match(json, /"background":"#e6ecff"/);
+  assert.match(json, /#5159ae26/);
+});
+
+test('the connect grid takes the theme colours', () => {
+  const palette = ogPalette({ action: '#123456' }, 'light');
+  const svg = Buffer.from(
+    connectGridSvg(
+      [{ affected: true, column: 0, origin: false, row: 0 }],
+      1,
+      palette,
+    ).replace(/^data:image\/svg\+xml;base64,/, ''),
+    'base64',
+  ).toString();
+  assert.match(svg, /fill="#123456"/);
 });
 
 test('the compare image shows "+N" in the fourth place past four cards', () => {
@@ -221,6 +292,7 @@ test('the card preview keeps the whole skill text', () => {
     member: '櫻巫女',
     name: '菁英聖誕老人來啦！',
     obtain: null,
+    palette: defaultOgPalettes.light,
     rows: [
       {
         icon: { kind: 'costume', src: null },
@@ -249,6 +321,7 @@ test('the card preview keeps a number and its sign together', () => {
     member: '櫻巫女',
     name: '菁英聖誕老人來啦！',
     obtain: null,
+    palette: defaultOgPalettes.light,
     rows: [
       {
         icon: { kind: 'costume', src: null },
@@ -351,6 +424,23 @@ test('a downloaded card image carries its level and bloom stage', () => {
     site: 'zh-TW',
   });
   assert.equal(path, '/og/zh-TW/cht/card/card-a.jpg?lv=40&bloom=0');
+  const themed = (theme: { member: null | string; mode: 'dark' | 'light' }) =>
+    shareImagePath({
+      game: 'cht',
+      id: 'card-a',
+      kind: 'card',
+      pick: { bloom: 0, level: 40 },
+      site: 'zh-TW',
+      theme,
+    });
+  assert.equal(
+    themed({ member: 'chr-04010', mode: 'dark' }),
+    '/og/zh-TW/cht/card/card-a.jpg?lv=40&bloom=0&mode=dark&theme=chr-04010',
+  );
+  assert.equal(
+    themed({ member: null, mode: 'light' }),
+    '/og/zh-TW/cht/card/card-a.jpg?lv=40&bloom=0&mode=light',
+  );
 });
 
 test('a card is grown only to a level and stage it has', () => {
