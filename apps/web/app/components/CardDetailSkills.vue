@@ -180,6 +180,7 @@ const sections = computed(() =>
   height: 72px;
   /* The marks are white and reach past the tile; a thin shade keeps their
      edges on a light surface. */
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   filter: drop-shadow(0 0 1px rgb(36 35 76 / 55%));
 }
 .card-skills__icon img {

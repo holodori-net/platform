@@ -487,19 +487,24 @@ const tip = computed(() => {
 
 <style scoped>
 .chart-speed {
-  --sp-text: #3e3536;
-  --sp-muted: #6a6161;
-  --sp-bpm-main: #d9cdd0;
+  /* Theme colours: text, the play line and the visible range follow the
+     member theme. */
+  --sp-text: var(--text);
+  --sp-muted: var(--text-muted);
+  --sp-bpm-main: color-mix(in srgb, var(--border) 92%, var(--border-control));
+  --sp-one: color-mix(in srgb, var(--border-control) 42%, var(--border));
+  --sp-view: color-mix(in srgb, var(--action) 8%, transparent);
+  --sp-tip-bg: var(--text);
+  --sp-tip-text: var(--surface);
+  --sp-play: var(--action);
+  --sp-play-ring: var(--canvas);
+  /* fixed-colour: the data colours (BPM pink, speed blue) mean the same in
+     every theme, like the difficulty colours. */
   --sp-bpm-other: #ff7aa8;
   --sp-bpm-mark: #b7113a;
   --sp-speed: #2f74c0;
   --sp-speed-area: #2f74c01f;
-  --sp-one: #b9aeb0;
-  --sp-view: #d6324f14;
-  --sp-tip-bg: #3e3536;
-  --sp-tip-text: #ffffff;
-  --sp-play: #d6324f;
-  --sp-play-ring: #fff8f9;
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -514,18 +519,13 @@ const tip = computed(() => {
   user-select: none;
 }
 html[data-theme$='dark'] .chart-speed {
-  --sp-text: #f3e9ea;
-  --sp-muted: #d4c4c7;
-  --sp-bpm-main: #5a474d;
+  --sp-view: color-mix(in srgb, var(--text-brand) 12%, transparent);
+  --sp-tip-text: var(--canvas);
+  --sp-play: var(--text-brand);
+  /* fixed-colour: the data colours, lighter on the dark surface. */
   --sp-bpm-mark: #ff9fc0;
   --sp-speed: #8cc4ff;
   --sp-speed-area: #8cc4ff22;
-  --sp-one: #7a676d;
-  --sp-view: #ff7aa81f;
-  --sp-tip-bg: #f3e9ea;
-  --sp-tip-text: #2a1f22;
-  --sp-play: #ff8a96;
-  --sp-play-ring: #261a1d;
 }
 .chart-speed__view,
 .chart-speed__line,
@@ -595,6 +595,7 @@ html[data-theme$='dark'] .chart-speed {
   line-height: 16px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow: 0 4px 12px #0003;
   z-index: 6;
   pointer-events: none;
@@ -636,9 +637,11 @@ html[data-theme$='dark'] .chart-speed {
   top: 6px;
   height: 8px;
   border-radius: 4px;
+  /* fixed-colour: the game's fever and skill colours. */
   background: #e879f9;
 }
 .chart-speed__fever.is-feverCharge {
+  /* fixed-colour: the game's fever and skill colours. */
   background: #ffb347;
 }
 .chart-speed__skill {
@@ -650,6 +653,7 @@ html[data-theme$='dark'] .chart-speed {
   height: 20px;
   padding: 0 4px;
   border-radius: 4px;
+  /* fixed-colour: the game's fever and skill colours. */
   background: #4fd8d0;
   color: #0b3b38;
   font-size: 10px;
@@ -709,9 +713,11 @@ html[data-theme$='dark'] .chart-speed {
   stroke-linejoin: round;
 }
 .is-stop {
+  /* fixed-colour: the speed data colour (stops), the same in every theme. */
   fill: #6fb6ff55;
 }
 .is-almost {
+  /* fixed-colour: the speed data colour (stops), the same in every theme. */
   fill: #6fb6ff26;
 }
 .chart-speed__axis {

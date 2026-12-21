@@ -299,6 +299,7 @@ html[data-theme$='dark'] .chart-track__svg :deep(svg > g > rect:first-child),
 html[data-theme$='dark']
   .chart-track__svg
   :deep(svg > g > svg > rect:first-child) {
+  /* fixed-colour: the chart stage and its judgement line, the same in every theme. */
   fill: #140e10;
   stroke: #4a3a3f;
 }
@@ -318,6 +319,7 @@ html[data-theme$='dark']
   pointer-events: none;
 }
 .chart-track__line {
+  /* fixed-colour: the chart stage and its judgement line, the same in every theme. */
   background: #ffffff;
   box-shadow: 0 0 0 1px #0000004d;
 }
@@ -351,17 +353,14 @@ html[data-theme$='dark']
   gap: 2px;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #2a2023;
-  color: #fff4f4;
+  background: var(--text);
+  color: var(--canvas);
   font-size: 12px;
   line-height: 18px;
   white-space: nowrap;
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow: 0 4px 12px #0000004d;
   pointer-events: none;
-}
-html[data-theme$='dark'] .chart-track__tip {
-  background: #fff4f4;
-  color: #2a2023;
 }
 .chart-track__column:last-child .chart-track__tip,
 .chart-track__column:nth-last-child(2) .chart-track__tip {

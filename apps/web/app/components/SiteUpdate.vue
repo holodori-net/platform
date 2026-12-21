@@ -44,6 +44,7 @@ const closed = ref(false);
   border-radius: 12px;
   background: var(--text);
   color: var(--canvas);
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow: 0 8px 24px #0003;
   font-size: 14px;
 }

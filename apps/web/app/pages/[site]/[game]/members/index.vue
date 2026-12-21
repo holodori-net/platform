@@ -273,6 +273,7 @@ if (import.meta.server && error.value) {
 @media (hover: hover) {
   .members-group__link:not(.is-waiting):hover {
     transform: translateY(-2px);
+    /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
     box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
     color: var(--text);
   }
@@ -296,6 +297,8 @@ if (import.meta.server && error.value) {
   height: 92px;
   border-radius: 99px;
   background: var(--ring, var(--decor-brand));
+  /* fixed-colour: a white ring around the member's colour, as designed in
+     light and dark. */
   box-shadow:
     0 0 0 3px #ffffff,
     0 0 0 6px var(--ring, var(--decor-brand));
@@ -306,6 +309,7 @@ if (import.meta.server && error.value) {
 .members-group__blank {
   display: grid;
   place-items: center;
+  /* fixed-colour: a white initial on the member's colour. */
   color: #ffffff;
   font-size: 32px;
   font-weight: 700;
@@ -319,6 +323,7 @@ if (import.meta.server && error.value) {
   width: 40px;
   height: 40px;
   transform: rotate(10deg);
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 20%));
 }
 .members-group__name {

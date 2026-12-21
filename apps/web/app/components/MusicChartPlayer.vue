@@ -315,8 +315,13 @@ const shownVolume = computed(() => (props.muted ? 0 : props.volume));
   box-shadow: var(--shadow-2);
   backdrop-filter: blur(8px);
 }
+/* Between the theme's canvas and surface, as P2MusicDetailDark draws it. */
 html[data-theme$='dark'] .chart-player {
-  background: #2e2226f2;
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--surface) 44%, var(--canvas)) 95%,
+    transparent
+  );
 }
 .chart-player__main {
   flex: 1;
@@ -337,7 +342,7 @@ html[data-theme$='dark'] .chart-player {
   background: var(--action);
   color: var(--on-action);
   cursor: pointer;
-  box-shadow: 0 2px 6px #d6324f55;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--action) 33%, transparent);
 }
 .chart-player__button.is-error {
   background: var(--surface);
@@ -395,7 +400,7 @@ html[data-theme$='dark'] .chart-player {
   position: relative;
   height: 6px;
   border-radius: 3px;
-  background: var(--skeleton, #efe3e4);
+  background: var(--skeleton);
   cursor: pointer;
   touch-action: none;
 }
@@ -421,6 +426,7 @@ html[data-theme$='dark'] .chart-player {
   height: 14px;
   margin: -7px 0 0 -7px;
   border-radius: 50%;
+  /* fixed-colour: slider knobs are white in light and dark, as designed. */
   background: #ffffff;
   box-shadow: 0 0 0 2px var(--action);
 }
@@ -458,6 +464,7 @@ html[data-theme$='dark'] .chart-player {
   background: var(--surface);
   color: var(--text);
   font-weight: 700;
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow: 0 1px 2px #0002;
 }
 .chart-player__volume {
@@ -479,7 +486,7 @@ html[data-theme$='dark'] .chart-player {
   width: 72px;
   height: 4px;
   border-radius: 2px;
-  background: var(--skeleton, #efe3e4);
+  background: var(--skeleton);
   cursor: pointer;
   touch-action: none;
 }
@@ -505,6 +512,7 @@ html[data-theme$='dark'] .chart-player {
   height: 12px;
   margin: -6px 0 0 -6px;
   border-radius: 50%;
+  /* fixed-colour: slider knobs are white in light and dark, as designed. */
   background: #ffffff;
   box-shadow: 0 0 0 1px var(--text-muted);
 }

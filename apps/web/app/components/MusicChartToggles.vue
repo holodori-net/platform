@@ -51,6 +51,7 @@ const color: Record<ChartToggle, string> = {
   fever: chartColors.fever,
   feverCharge: chartColors.feverCharge,
   flick: chartColors.flick,
+  /* fixed-colour: chart colours, drawn as on the chart's dark stage. */
   ghost: '#ff95c8',
   gold: chartColors.gold,
   hold: chartColors.hold,
@@ -191,6 +192,7 @@ const all = () => {
   height: 3px;
   border-radius: 1px;
   background: var(--c);
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow: 0 0 0 1px #0000001f;
 }
 .chart-toggle__swatch.is-line {
@@ -222,6 +224,7 @@ const all = () => {
   font-size: 10px;
   line-height: 13px;
   font-weight: 700;
+  /* fixed-colour: chart colours, drawn as on the chart's dark stage. */
   color: #1f1a1c;
 }
 .chart-toggle__swatch.is-speed {
@@ -229,6 +232,7 @@ const all = () => {
   width: 16px;
   height: 14px;
   border-radius: 3px;
+  /* fixed-colour: chart colours, drawn as on the chart's dark stage. */
   background: #1f1a1c;
 }
 .chart-toggle__swatch.is-speed span {

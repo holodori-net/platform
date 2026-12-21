@@ -564,6 +564,7 @@ const skeletonSections = computed(() => [
   border-radius: 20px;
   background: var(--surface);
   color: var(--text);
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow: 0 24px 64px rgb(42 22 26 / 30%);
 }
 .skill-dialog::backdrop {

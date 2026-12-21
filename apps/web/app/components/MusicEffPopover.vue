@@ -157,6 +157,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow:
     0 2px 4px #0000000f,
     0 12px 28px #2a161a24;

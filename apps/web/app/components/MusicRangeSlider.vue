@@ -345,8 +345,8 @@ function pickBar(index: number) {
   transform: translateX(-50%);
   padding: 4px 8px;
   border-radius: 8px;
-  background: #3e3536;
-  color: #fff;
+  background: var(--text);
+  color: var(--surface);
   font-size: 12px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
@@ -354,17 +354,13 @@ function pickBar(index: number) {
   pointer-events: none;
 }
 html[data-theme$='dark'] .range-slider__tip {
-  background: #f3e9ea;
-  color: #2a1e21;
+  color: var(--canvas);
 }
 .range-slider__fill {
   display: block;
   border-radius: 3px 3px 0 0;
-  background: #c9bfc0;
+  background: color-mix(in srgb, var(--border-control) 26%, var(--border));
   opacity: 0.7;
-}
-html[data-theme$='dark'] .range-slider__fill {
-  background: #6b5a5f;
 }
 .range-slider__fill--in,
 html[data-theme$='dark'] .range-slider__fill--in {
@@ -423,8 +419,9 @@ html[data-theme$='dark'] .range-slider--faded .range-slider__fill {
   width: 20px;
   height: 20px;
   border-radius: 999px;
+  /* fixed-colour: slider knobs are white in light and dark, as designed. */
   background: #fff;
-  border: 2px solid #8a7e80;
+  border: 2px solid var(--border-control);
   box-shadow: 0 1px 3px #0000002e;
 }
 .range-slider__track--active .range-slider__thumb > span {

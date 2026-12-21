@@ -90,6 +90,7 @@ const cells = computed(() =>
   width: 15px;
   height: 15px;
   border-radius: 50%;
+  /* fixed-colour: the speed-change badge uses the speed data colour, as in MusicChartSpeed. */
   background: #1f5fa8;
   color: #fff;
   box-shadow: 0 0 0 1.5px var(--canvas);
@@ -99,6 +100,7 @@ const cells = computed(() =>
   text-shadow: none;
 }
 html[data-theme$='dark'] .music-cells__scroll {
+  /* fixed-colour: the speed-change badge uses the speed data colour, as in MusicChartSpeed. */
   background: #8cc4ff;
   color: #10233a;
 }

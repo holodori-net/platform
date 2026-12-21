@@ -99,6 +99,7 @@ const circumference = 2 * Math.PI * 21.75;
       viewBox="0 0 54 54"
       aria-hidden="true"
     >
+      <!-- fixed-colour: drawn over the song jacket, the same in every theme. -->
       <circle
         cx="27"
         cy="27"
@@ -187,10 +188,12 @@ const circumference = 2 * Math.PI * 21.75;
   border-radius: 999px;
   cursor: pointer;
   background: var(--action);
+  /* fixed-colour: drawn over the song jacket, the same in every theme. */
   color: #fff;
   box-shadow: 0 2px 8px #00000040;
 }
 .chorus-button--idle {
+  /* fixed-colour: drawn over the song jacket, the same in every theme. */
   background: #00000038;
   color: #ffffffe6;
   box-shadow: 0 0 0 1px #ffffff59;
@@ -199,10 +202,12 @@ const circumference = 2 * Math.PI * 21.75;
 }
 @media (hover: hover) {
   .chorus-button--idle:hover {
+    /* fixed-colour: drawn over the song jacket, the same in every theme. */
     background: #00000059;
   }
 }
 .chorus-button--error {
+  /* fixed-colour: drawn over the song jacket, the same in every theme. */
   background: #fff;
   color: var(--action);
   box-shadow:

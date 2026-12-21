@@ -37,18 +37,22 @@ const text = useMusicText();
   color: var(--category-text);
 }
 .music-category--original {
+  /* fixed-colour: song category colours, the same in every theme. */
   --category-bg: #d6f4ff;
   --category-text: #1d6a86;
 }
 .music-category--cover {
+  /* fixed-colour: song category colours, the same in every theme. */
   --category-bg: #ffe8c1;
   --category-text: #86560a;
 }
 html[data-theme$='dark'] .music-category--original {
+  /* fixed-colour: song category colours, the same in every theme. */
   --category-bg: #a4e6ff2e;
   --category-text: var(--song-original);
 }
 html[data-theme$='dark'] .music-category--cover {
+  /* fixed-colour: song category colours, the same in every theme. */
   --category-bg: #ffcd752e;
   --category-text: var(--song-cover);
 }

@@ -397,6 +397,7 @@ function playChorus(song: MusicItem) {
   border-radius: 8px;
   overflow: hidden;
   background: var(--surface-sunken);
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow: 0 1px 2px #0000001a;
   cursor: pointer;
 }
@@ -415,6 +416,7 @@ function playChorus(song: MusicItem) {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* fixed-colour: drawn over the song jacket, the same in every theme. */
   background: #00000059;
   color: #fff;
   opacity: 0;

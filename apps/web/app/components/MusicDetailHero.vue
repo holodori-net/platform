@@ -264,6 +264,7 @@ const rightRows = computed<Row[]>(() => [
   border-radius: 16px;
   object-fit: cover;
   background: var(--surface-sunken);
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow:
     0 1px 2px #0000000f,
     0 8px 24px #2a161a24;

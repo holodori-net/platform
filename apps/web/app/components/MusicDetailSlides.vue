@@ -433,6 +433,7 @@ function onViewerKey(event: KeyboardEvent) {
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   background: #000;
   touch-action: pan-y pinch-zoom;
 }
@@ -471,6 +472,7 @@ function onViewerKey(event: KeyboardEvent) {
   align-items: center;
   gap: 8px;
   border-radius: 999px;
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   background: #000000a6;
   color: #fff;
 }
@@ -494,8 +496,8 @@ function onViewerKey(event: KeyboardEvent) {
   padding: 0 8px;
   border: 0;
   border-radius: 999px;
-  background: #fff;
-  color: #b7113a;
+  background: var(--surface);
+  color: var(--text-brand);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -530,6 +532,7 @@ function onViewerKey(event: KeyboardEvent) {
   height: 44px;
   border: 0;
   border-radius: 999px;
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   background: #000000a6;
   color: #fff;
   cursor: pointer;
@@ -546,6 +549,7 @@ function onViewerKey(event: KeyboardEvent) {
   top: 10px;
   padding: 2px 8px;
   border-radius: 6px;
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   background: #000000a6;
   color: #fff;
   font-size: 12px;
@@ -555,6 +559,7 @@ function onViewerKey(event: KeyboardEvent) {
 .slides__arrow:focus-visible,
 .slides__open:focus-visible,
 .slides__retry:focus-visible {
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   outline: 2px solid #fff;
   outline-offset: -4px;
 }
@@ -610,6 +615,7 @@ function onViewerKey(event: KeyboardEvent) {
   padding: 0;
   border: 0;
   border-radius: 8px;
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   background: #000;
   cursor: pointer;
 }
@@ -657,10 +663,12 @@ function onViewerKey(event: KeyboardEvent) {
   margin: 0;
   padding: 0;
   border: 0;
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   background: #0b0809f2;
   color: #fff;
 }
 .slides-viewer::backdrop {
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   background: #0b0809cc;
 }
 .slides-viewer__body {
@@ -686,6 +694,7 @@ function onViewerKey(event: KeyboardEvent) {
 .slides-viewer__count {
   flex: none;
   font-size: 13px;
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   color: #ffffffb3;
   font-variant-numeric: tabular-nums;
 }
@@ -702,6 +711,7 @@ function onViewerKey(event: KeyboardEvent) {
   height: 40px;
   border: 0;
   border-radius: 999px;
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   background: #ffffff1f;
   color: #fff;
   cursor: pointer;
@@ -740,6 +750,7 @@ function onViewerKey(event: KeyboardEvent) {
   height: 52px;
   border: 0;
   border-radius: 999px;
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   background: #ffffff1f;
   color: #fff;
   cursor: pointer;
@@ -775,11 +786,13 @@ function onViewerKey(event: KeyboardEvent) {
 }
 .slides-viewer__thumb[aria-current='true'] img {
   opacity: 1;
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow:
     0 0 0 2px #0b0809,
     0 0 0 4px #fff;
 }
 .slides-viewer button:focus-visible {
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
   outline: 2px solid #fff;
   outline-offset: 2px;
 }

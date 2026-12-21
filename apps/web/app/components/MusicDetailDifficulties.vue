@@ -279,12 +279,15 @@ td b {
   border-radius: 2px;
 }
 .diff-table__tap {
+  /* fixed-colour: note type colours of the chart, the same in every theme. */
   background: #5b8def;
 }
 .diff-table__hold {
+  /* fixed-colour: note type colours of the chart, the same in every theme. */
   background: #3ecf8e;
 }
 .diff-table__flick {
+  /* fixed-colour: note type colours of the chart, the same in every theme. */
   background: #ff5a8a;
 }
 @media (max-width: 640px) {

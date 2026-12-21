@@ -349,6 +349,7 @@ const copyright = computed(() =>
   border-radius: 14px;
   overflow: hidden;
   background: var(--surface-sunken);
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow:
     0 1px 2px #0000001a,
     0 6px 18px #2a161a24;
@@ -386,7 +387,7 @@ const copyright = computed(() =>
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--action);
-  color: #fff;
+  color: var(--on-action);
   font-size: 11px;
   font-weight: 700;
   line-height: 16px;

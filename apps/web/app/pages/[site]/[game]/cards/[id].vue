@@ -592,9 +592,11 @@ const others = computed<CardItem[]>(() => data.value?.others ?? []);
   gap: 6px;
   font-size: 13px;
   font-weight: 700;
+  /* fixed-colour: the game's card colours (fact line and stat colours), as designed in light and dark. */
   color: #62628e;
 }
 html[data-theme$='dark'] .card-detail__fact {
+  /* fixed-colour: the game's card colours (fact line and stat colours), as designed in light and dark. */
   color: #b4b4d8;
 }
 /* On a phone the row stays on one line (P1Detail 3): the share button is
@@ -630,6 +632,7 @@ html[data-theme$='dark'] .card-detail__fact {
   justify-content: center;
   width: 22px;
   height: 22px;
+  /* fixed-colour: the game's card colours (fact line and stat colours), as designed in light and dark. */
   border: 2px solid #fff;
   border-radius: 999px;
   color: #fff;
@@ -639,12 +642,15 @@ html[data-theme$='dark'] .card-detail__fact {
   height: 11px;
 }
 .card-detail__spec-badge--performance {
+  /* fixed-colour: the game's card colours (fact line and stat colours), as designed in light and dark. */
   background: #ff3bc8;
 }
 .card-detail__spec-badge--technique {
+  /* fixed-colour: the game's card colours (fact line and stat colours), as designed in light and dark. */
   background: #3b89ff;
 }
 .card-detail__spec-badge--sense {
+  /* fixed-colour: the game's card colours (fact line and stat colours), as designed in light and dark. */
   background: #ffac1c;
 }
 .card-detail__gone {
