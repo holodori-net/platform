@@ -962,6 +962,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
   border-radius: 99px;
   background: var(--surface);
   color: var(--text-muted);
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow: 0 1px 3px #0000002a;
   cursor: pointer;
 }

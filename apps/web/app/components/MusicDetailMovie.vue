@@ -329,6 +329,7 @@ onBeforeUnmount(() => {
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
+  /* fixed-colour: drawn over the video, the same in every theme. */
   background: #000;
 }
 .movie:fullscreen {
@@ -362,6 +363,7 @@ onBeforeUnmount(() => {
   height: 64px;
   border: 0;
   border-radius: 999px;
+  /* fixed-colour: drawn over the video, the same in every theme. */
   background: #000000a6;
   color: #fff;
   cursor: pointer;
@@ -372,6 +374,7 @@ onBeforeUnmount(() => {
   bottom: 10px;
   padding: 2px 8px;
   border-radius: 6px;
+  /* fixed-colour: drawn over the video, the same in every theme. */
   background: #000000a6;
   color: #fff;
   font-size: 12px;
@@ -384,6 +387,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   border-radius: 999px;
+  /* fixed-colour: drawn over the video, the same in every theme. */
   background: #000000a6;
   color: #fff;
 }
@@ -407,8 +411,8 @@ onBeforeUnmount(() => {
   padding: 0 8px;
   border: 0;
   border-radius: 999px;
-  background: #fff;
-  color: #b7113a;
+  background: var(--surface);
+  color: var(--text-brand);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -441,6 +445,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 2px;
   padding: 24px 8px 6px;
+  /* fixed-colour: drawn over the video, the same in every theme. */
   background: linear-gradient(transparent, #000000b3);
   color: #fff;
 }
@@ -450,6 +455,7 @@ onBeforeUnmount(() => {
   height: 4px;
   margin: 6px 6px;
   border-radius: 99px;
+  /* fixed-colour: drawn over the video, the same in every theme. */
   background: #ffffff4d;
   cursor: pointer;
   touch-action: none;
@@ -466,7 +472,7 @@ onBeforeUnmount(() => {
   top: 0;
   bottom: 0;
   border-radius: 99px;
-  background: #d6324f;
+  background: var(--action);
 }
 .movie__knob {
   position: absolute;
@@ -475,6 +481,7 @@ onBeforeUnmount(() => {
   height: 12px;
   margin: -6px 0 0 -6px;
   border-radius: 99px;
+  /* fixed-colour: drawn over the video, the same in every theme. */
   background: #fff;
   box-shadow: 0 1px 3px #0006;
 }
@@ -494,6 +501,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 8px;
   background: transparent;
+  /* fixed-colour: drawn over the video, the same in every theme. */
   color: #fff;
   cursor: pointer;
 }
@@ -513,6 +521,7 @@ onBeforeUnmount(() => {
   height: 4px;
   margin-right: 6px;
   border-radius: 99px;
+  /* fixed-colour: drawn over the video, the same in every theme. */
   background: #ffffff4d;
   cursor: pointer;
   touch-action: none;
@@ -528,11 +537,13 @@ onBeforeUnmount(() => {
   top: 0;
   bottom: 0;
   border-radius: 99px;
+  /* fixed-colour: drawn over the video, the same in every theme. */
   background: #fff;
 }
 .movie button:focus-visible,
 .movie__track:focus-visible,
 .movie__volume:focus-visible {
+  /* fixed-colour: drawn over the video, the same in every theme. */
   outline: 2px solid #fff;
   outline-offset: 2px;
 }

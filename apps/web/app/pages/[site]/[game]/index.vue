@@ -374,6 +374,8 @@ const birthdays = computed(() =>
   height: 48px;
   border-radius: 99px;
   background: var(--ring, var(--decor-brand));
+  /* fixed-colour: a white ring around the member's colour, as designed in
+     light and dark. */
   box-shadow:
     0 0 0 2px #ffffff,
     0 0 0 4px var(--ring, var(--decor-brand));
@@ -385,6 +387,7 @@ const birthdays = computed(() =>
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* fixed-colour: a white initial on the member's colour. */
   color: #ffffff;
   font-size: 18px;
   font-weight: 700;
@@ -424,7 +427,7 @@ const birthdays = computed(() =>
   padding: 1px 8px;
   border-radius: 99px;
   background: var(--action);
-  color: #ffffff;
+  color: var(--on-action);
   font-size: 12px;
   font-weight: 700;
 }

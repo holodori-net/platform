@@ -80,6 +80,7 @@ const stages = computed(() =>
   background: var(--bloom-chosen, var(--surface));
   color: var(--text-brand);
   font-weight: 700;
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow: 0 1px 2px #0000001f;
 }
 </style>

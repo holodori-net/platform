@@ -500,6 +500,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
+  /* fixed-colour: drawn over the card art, the same in every theme. */
   background: #000000a6;
   color: #fff;
 }
@@ -527,13 +528,14 @@ onBeforeUnmount(() => {
   padding: 0 8px;
   border: 0;
   border-radius: 999px;
-  background: #fff;
-  color: #b7113a;
+  background: var(--surface);
+  color: var(--text-brand);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 .card-media__failed button:focus-visible {
+  /* fixed-colour: drawn over the card art, the same in every theme. */
   outline: 2px solid #fff;
   outline-offset: 2px;
 }

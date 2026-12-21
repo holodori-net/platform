@@ -620,6 +620,7 @@ const distribution = computed(() => {
               :fill="`var(--diff-${selected})`"
             />
             <g v-for="skill in distribution.skills" :key="skill.index">
+              <!-- fixed-colour: the game's skill, fever and charge colours. -->
               <rect
                 :x="skill.x"
                 y="0"
@@ -647,6 +648,7 @@ const distribution = computed(() => {
               </text>
             </g>
             <g v-if="distribution.charge">
+              <!-- fixed-colour: the game's skill, fever and charge colours. -->
               <rect
                 :x="distribution.charge.x"
                 y="66"
@@ -665,6 +667,7 @@ const distribution = computed(() => {
               </text>
             </g>
             <g v-if="distribution.fever">
+              <!-- fixed-colour: the game's skill, fever and charge colours. -->
               <rect
                 :x="distribution.fever.x"
                 y="66"
@@ -908,11 +911,13 @@ td b {
 }
 @media (hover: hover) {
   td:hover .eff__v {
+    /* fixed-colour: the same neutral in light and dark, as designed (P2MusicDetail). */
     text-decoration: underline dotted #b5abac;
     text-underline-offset: 3px;
   }
 }
 :focus-visible > .eff__v {
+  /* fixed-colour: the same neutral in light and dark, as designed (P2MusicDetail). */
   text-decoration: underline dotted #b5abac;
   text-underline-offset: 3px;
 }
@@ -1010,21 +1015,27 @@ td b {
   fill: var(--text-faint);
 }
 .eff__sp-text {
+  /* fixed-colour: the game's skill, fever and charge colours. */
   fill: #1f8f89;
 }
 .eff__charge-text {
+  /* fixed-colour: the game's skill, fever and charge colours. */
   fill: #9a5b00;
 }
 .eff__fever-text {
+  /* fixed-colour: the game's skill, fever and charge colours. */
   fill: #a21caf;
 }
 html[data-theme$='dark'] .eff__sp-text {
+  /* fixed-colour: the game's skill, fever and charge colours. */
   fill: #4fd8d0;
 }
 html[data-theme$='dark'] .eff__charge-text {
+  /* fixed-colour: the game's skill, fever and charge colours. */
   fill: #ffb347;
 }
 html[data-theme$='dark'] .eff__fever-text {
+  /* fixed-colour: the game's skill, fever and charge colours. */
   fill: #f0a6fb;
 }
 @media (max-width: 640px) {

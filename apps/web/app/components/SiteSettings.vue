@@ -536,6 +536,7 @@ const skeletonGroups = [64, 52, 52, 52, 72, 52];
   background: var(--surface);
   color: var(--text-brand);
   font-weight: 700;
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   box-shadow: 0 1px 2px #0000001f;
 }
 .settings-panel__theme {

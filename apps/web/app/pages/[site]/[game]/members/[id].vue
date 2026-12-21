@@ -614,6 +614,7 @@ useShareMeta(() => {
 .member-hero__avatar--blank {
   display: grid;
   place-items: center;
+  /* fixed-colour: white initial on the member's colour. */
   color: #fff;
   font-size: 52px;
   line-height: 1;

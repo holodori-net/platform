@@ -9,7 +9,7 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "typecheck": "tsc --noEmit && pnpm --filter @holodori/web typecheck",
-    "lint": "eslint . --max-warnings=0",
+    "lint": "eslint . --max-warnings=0 && node scripts/check-colours.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:commits": "commitlint --from origin/main --to HEAD --verbose",

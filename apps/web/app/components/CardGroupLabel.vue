@@ -48,6 +48,7 @@ const color = (value: string) => (value.startsWith('#') ? value : `#${value}`);
   height: calc(48 * var(--label-unit));
   padding-left: calc(12 * var(--label-unit));
   padding-right: calc(16 * var(--label-unit));
+  /* fixed-colour: the game's group label, drawn like the in-game one. */
   color: #ffffff;
   font-size: calc(28 * var(--label-unit));
   font-weight: 800;
@@ -70,6 +71,7 @@ const color = (value: string) => (value.startsWith('#') ? value : `#${value}`);
    * left 20 units and the right 12.5 units keep their shape, a solid middle
    * joins them (see the title plate in CardDetailHero).
    */
+  /* fixed-colour: mask layers, not a visible colour. */
   mask-image:
     var(--group-base), linear-gradient(#000000, #000000), var(--group-base);
   mask-size:

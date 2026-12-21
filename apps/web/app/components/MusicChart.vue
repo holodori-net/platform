@@ -471,7 +471,7 @@ watch(difficulty, () => {
   min-height: 36px;
   padding: 0 14px;
   border-radius: 10px;
-  border: 1px solid var(--border-strong, #817878);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text-brand);
   font: inherit;
@@ -509,6 +509,7 @@ watch(difficulty, () => {
   gap: 10px;
   height: 260px;
   border-radius: 12px;
+  /* fixed-colour: the chart is drawn on a dark stage in every theme. */
   background: #1f1a1c;
   color: #f4eff0;
   text-align: center;
@@ -520,6 +521,7 @@ watch(difficulty, () => {
   min-height: 36px;
   padding: 0 14px;
   border-radius: 10px;
+  /* fixed-colour: the chart is drawn on a dark stage in every theme. */
   border: 1px solid #ffffff55;
   background: transparent;
   color: #fff;

@@ -587,6 +587,7 @@ onBeforeUnmount(() => {
    * not an SVG <mask> reference: Safari on iPhone drew nothing under the
    * SVG mask this replaced, which left only the outline.
    */
+  /* fixed-colour: mask layers, not a visible colour. */
   mask-image:
     var(--title-base), linear-gradient(#000000, #000000), var(--title-base);
   mask-size:
@@ -638,6 +639,7 @@ onBeforeUnmount(() => {
   padding: max(0.625rem, calc(24 * var(--artwork-unit)))
     calc(64 * var(--artwork-unit)) max(0.625rem, calc(24 * var(--artwork-unit)))
     max(2.5rem, calc(96 * var(--artwork-unit)));
+  /* fixed-colour: drawn over the card art, the same in every theme. */
   color: #ffffff;
   font-weight: 800;
   text-shadow:
@@ -675,6 +677,7 @@ onBeforeUnmount(() => {
   flex: none;
   width: 0.6em;
   height: 0.6em;
+  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
   filter: drop-shadow(0 0 2px rgb(36 35 76 / 85%));
 }
 @media (hover: hover) {
@@ -816,6 +819,7 @@ onBeforeUnmount(() => {
 }
 .card-hero__screen:fullscreen {
   border-radius: 0;
+  /* fixed-colour: drawn over the card art, the same in every theme. */
   background: #000000;
 }
 /* The viewer standing in for fullscreen where the API is missing (iPhone). */
@@ -823,6 +827,7 @@ onBeforeUnmount(() => {
   position: fixed;
   z-index: 1000;
   border-radius: 0;
+  /* fixed-colour: drawn over the card art, the same in every theme. */
   background: #000000;
 }
 .card-hero__viewer-close {
@@ -949,6 +954,7 @@ onBeforeUnmount(() => {
   height: 44px;
   border: 0;
   border-radius: 99px;
+  /* fixed-colour: drawn over the card art, the same in every theme. */
   background: #0000008c;
   color: #ffffff;
   cursor: pointer;
@@ -956,6 +962,7 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(4px);
 }
 .card-hero__voice-round:focus-visible {
+  /* fixed-colour: drawn over the card art, the same in every theme. */
   outline: 2px solid #ffffff;
   outline-offset: 2px;
 }
@@ -963,6 +970,7 @@ onBeforeUnmount(() => {
   align-self: center;
   padding: 6px 12px;
   border-radius: 99px;
+  /* fixed-colour: drawn over the card art, the same in every theme. */
   background: #0000008c;
   color: #ffffff;
   font-size: 13px;
@@ -989,6 +997,7 @@ onBeforeUnmount(() => {
   width: 46px;
   height: 26px;
   border-radius: 99px;
+  /* fixed-colour: the game's card purple, the same in every theme. */
   background: rgb(98 98 142 / 55%);
   transition: background-color 0.15s;
 }
@@ -1012,6 +1021,7 @@ onBeforeUnmount(() => {
   width: 20px;
   height: 20px;
   border-radius: 99px;
+  /* fixed-colour: switch knobs are white in light and dark, as designed. */
   background: #ffffff;
   box-shadow: 0 1px 2px #0003;
   transition: left 0.15s;

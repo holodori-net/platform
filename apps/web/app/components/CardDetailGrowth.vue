@@ -54,6 +54,7 @@ const breaks = computed(() =>
 );
 // The game's stat colours, in either theme (P1Detail).
 const bars = [
+  /* fixed-colour: the game's stat colours and white marks on them. */
   { color: '#ff3bc8', key: 'performance' },
   { color: '#3b89ff', key: 'technique' },
   { color: '#ffac1c', key: 'sense' },
@@ -364,6 +365,7 @@ html[data-theme$='dark'] .card-growth__stages {
   justify-content: center;
   width: 20px;
   height: 20px;
+  /* fixed-colour: the game's stat colours and white marks on them. */
   border: 2px solid #fff;
   border-radius: 999px;
   color: #fff;

@@ -175,6 +175,7 @@ onBeforeUnmount(() => {
   width: 18px;
   height: 18px;
   border-radius: 99px;
+  /* fixed-colour: switch knobs are white in light and dark, as designed. */
   background: #fff;
   box-shadow: 0 1px 2px #00000033;
   transition: left 0.15s ease;
