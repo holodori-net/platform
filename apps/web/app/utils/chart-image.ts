@@ -203,8 +203,30 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     image.src = src;
   });
 }
+/**
+ * A picture from another origin, for the canvas. The page may already hold
+ * it from an `<img>` without CORS (the header logo), and the browser can
+ * answer the CORS request from that cached copy, which has no
+ * `Access-Control-Allow-Origin` and fails; then it is fetched again past
+ * the cache.
+ */
+async function corsImage(src: string): Promise<HTMLImageElement> {
+  try {
+    return await loadImage(src);
+  } catch (error) {
+    if (src.startsWith('data:')) throw error;
+    const response = await fetch(src, { cache: 'reload', mode: 'cors' });
+    if (!response.ok) throw error;
+    const url = URL.createObjectURL(await response.blob());
+    try {
+      return await loadImage(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+}
 const optionalImage = (src: null | string) =>
-  src ? loadImage(src).catch(() => null) : Promise.resolve(null);
+  src ? corsImage(src).catch(() => null) : Promise.resolve(null);
 
 function svgImage(svg: string) {
   return loadImage(
