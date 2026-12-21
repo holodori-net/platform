@@ -11,6 +11,8 @@ export const gameIcons = {
   /** The disc of the song category pill (`ui_999_ico_disc_l`). */
   disc: '/game/ico_disc.webp',
   rarityStar: '/game/rare_star.webp',
+  /** The first frame of `rarityStar`, which never moves. */
+  rarityStarStill: '/game/rare_star_still.webp',
   stat: (stat: 'performance' | 'sense' | 'technique') =>
     `/game/stat_${stat}.webp`,
 };
