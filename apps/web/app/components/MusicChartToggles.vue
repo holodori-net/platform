@@ -9,15 +9,30 @@ import {
 /**
  * The display toggles above the chart preview (P2MusicDetail 7): each is
  * also the legend entry of what it shows. A toggle that is off is dashed,
- * faded and struck through.
+ * faded and struck through. Only toggles this chart uses are listed.
  */
 const show = defineModel<ChartShow>({ required: true });
+/**
+ * What this chart has (chartPresence): a toggle for something the chart
+ * never uses is left out, and so is a group left empty. Null while loading
+ * keeps every toggle.
+ */
+const props = defineProps<{ present: ChartShow | null }>();
 const tc = useChartText();
 
-const groups = Object.entries(chartToggleGroups) as [
-  keyof typeof chartToggleGroups,
-  readonly ChartToggle[],
-][];
+const groups = computed(() =>
+  (
+    Object.entries(chartToggleGroups) as [
+      keyof typeof chartToggleGroups,
+      readonly ChartToggle[],
+    ][]
+  )
+    .map(
+      ([group, keys]) =>
+        [group, keys.filter((key) => props.present?.[key] ?? true)] as const,
+    )
+    .filter(([, keys]) => keys.length > 0),
+);
 const titled: Partial<Record<ChartToggle, Parameters<typeof tc>[0]>> = {
   almostStop: 'toggle.almostStopTitle',
   ghost: 'toggle.ghostTitle',
@@ -61,7 +76,9 @@ const color: Record<ChartToggle, string> = {
   stop: `${chartColors.speed}47`,
   tap: chartColors.tap,
 };
-const anyOff = computed(() => Object.values(show.value).some((on) => !on));
+const anyOff = computed(() =>
+  groups.value.some(([, keys]) => keys.some((key) => !show.value[key])),
+);
 const flip = (key: ChartToggle) => {
   show.value = { ...show.value, [key]: !show.value[key] };
 };

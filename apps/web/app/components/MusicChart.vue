@@ -4,6 +4,7 @@ import {
   type ChartShow,
   chartColumns,
   chartModel,
+  chartPresence,
   parseChartShow,
   showAll,
 } from '~/utils/chart-layout';
@@ -66,6 +67,9 @@ const {
   { lazy: true, server: false, watch: [difficulty] },
 );
 const model = computed(() => (chart.value ? chartModel(chart.value) : null));
+const present = computed(() =>
+  model.value ? chartPresence(model.value) : null,
+);
 const columns = computed(() =>
   model.value ? chartColumns(model.value, show.value) : [],
 );
@@ -297,7 +301,7 @@ watch(difficulty, () => {
       }}</span>
     </div>
 
-    <MusicChartToggles v-model="show">
+    <MusicChartToggles v-model="show" :present="present">
       <div class="music-chart__save">
         <button
           type="button"

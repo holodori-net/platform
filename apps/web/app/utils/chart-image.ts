@@ -7,6 +7,7 @@ import {
   chartColors,
   chartColumns,
   type ChartModel,
+  chartPresence,
   type ChartShow,
   type ChartToggle,
   COLUMN_GAP,
@@ -346,8 +347,10 @@ export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
   // Legend layout first: it decides the height.
   const measure = document.createElement('canvas').getContext('2d')!;
   measure.font = `12px ${FONT}`;
+  // Only what is on, and only what this chart has (no 拍號 without a change).
+  const present = chartPresence(model);
   const legend = legendItems
-    .filter((item) => show[item.key])
+    .filter((item) => show[item.key] && present[item.key])
     .map((item) => {
       const label = tc(`toggle.${item.key}` as ChartMessageKey);
       const text = item.title ? `${label}（${tc(item.title)}）` : label;

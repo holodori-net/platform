@@ -6,6 +6,7 @@ import {
   chartAt,
   chartColumns,
   chartModel,
+  chartPresence,
   type ChartPreviewData,
   columnSvg,
   formatChartTenths,
@@ -216,4 +217,43 @@ test('the saved file name', () => {
     'Who_ _ What_ _A___HARD.png',
   );
   assert.equal(chartImageFileName('...', 'easy'), 'chart_EASY.png');
+});
+
+test('only toggles with something in the chart are present', () => {
+  const full = chartPresence(
+    chartModel(
+      preview({
+        ghosts: [{ color: '#ff95c8ff', points: [[100, 0, 2]] }],
+        // 3000 is a 2/4 measure.
+        measures: [0, 2000, 3000, 4000, 6000, 8000, 9000, 10_000],
+        speed: [
+          [1000, 0.05],
+          [1500, 0],
+          [2000, 1],
+        ],
+      }),
+    ),
+  );
+  assert.deepEqual(full, showAll());
+
+  const plain = chartPresence(
+    chartModel(
+      preview({
+        bpm: [[0, 120]],
+        holds: [],
+        markers: [],
+        measures: [0, 2000, 4000, 6000],
+        notes: [
+          [500, 0, 2, 0],
+          [1000, 4, 2, 0],
+        ],
+      }),
+    ),
+  );
+  assert.deepEqual(
+    Object.entries(plain)
+      .filter(([, on]) => on)
+      .map(([key]) => key),
+    ['tap'],
+  );
 });
