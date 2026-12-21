@@ -437,6 +437,29 @@ export const yAt = (index: number, time: number) =>
 export const timeAtY = (index: number, y: number) =>
   index * COLUMN_MS + (TRACK_HEIGHT - y) / PX_PER_MS;
 
+/**
+ * Which toggles have something to show in this chart. The toggles above the
+ * preview and the saved image's legend list only these (P2MusicDetail 7), so
+ * a song without a time signature change has no 拍號 entry.
+ */
+export function chartPresence(model: ChartModel): ChartShow {
+  const present = Object.fromEntries(
+    chartToggles.map((key) => [key, false]),
+  ) as ChartShow;
+  for (const note of model.notes) present[noteToggle(note)] = true;
+  for (const hold of model.holds) present[hold.gold ? 'gold' : 'hold'] = true;
+  for (const fever of model.fevers) present[fever.kind] = true;
+  for (const span of model.speed)
+    if (span.multiplier === 0) present.stop = true;
+    else if (span.multiplier < 0.1) present.almostStop = true;
+  present.bpm = model.bpm.length > 1;
+  present.skill = model.skills.length > 0;
+  present.signature = model.signatures.length > 0;
+  present.speed = model.speedChanges > 0;
+  present.ghost = model.ghosts.length > 0;
+  return present;
+}
+
 /** Which tags are drawn under the toggles. */
 const tagShown = (tag: ChartTag, show: ChartShow) =>
   tag.kind === 'bpm'
