@@ -37,7 +37,9 @@ const ticked = computed(
 );
 
 const asset = useAssetUrl();
-const rarityStar = useRarityStar();
+/** The tile's stars, which move only while on screen. */
+const starsEl = useTemplateRef<HTMLElement>('stars');
+const rarityStar = useRarityStar(starsEl);
 const image = computed(() => asset(props.card.images?.thumbnail));
 const attribute = computed(() => gameIcons.attribute(props.card.attributeType));
 const detail = computed(() =>
@@ -128,6 +130,7 @@ const format = (value: number) => value.toLocaleString('en-US');
       >
       <span
         v-else
+        ref="stars"
         class="card-tile__stars"
         role="img"
         :aria-label="t('rarity.stars', { n: card.rarity })"
