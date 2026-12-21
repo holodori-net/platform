@@ -62,6 +62,7 @@ test('the download is drawn at twice the size, after previews', async () => {
       kind: 'card',
       pick: { bloom: 5, level: 80 },
       site: 'ja',
+      theme: { member: null, mode: 'light' },
     },
     2,
   ]);
@@ -76,6 +77,26 @@ test('the download is drawn at twice the size, after previews', async () => {
     (await instance.request('/og/ja/jpn/card/card-1.jpg?lv=x&bloom=5')).status,
     400,
   );
+});
+
+test('the download takes the theme the query names', async () => {
+  const { instance, requests } = app(ok);
+  const theme = async (query: string) => {
+    await instance.request(`/og/ja/jpn/card/card-1.jpg?lv=1&bloom=0${query}`);
+    const image = requests.at(-1)?.[0];
+    return image?.kind === 'card' ? image.theme : undefined;
+  };
+  assert.deepEqual(await theme('&theme=chr-04010&mode=dark'), {
+    member: 'chr-04010',
+    mode: 'dark',
+  });
+  assert.deepEqual(await theme('&mode=dark'), { member: null, mode: 'dark' });
+  // A theme it cannot name: the site's own light one, whatever the mode.
+  assert.deepEqual(await theme('&theme=../x&mode=dark'), {
+    member: null,
+    mode: 'light',
+  });
+  assert.deepEqual(await theme('&mode=sepia'), { member: null, mode: 'light' });
 });
 
 test('unknown paths are 404 and a busy service says 503', async () => {

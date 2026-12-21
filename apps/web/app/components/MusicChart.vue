@@ -259,9 +259,11 @@ async function save() {
   if (!model.value || saving.value === 'saving') return;
   saving.value = 'saving';
   try {
-    const { saveChartImage } = await import('~/utils/chart-image');
+    const { pageChartImageColors, saveChartImage } =
+      await import('~/utils/chart-image');
     await saveChartImage({
       builtAt: meta.value?.builtAt ?? null,
+      colors: pageChartImageColors(),
       difficulty: difficulty.value,
       jacket: assetUrl(props.music.images.jacket),
       locale: site.value,

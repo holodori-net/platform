@@ -26,6 +26,7 @@ const props = defineProps<{
 }>();
 const { game, site } = useSite();
 const config = useRuntimeConfig();
+const theme = useTheme();
 const d = useCardDetailText();
 
 const open = ref(false);
@@ -146,6 +147,11 @@ async function save() {
     kind: 'card',
     pick,
     site: site.value,
+    // The image wears the theme the page shows (P1OgDetailThemes).
+    theme: {
+      member: theme.member.value,
+      mode: theme.dark.value ? 'dark' : 'light',
+    },
   });
   try {
     const response = await fetch(new URL(path, config.public.ogBase), {

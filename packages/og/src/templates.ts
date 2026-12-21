@@ -1,6 +1,8 @@
 // The link preview images (P1SharePreview) as element trees for satori:
 // plain data in, layout out, so each can be tested without drawing.
 
+import { defaultOgPalettes, type OgPalette, withAlpha } from './palette.ts';
+
 /** An element as satori reads it (the shape of a React element). */
 export interface OgNode {
   props: {
@@ -18,9 +20,11 @@ export interface OgPicture {
   width: number;
 }
 
-const ink = '#3e3536';
-const muted = '#6a6161';
-const brandRed = '#b7113a';
+/** The official colours, for the images no member's theme applies to. */
+const official = defaultOgPalettes.light;
+const ink = official.text;
+const muted = official['text-muted'];
+const brandRed = official['text-brand'];
 const width = 1200;
 const height = 630;
 
@@ -44,7 +48,11 @@ function img(
 }
 
 /** "holodori-net" with the site icon, at the top left of every image. */
-function brand(icon: string, pill: boolean): OgNode {
+function brand(
+  icon: string,
+  pill: boolean,
+  palette: OgPalette = official,
+): OgNode {
   return el(
     'div',
     {
@@ -64,17 +72,20 @@ function brand(icon: string, pill: boolean): OgNode {
           }
         : {}),
     },
-    [img(icon, { height: 36, width: 36 }, { borderRadius: 14 }), wordmark(1)],
+    [
+      img(icon, { height: 36, width: 36 }, { borderRadius: 14 }),
+      wordmark(1, palette),
+    ],
   );
 }
 
-function wordmark(gap: number): OgNode {
-  return el('div', { color: ink, display: 'flex' }, [
+function wordmark(gap: number, palette: OgPalette = official): OgNode {
+  return el('div', { color: palette.text, display: 'flex' }, [
     el('span', {}, 'holodori'),
     el(
       'span',
       {
-        color: brandRed,
+        color: palette['text-brand'],
         fontFamily: 'Noto Sans',
         fontStyle: 'italic',
         fontWeight: 700,
@@ -89,12 +100,13 @@ function frame(
   background: string,
   fontFamily: string,
   children: OgNode[],
+  palette: OgPalette = official,
 ): OgNode {
   return el(
     'div',
     {
       background,
-      color: ink,
+      color: palette.text,
       display: 'flex',
       fontFamily,
       height,
@@ -107,30 +119,24 @@ function frame(
 }
 
 export interface MemberOgInput {
-  /** The member's main color, `RRGGBB`. */
-  color: null | string;
   fontFamily: string;
   icon: string;
   /** "0期生・5 張卡片". */
   lead: string;
   motif: null | string;
   name: string;
+  /** The member's light theme (P1OgMember 2). */
+  palette: OgPalette;
   /** The member's 4★ card, else their icon. */
   picture: null | string;
 }
 
-/** The member's main color mixed 20% into white, as the page background. */
-export function memberBackground(color: null | string): string {
-  const value = /^[\da-f]{6}$/i.test(color ?? '') ? color! : 'd6324f';
-  const channel = (index: number) =>
-    Math.round(parseInt(value.slice(index, index + 2), 16) * 0.2 + 255 * 0.8)
-      .toString(16)
-      .padStart(2, '0');
-  return `#${channel(0)}${channel(2)}${channel(4)}`;
-}
-
-/** The member's card and name on their own color, their motif in two corners. */
+/**
+ * The member's card and name on their theme's brand-subtle colour, their
+ * motif in two corners (P1OgMember).
+ */
 export function memberOg(input: MemberOgInput): OgNode {
+  const palette = input.palette;
   const children: OgNode[] = [];
   if (input.motif)
     children.push(
@@ -169,7 +175,7 @@ export function memberOg(input: MemberOgInput): OgNode {
                 {
                   border: '8px solid #ffffff',
                   borderRadius: 72,
-                  boxShadow: '0 8px 24px #b7113a26',
+                  boxShadow: `0 8px 24px ${withAlpha(palette['text-brand'], 0.15)}`,
                   objectFit: 'cover',
                 },
               ),
@@ -190,14 +196,14 @@ export function memberOg(input: MemberOgInput): OgNode {
         ),
         el(
           'div',
-          { color: muted, fontSize: 28, lineHeight: '36px' },
+          { color: palette['text-muted'], fontSize: 28, lineHeight: '36px' },
           input.lead,
         ),
       ],
     ),
-    brand(input.icon, false),
+    brand(input.icon, false, palette),
   );
-  return frame(memberBackground(input.color), input.fontFamily, children);
+  return frame(palette['brand-subtle'], input.fontFamily, children, palette);
 }
 
 export interface MembersOgInput {
@@ -471,6 +477,8 @@ export function siteOg(input: SiteOgInput): OgNode {
 export interface OgTextRun {
   /** The attribute's icon, for an attribute name. */
   attribute?: null | string;
+  /** An attribute name's colour; the type ink of the light images when none. */
+  color?: string;
   text: string;
 }
 
@@ -506,6 +514,8 @@ export interface CardOgInput {
   name: string;
   /** "取得方式：…"; none leaves the line out. */
   obtain: null | string;
+  /** The theme the image is drawn in (P1OgDetail 3, P1OgDetailThemes). */
+  palette: OgPalette;
   rows: CardOgRow[];
   /** The specializations: the circle's colour, the white stat icon, "技巧特化". */
   specs: { color: string; icon: null | string; label: string }[];
@@ -515,7 +525,10 @@ export interface CardOgInput {
   total: { label: string; value: string };
 }
 
-const attributeInk = '#c2185b';
+/** Attribute names in skill text on a light image (P1OgDetail). */
+export const attributeInk = '#c2185b';
+/** The member and spec row on a light image (P1OgDetail). */
+const factInk = '#62628e';
 
 /** Full-width characters (Han, kana, full-width forms) take about 1em. */
 const wide = /[⺀-鿿가-힯豈-﫿︰-﹏＀-｠￠-￦]/;
@@ -590,7 +603,7 @@ function textItems(runs: OgTextRun[], size: number): OgTextItem[] {
           'div',
           {
             alignItems: 'center',
-            color: attributeInk,
+            color: run.color ?? attributeInk,
             display: 'flex',
             fontWeight: 700,
           },
@@ -698,13 +711,14 @@ export function cardSkillSize(
   return sizes.at(-1)!;
 }
 
-function rowIcon(icon: OgRowIcon): OgNode {
+function rowIcon(icon: OgRowIcon, palette: OgPalette): OgNode {
   const size = { height: 46, width: 46 };
   if (icon.kind === 'connect') return img(icon.src, size);
+  const tile = { background: palette['surface-raised'], borderRadius: 10 };
   if (icon.kind === 'costume')
     return icon.src
-      ? img(icon.src, size, { background: '#fff4f4', borderRadius: 10 })
-      : el('div', { ...size, background: '#fff4f4', borderRadius: 10 });
+      ? img(icon.src, size, tile)
+      : el('div', { ...size, ...tile });
   const layer = { left: 0, position: 'absolute', top: 0 } as const;
   const labelHeight = Math.round(46 * 0.43);
   return el(
@@ -743,6 +757,8 @@ function rowIcon(icon: OgRowIcon): OgNode {
  * and every skill on the right, the brand at the bottom left.
  */
 export function cardOg(input: CardOgInput): OgNode {
+  const palette = input.palette;
+  const dark = palette.mode === 'dark';
   const left = 28;
   const artWidth = 656;
   const column = 1200 - 712 - 28;
@@ -757,7 +773,7 @@ export function cardOg(input: CardOgInput): OgNode {
         'div',
         {
           alignItems: 'center',
-          color: muted,
+          color: palette['text-muted'],
           display: 'flex',
           fontSize: 15,
           gap: 6,
@@ -794,7 +810,8 @@ export function cardOg(input: CardOgInput): OgNode {
   );
   const factStyle = {
     alignItems: 'center',
-    color: '#62628e',
+    // On a dark image the light ink would not read (P1OgDetailThemes).
+    color: dark ? palette.text : factInk,
     display: 'flex',
     fontSize: 19,
     fontWeight: 700,
@@ -808,7 +825,7 @@ export function cardOg(input: CardOgInput): OgNode {
           { height: 369, width: artWidth },
           {
             borderRadius: 16,
-            boxShadow: '0 0 0 4px #ffffff, 0 4px 16px #2a161a1f',
+            boxShadow: `0 0 0 4px #ffffff, 0 4px 16px ${dark ? '#00000066' : '#2a161a1f'}`,
             left,
             objectFit: 'cover',
             position: 'absolute',
@@ -816,7 +833,7 @@ export function cardOg(input: CardOgInput): OgNode {
           },
         )
       : el('div', {
-          background: '#efe3e4',
+          background: palette['surface-sunken'],
           borderRadius: 16,
           height: 369,
           left,
@@ -827,7 +844,7 @@ export function cardOg(input: CardOgInput): OgNode {
     el(
       'div',
       {
-        background: '#fff4f4',
+        background: palette['surface-raised'],
         borderRadius: 14,
         boxSizing: 'border-box',
         display: 'flex',
@@ -846,16 +863,21 @@ export function cardOg(input: CardOgInput): OgNode {
               stat.label,
             ],
             stat.value,
-            ink,
+            palette.text,
             { width: unit },
           ),
         ),
-        statCell([input.total.label], input.total.value, brandRed, {
-          borderLeft: '2px solid #f0dfe1',
-          boxSizing: 'border-box',
-          paddingLeft: 14,
-          width: unit * 1.3,
-        }),
+        statCell(
+          [input.total.label],
+          input.total.value,
+          palette['text-brand'],
+          {
+            borderLeft: `2px solid ${palette.border}`,
+            boxSizing: 'border-box',
+            paddingLeft: 14,
+            width: unit * 1.3,
+          },
+        ),
       ],
     ),
   ];
@@ -864,7 +886,7 @@ export function cardOg(input: CardOgInput): OgNode {
       el(
         'div',
         {
-          color: muted,
+          color: palette['text-muted'],
           fontSize: 14,
           left: 30,
           lineHeight: '17px',
@@ -893,7 +915,7 @@ export function cardOg(input: CardOgInput): OgNode {
       },
       [
         img(input.icon, { height: 30, width: 30 }, { borderRadius: 11 }),
-        wordmark(1),
+        wordmark(1, palette),
       ],
     ),
     el(
@@ -989,7 +1011,7 @@ export function cardOg(input: CardOgInput): OgNode {
           },
           input.rows.map((row) =>
             el('div', { display: 'flex', gap: 12 }, [
-              rowIcon(row.icon),
+              rowIcon(row.icon, palette),
               el(
                 'div',
                 {
@@ -1003,7 +1025,7 @@ export function cardOg(input: CardOgInput): OgNode {
                     'div',
                     {
                       alignItems: 'center',
-                      color: muted,
+                      color: palette['text-muted'],
                       display: 'flex',
                       fontSize: 15,
                       fontWeight: 700,
@@ -1017,9 +1039,9 @@ export function cardOg(input: CardOgInput): OgNode {
                             el(
                               'div',
                               {
-                                background: '#f5eaea',
+                                background: palette['surface-sunken'],
                                 borderRadius: 6,
-                                color: ink,
+                                color: palette.text,
                                 fontSize: 13,
                                 lineHeight: '17px',
                                 padding: '0 6px',
@@ -1042,7 +1064,7 @@ export function cardOg(input: CardOgInput): OgNode {
       ],
     ),
   );
-  return frame('#ffffff', input.fontFamily, children);
+  return frame(palette.surface, input.fontFamily, children, palette);
 }
 
 export interface CardsOgInput {
@@ -1225,12 +1247,13 @@ export function connectGridSvg(
     row: number;
   }[],
   size: number,
+  palette: OgPalette = official,
 ): string {
   const cell = 22;
   const step = 26;
   const at = (index: number) => 2 + index * step;
   const parts = cells.map((entry) => {
-    const rect = `<rect x="${at(entry.column)}" y="${at(entry.row)}" width="${cell}" height="${cell}" rx="3" stroke-width="1.5" fill="${entry.affected ? '#d6324f' : '#f5eaea'}" stroke="${entry.affected ? '#b7113a' : '#817878'}"/>`;
+    const rect = `<rect x="${at(entry.column)}" y="${at(entry.row)}" width="${cell}" height="${cell}" rx="3" stroke-width="1.5" fill="${entry.affected ? palette.action : palette['surface-sunken']}" stroke="${entry.affected ? palette['text-brand'] : palette['border-control']}"/>`;
     if (!entry.origin) return rect;
     const cx = at(entry.column) + cell / 2;
     const cy = at(entry.row) + cell / 2;
@@ -1239,7 +1262,7 @@ export function connectGridSvg(
       const angle = (Math.PI / 5) * i - Math.PI / 2;
       return `${(cx + radius * Math.cos(angle)).toFixed(1)},${(cy + radius * Math.sin(angle)).toFixed(1)}`;
     }).join(' ');
-    return `${rect}<polygon points="${points}" fill="${ink}"/>`;
+    return `${rect}<polygon points="${points}" fill="${palette.text}"/>`;
   });
   const box = size * step;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 ${box} ${box}">${parts.join('')}</svg>`;

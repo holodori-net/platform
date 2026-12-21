@@ -26,8 +26,8 @@ import {
 
 /**
  * The saved chart image (P2MusicChartDownload): the song on the left, the
- * whole chart in columns on the right and the legend under it, always in the
- * light theme, drawn at 2× in the browser.
+ * whole chart in columns on the right and the legend under it, drawn at 2× in
+ * the browser in the theme the page shows (P2MusicChartDownloadThemes).
  */
 
 /** `{title}_{DIFFICULTY}.png`, with characters no file system takes as `_`. */
@@ -47,33 +47,94 @@ const ASIDE = 232;
 const ASIDE_GAP = 40;
 const SCALE = 2;
 const FONT = "'Noto Sans TC','Noto Sans JP','Noto Sans',system-ui,sans-serif";
-const ink = '#3e3536';
-const muted = '#6a6161';
-const faint = '#6a6161';
-const rule = '#efe3e4';
-const difficultyColors: Record<Difficulty, string> = {
-  easy: '#4fdb95',
-  expert: '#9a93ff',
-  hard: '#fd93b6',
-  normal: '#ffbb54',
+const difficulties = ['easy', 'normal', 'hard', 'expert'] as const;
+
+/**
+ * The image's colours, from the page's theme tokens: the page (`canvas`),
+ * text, small print (`text-muted`), the "-net" of the wordmark
+ * (`text-brand`) and the lines between the figures (`border`); the
+ * difficulty and category pills as the page draws them. The chart track,
+ * the notes and the legend swatches keep their own colours.
+ */
+export interface ChartImageColors {
+  border: string;
+  canvas: string;
+  category: Record<'cover' | 'original', { bg: string; fg: string }>;
+  /** The level chip (site.css `--diff-*-tint`, `-line` and `-ink`). */
+  difficulty: Record<Difficulty, { ink: string; line: string; tint: string }>;
+  text: string;
+  textBrand: string;
+  textMuted: string;
+}
+
+/** The site's own light theme, for when the page's cannot be read. */
+export const lightChartImageColors: ChartImageColors = {
+  border: '#e2d8d8',
+  canvas: '#fff8f9',
+  category: {
+    cover: { bg: '#ffe8c1', fg: '#86560a' },
+    original: { bg: '#d6f4ff', fg: '#1d6a86' },
+  },
+  difficulty: {
+    easy: { ink: '#197a4a', line: '#4fdb95', tint: '#d8f2e3' },
+    expert: { ink: '#5246ff', line: '#9a93ff', tint: '#e9e2fa' },
+    hard: { ink: '#cf0447', line: '#fd93b6', tint: '#ffe2ea' },
+    normal: { ink: '#9b5e00', line: '#ffbb54', tint: '#ffebd5' },
+  },
+  text: '#3e3536',
+  textBrand: '#b7113a',
+  textMuted: '#6a6161',
 };
-/** The light level chip (site.css `--diff-*-tint` and `-ink`). */
-const difficultyTints: Record<Difficulty, string> = {
-  easy: '#d8f2e3',
-  expert: '#e9e2fa',
-  hard: '#ffe2ea',
-  normal: '#ffebd5',
-};
-const difficultyInks: Record<Difficulty, string> = {
-  easy: '#197a4a',
-  expert: '#5246ff',
-  hard: '#cf0447',
-  normal: '#9b5e00',
-};
-const categoryColors = {
-  cover: { bg: '#FFE8C1', fg: '#86560A' },
-  original: { bg: '#D6F4FF', fg: '#1D6A86' },
-} as const;
+
+/**
+ * The colours of the theme the page shows now, read from its tokens (the
+ * member's light or dark theme, or the site's own).
+ */
+export function pageChartImageColors(): ChartImageColors {
+  const root = document.documentElement;
+  const dark = (root.dataset.theme ?? '').endsWith('dark');
+  // A hidden probe resolves var() and color-mix() to colours a canvas takes.
+  const probe = document.createElement('span');
+  probe.style.display = 'none';
+  document.body.append(probe);
+  const read = (token: string, fallback: string) => {
+    probe.style.color = '';
+    probe.style.color = `var(--${token}, ${fallback})`;
+    return getComputedStyle(probe).color || fallback;
+  };
+  const base = lightChartImageColors;
+  try {
+    return {
+      border: read('border', base.border),
+      canvas: read('canvas', base.canvas),
+      // MusicCategoryPill: in dark a see-through tint of the song colour.
+      category: dark
+        ? {
+            cover: { bg: '#ffcd752e', fg: read('song-cover', '#ffcd75') },
+            original: { bg: '#a4e6ff2e', fg: read('song-original', '#a4e6ff') },
+          }
+        : base.category,
+      difficulty: Object.fromEntries(
+        difficulties.map((key) => {
+          const light = base.difficulty[key];
+          return [
+            key,
+            {
+              ink: read(`diff-${key}-ink`, light.ink),
+              line: read(`diff-${key}-line`, light.line),
+              tint: read(`diff-${key}-tint`, light.tint),
+            },
+          ];
+        }),
+      ) as ChartImageColors['difficulty'],
+      text: read('text', base.text),
+      textBrand: read('text-brand', base.textBrand),
+      textMuted: read('text-muted', base.textMuted),
+    };
+  } finally {
+    probe.remove();
+  }
+}
 
 type Swatch =
   | { color: string; kind: 'bar' | 'line' | 'strip' | 'tint' }
@@ -120,6 +181,8 @@ const legendItems: {
 
 export interface ChartImageInput {
   builtAt: null | string;
+  /** The theme's colours; the site's light theme when none. */
+  colors?: ChartImageColors;
   difficulty: Difficulty;
   /** URLs; null draws a placeholder. */
   jacket: null | string;
@@ -223,6 +286,10 @@ function fitLine(ctx: CanvasRenderingContext2D, text: string, width: number) {
 /** Draws the image and returns it as a PNG blob. */
 export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
   const { difficulty, locale, model, music, show } = input;
+  const colors = input.colors ?? lightChartImageColors;
+  const ink = colors.text;
+  const muted = colors.textMuted;
+  const rule = colors.border;
   const tc = (key: ChartMessageKey, params?: Record<string, number | string>) =>
     translateChart(locale, key, params);
   const columns = chartColumns(model, show);
@@ -317,13 +384,13 @@ export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
     });
   }
   {
-    const colors = categoryColors[music.category];
+    const pill = colors.category[music.category];
     const text = translateMusic(locale, `category.${music.category}`);
     measure.font = `700 12px ${FONT}`;
     const pillWidth = 8 + 13 + 4 + measure.measureText(text).width + 8;
     metaParts.push({
       draw: (x, top) => {
-        ctx.fillStyle = colors.bg;
+        ctx.fillStyle = pill.bg;
         roundRect(ctx, x, top, pillWidth, 22, 11);
         ctx.fill();
         if (disc) {
@@ -333,12 +400,12 @@ export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
           const t = tint.getContext('2d')!;
           t.drawImage(disc, 0, 0, tint.width, tint.height);
           t.globalCompositeOperation = 'source-in';
-          t.fillStyle = colors.fg;
+          t.fillStyle = pill.fg;
           t.fillRect(0, 0, tint.width, tint.height);
           ctx.drawImage(tint, x + 8, top + 4.5, 13, 13);
         }
         ctx.font = `700 12px ${FONT}`;
-        ctx.fillStyle = colors.fg;
+        ctx.fillStyle = pill.fg;
         ctx.fillText(text, x + 8 + 13 + 4, top + 15.5);
       },
       width: pillWidth,
@@ -403,7 +470,7 @@ export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
   canvas.height = Math.ceil(height * SCALE);
   const ctx = canvas.getContext('2d')!;
   ctx.scale(SCALE, SCALE);
-  ctx.fillStyle = '#fffafa';
+  ctx.fillStyle = colors.canvas;
   ctx.fillRect(0, 0, width, height);
   ctx.textBaseline = 'alphabetic';
 
@@ -421,7 +488,7 @@ export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
   y += ASIDE + 12;
   if (reading) {
     ctx.font = `13px ${FONT}`;
-    ctx.fillStyle = faint;
+    ctx.fillStyle = muted;
     ctx.fillText(fitLine(ctx, reading, ASIDE), PAD_X, y + 14);
     y += 22;
   }
@@ -445,15 +512,16 @@ export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
   ctx.font = `700 22px ${FONT}`;
   const levelWidth = ctx.measureText(level).width;
   const pillWidth = 14 + nameWidth + 8 + levelWidth + 14;
-  ctx.fillStyle = difficultyTints[difficulty];
+  const chip = colors.difficulty[difficulty];
+  ctx.fillStyle = chip.tint;
   roundRect(ctx, PAD_X, y, pillWidth, 36, 9);
   ctx.fill();
   // The 1px line inside the edge.
-  ctx.strokeStyle = difficultyColors[difficulty];
+  ctx.strokeStyle = chip.line;
   ctx.lineWidth = 1;
   roundRect(ctx, PAD_X + 0.5, y + 0.5, pillWidth - 1, 35, 8.5);
   ctx.stroke();
-  ctx.fillStyle = difficultyInks[difficulty];
+  ctx.fillStyle = chip.ink;
   ctx.font = `700 13px ${FONT}`;
   ctx.letterSpacing = '0.78px';
   ctx.fillText(name, PAD_X + 14, y + 23);
@@ -479,7 +547,7 @@ export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
     ctx.fillStyle = rule;
     ctx.fillRect(PAD_X, y, ASIDE, 1);
     ctx.font = `13px ${FONT}`;
-    ctx.fillStyle = faint;
+    ctx.fillStyle = muted;
     ctx.fillText(tc(key), PAD_X, y + 25);
     ctx.font = `700 17px ${FONT}`;
     ctx.fillStyle = ink;
@@ -508,11 +576,11 @@ export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
   ctx.fillText('holodori', markX, markTop + 18);
   markX += ctx.measureText('holodori').width + 1;
   ctx.font = `italic 600 18px ${FONT}`;
-  ctx.fillStyle = '#b7113a';
+  ctx.fillStyle = colors.textBrand;
   ctx.fillText('-net', markX, markTop + 18);
   if (input.builtAt) {
     ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = faint;
+    ctx.fillStyle = muted;
     ctx.fillText(
       tc('image.dataVersion', { date: formatDate(input.builtAt) }),
       PAD_X,

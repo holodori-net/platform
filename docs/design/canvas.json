@@ -563,7 +563,7 @@
   },
   "P1OgDetail.dc.html": {
    "expand": "fill",
-   "h": 2120,
+   "h": 2570,
    "is_interactive": true,
    "page": "detail",
    "title": "分享預覽：卡片詳情",
@@ -583,7 +583,7 @@
   },
   "P1OgMember.dc.html": {
    "expand": "fill",
-   "h": 1760,
+   "h": 2210,
    "is_interactive": true,
    "page": "member",
    "title": "分享預覽：成員頁",
@@ -1130,6 +1130,26 @@
    "w": 1440,
    "x": 19400,
    "y": 0
+  },
+  "P1OgDetailThemes.dc.html": {
+   "expand": "fill",
+   "h": 1566,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情：下載預覽圖跟著主題",
+   "w": 2520,
+   "x": 20920,
+   "y": 0
+  },
+  "P2MusicChartDownloadThemes.dc.html": {
+   "expand": "fill",
+   "h": 3390,
+   "is_interactive": true,
+   "page": "musicdetail",
+   "title": "譜面：儲存完整譜面跟著主題",
+   "w": 1760,
+   "x": 23944,
+   "y": 0
   }
  },
  "createdOnFiles": {
@@ -1420,7 +1440,12 @@
   "p1navpending-spec-1",
   "p1detailvoice-spec-1",
   "p2musicbatch-spec-1",
-  "p1cardsbatch-spec-1"
+  "p1cardsbatch-spec-1",
+  "p1ogdetail-spec-2",
+  "p1ogmember-spec-2",
+  "rules-sharecolours",
+  "p1ogdetailthemes-spec-1",
+  "p2musicchartdownloadthemes-spec-1"
  ],
  "notes": {
   "account-spec-1": {
@@ -2634,7 +2659,7 @@
   "p1ogmember-spec-1": {
    "fill": "blue",
    "page": "member",
-   "text": "1｜成員頁 OG\n• 背景：成員 color1 與白色 20% 混色後平塗（櫻巫女 #FF909E → #ffe3e7）。\n• 兩角各一個 chr_motif_main，透明度 35%，放在正方形範圍外。\n• 中央：4★ 縮圖 240px、成員名 64px、「期別・卡片數」28px。名字過長縮字到 48px。",
+   "text": "1｜成員頁 OG\n• 背景：平塗該成員淺色主題的 brand-subtle（櫻巫女 #ffe6e8），2026-12-20 起取代原本的 color1 混白，見 2。\n• 兩角各一個 chr_motif_main，透明度 35%，放在正方形範圍外。\n• 中央：4★ 縮圖 240px、成員名 64px、「期別・卡片數」28px。名字過長縮字到 48px。",
    "w": 520,
    "x": 1520,
    "y": 0
@@ -2853,7 +2878,7 @@
   "p1sharemenu-spec-3": {
    "fill": "blue",
    "page": "detail",
-   "text": "3｜下載的圖\n• 版型同 P1OgDetail，三圍與技能等級用頁面上目前選的等級與綻放，文字用介面語言。\n• 每次請求即時產生，不快取（回應 Cache-Control: no-store，不進 CDN）；這跟 og:image 那張固定滿級滿綻放、可快取的圖分開。\n• 參數超出範圍（等級大於上限、綻放不在 0–5）回 400。\n• 前端用 fetch 取回 blob 再觸發下載，才能顯示產生中與失敗狀態。檔名 holodori-{卡片 id}-lv{等級}-b{綻放}.jpg。",
+   "text": "3｜下載的圖\n• 版型同 P1OgDetail，三圍與技能等級用頁面上目前選的等級與綻放，文字用介面語言。\n• 每次請求即時產生，不快取（回應 Cache-Control: no-store，不進 CDN）；這跟 og:image 那張固定滿級滿綻放、可快取的圖分開。\n• 參數超出範圍（等級大於上限、綻放不在 0–5）回 400。\n• 前端用 fetch 取回 blob 再觸發下載，才能顯示產生中與失敗狀態。檔名 holodori-{卡片 id}-lv{等級}-b{綻放}.jpg。\n• 配色跟著使用者當下的布景與深淺色（月太 2026-12-20），見「卡片詳情：下載預覽圖跟著主題」。",
    "w": 520,
    "x": 15160,
    "y": 520
@@ -2997,7 +3022,7 @@
   "p2musicchartdownload-spec-1": {
    "fill": "blue",
    "page": "musicdetail",
-   "text": "1｜儲存完整譜面的輸出圖片（月太 2026-12-17）\n• 按「儲存完整譜面」產生的 PNG。在瀏覽器端用同一份譜面 SVG 組成，不經伺服器。永遠用淺色底（同 OG 圖），不跟深色模式；套用目前的顯示開關。2× 像素密度輸出。\n• 版面（月太 2026-12-17 選 B，左側資訊欄）：左邊 232px 資訊欄，由上而下是封面（232px 方形）、讀音、曲名、演唱者與類型、長度・BPM、難度膠囊、數據清單（音符數、平均 NPS、峰值 NPS、金色 note、譜面長度，每列上方細分隔線），最下面貼底放 holodori-net 字標與資料版本日期。右邊是譜面，下方接圖例（在譜面寬度內換行）。\n• 每欄 10 秒，跟網頁上的譜面預覽一樣（月太：網頁和下載圖要一致）。高度由左側資訊欄或譜面＋圖例中較高者決定。\n• 圖寬跟著譜面走：寬度＝232 ＋ 40 ＋ 欄數 × 148px − 4 ＋ 左右邊距 80，不固定寬度，右邊不會空出一塊。\n• 板上畫兩首（實際尺寸，EXPERT，全部顯示）：最短的 Renai Circulation（m0206，1:30，9 欄，圖 1680 × 738）與最長的 We are GAMERS !!!!（m0342，2:46，17 欄，圖 2864 × 715；奏（かなで）m0131 一樣長）。\n• 檔名：{曲名}_{難度}.png，例 flower rhapsody_EXPERT.png（檔名不允許的字元換成底線）。",
+   "text": "1｜儲存完整譜面的輸出圖片（月太 2026-12-17）\n• 按「儲存完整譜面」產生的 PNG。在瀏覽器端用同一份譜面 SVG 組成，不經伺服器。配色跟著使用者當下的主題（見「譜面：儲存完整譜面跟著主題」，月太 2026-12-20）；套用目前的顯示開關。2× 像素密度輸出。\n• 版面（月太 2026-12-17 選 B，左側資訊欄）：左邊 232px 資訊欄，由上而下是封面（232px 方形）、讀音、曲名、演唱者與類型、長度・BPM、難度膠囊、數據清單（音符數、平均 NPS、峰值 NPS、金色 note、譜面長度，每列上方細分隔線），最下面貼底放 holodori-net 字標與資料版本日期。右邊是譜面，下方接圖例（在譜面寬度內換行）。\n• 每欄 10 秒，跟網頁上的譜面預覽一樣（月太：網頁和下載圖要一致）。高度由左側資訊欄或譜面＋圖例中較高者決定。\n• 圖寬跟著譜面走：寬度＝232 ＋ 40 ＋ 欄數 × 148px − 4 ＋ 左右邊距 80，不固定寬度，右邊不會空出一塊。\n• 板上畫兩首（實際尺寸，EXPERT，全部顯示）：最短的 Renai Circulation（m0206，1:30，9 欄，圖 1680 × 738）與最長的 We are GAMERS !!!!（m0342，2:46，17 欄，圖 2864 × 715；奏（かなで）m0131 一樣長）。\n• 檔名：{曲名}_{難度}.png，例 flower rhapsody_EXPERT.png（檔名不允許的字元換成底線）。",
    "w": 520,
    "x": 13024,
    "y": 0
@@ -3616,6 +3641,46 @@
    "x": 18800,
    "y": 0,
    "text": "1｜卡圖控制列的語音按鈕（月太 2026-12-18 同意找回舊站的卡片語音）\n• 位置：「全螢幕播放」右邊，同一種文字按鈕（品牌色、18px Lucide 圖示、高 40px）。只在 GET /api/v1/cards/{id} 的 media.voice 有值時顯示（目前只有 5★ 卡，111／219 張）；3★、4★ 卡不顯示，也不留空位。\n• 待機：volume-2 圖示＋「播放語音」，aria-pressed=\"false\"。\n• 按下：開始下載 voice（flac，約 2 MB，按下才載入，不預先下載）。還不能播放時顯示轉圈＋「語音載入中」（灰字，aria-busy；減少動態時不轉）。\n• 播放中：square 圖示＋「停止語音」，淡品牌色底（淺色 #fbeef0／深色 #44292f），aria-pressed=\"true\"；再按停止並回到開頭。播完自動回到待機。\n• 失敗（下載或解碼失敗）：rotate-ccw＋「重試語音」，旁邊灰字「語音無法載入」（role=status）；按重試重新請求一次。\n• 滑鼠移入（hover:hover）與鍵盤焦點：淡品牌色底；焦點 2px #d6324f 外框，offset 2px。\n• 640px 以下：「全螢幕播放」與語音按鈕都只留圖示（40×40，文字改為 aria-label），兩個開關維持在同一列。失敗時的「語音無法載入」照常顯示，空間不夠時開關換到下一列（兩個一起）。\n\n2｜全螢幕\n• 進入全螢幕時自動播放一次（進入全螢幕是使用者手勢，瀏覽器允許有聲播放）；如果已經在播放就繼續播，不從頭開始。離開全螢幕時停止。\n• 全螢幕元素左上角（距邊 16px，手機 10px）兩顆 44px 圓鈕（手機 40px），半透明黑底 #0000008c、白色 20px 圖示、背景模糊：重播（rotate-ccw，從頭播放；載入中顯示轉圈）、靜音（volume-2 ↔ volume-x，aria-pressed）。\n• 這兩顆圓鈕要放在全螢幕的那個元素裡面，否則原生全螢幕時看不到。\n• 靜音只在這個分頁內記住（sessionStorage），換卡片仍保留；靜音時自動播放照常進行但沒有聲音，取消靜音就聽到剩下的部分。卡圖控制列的「播放語音」是明確的播放動作，一律有聲播放。\n• 失敗：圓鈕旁出現「語音無法載入」小膠囊（role=status，3 秒後淡出），按重播再請求一次。\n\n3｜共通\n• 同時只有一個聲音：開始播放語音時停止頁面上其他音訊。分頁隱藏（visibilitychange）時暫停，回來不自動續播。離開頁面或切換到另一張卡時停止並釋放。\n• 切換綻放、等級、開關動態卡面或簽名都不影響語音。\n• 畫面上的狀態是示意；預設樣子以「卡片詳情」畫板為準。"
+  },
+  "rules-sharecolours": {
+   "fill": "blue",
+   "page": "rules",
+   "w": 520,
+   "x": 1240,
+   "y": 947,
+   "text": "分享圖用色規則（月太 2026-12-20，全站統一）\n• 使用者按下才即時產生的下載圖，跟著使用者當下的布景成員與深淺色：卡片分享選單「下載預覽圖」（伺服器產生，請求帶 theme＋mode，不合法退回みこ淺色，no-store）、譜面「儲存完整譜面」PNG（瀏覽器直接讀當下 token）。畫板：「卡片詳情：下載預覽圖跟著主題」「譜面：儲存完整譜面跟著主題」。\n• 預先產生的 og:image 不跟使用者：只屬於一位成員的頁面（卡片詳情、成員頁）用「該成員的淺色主題」；其他頁（首頁、各列表、搜尋、關於本站、多人演唱的歌曲詳情等）用官方配色＝みこ淺色。畫板：分享預覽：卡片詳情 3、成員頁 2。\n• 色值一律取主題 token（API /themes＝packages/ui/styles/tokens.css），不寫死色碼：圖底 surface（譜面圖 canvas、成員頁 OG brand-subtle）、主要文字 text、次要小字 text-muted、\"-net\" 與重點字 text-brand、淺底塊 surface-raised、小膠囊與空格 surface-sunken、細框 border／border-control、有效格 action。Logo 圖示換成該成員的 logo 縮圖（同頁首）。\n• 固定不變：卡面圖與白框、頭像白框、母題圖、特化圓底色與白框、遊戲圖示、星數、譜面軌道與 note 色、圖例色塊、封面圖。\n• 深色時才換：陰影 #00000066；屬性／特化列 #62628E → text；類型字樣 → attr-* token；難度與歌曲類型膠囊用網頁深色模式的樣式。\n• 新增任何分享圖或下載圖時照這條，並在該畫板 note 寫出對應。"
+  },
+  "p1ogdetail-spec-2": {
+   "fill": "blue",
+   "page": "detail",
+   "w": 520,
+   "x": 1520,
+   "y": 1640,
+   "text": "3｜og:image 用卡片所屬成員的主題色（月太 2026-12-20）\n• 預先產生的卡片詳情 og:image 依卡片的成員套該成員的「淺色」主題，不跟使用者（爬蟲沒有當下主題），仍然預先產生、可快取。\n• 色值對應與「卡片詳情：下載預覽圖跟著主題」的淺色版相同：圖底 = surface、主要文字 = text、次要小字 = text-muted、\"-net\" 與重點字 = text-brand、三圍列底 = surface-raised、技能等級膠囊與協力空格 = surface-sunken、協力格框 = border-control、有效格 = action、服裝技能左線 = border；Logo 圖示換成該成員的 logo 縮圖。\n• 固定：卡面與白框、特化圓、遊戲圖示、星數、屬性／特化列 #62628E、類型字樣（例 #c2185b）。\n• みこ的卡就是官方配色，圖 1、2 不變。主題資料改版時（/themes 變動）要重產該成員的 og:image。"
+  },
+  "p1ogdetailthemes-spec-1": {
+   "fill": "blue",
+   "page": "detail",
+   "w": 520,
+   "x": 23520,
+   "y": 0,
+   "text": "1｜下載預覽圖的配色（月太 2026-12-20）\n• 分享選單的「下載預覽圖」每次即時產生，改用使用者當下的布景成員與深淺色。前端在請求加上 theme（成員 id）與 mode（light／dark）；值不合法時退回みこ淺色。仍然 no-store。\n• 預先產生的 og:image 不跟使用者（爬蟲沒有「當下主題」）：卡片詳情、成員頁用該卡／該成員的淺色主題，其他頁用みこ淺色。整套規則見「設計規則」頁「分享圖用色規則」。\n• 色值以 API /themes（同 packages/ui/styles/tokens.css）為準。對應：圖底 = surface；卡名、數值、主要文字 = text；成員名、取得方式、次要小字 = text-muted；\"-net\" 與重點字 = text-brand；三圍列底 = surface-raised；技能等級小膠囊、協力格空格 = surface-sunken；協力格框線 = border-control；協力格有效格 = action；隊長服裝技能左側線 = border。深色時卡圖陰影改 #00000066。\n• Logo 圖示換成布景成員的 logo 縮圖（img_card_thumb_{成員}-4-cmmn-0000-00 的 icon-logo-64，同頁首）。\n• 固定不變：卡面圖與 4px 白框、特化圓底色（#FF3BC8／#3B89FF／#FFAC1C）與 2px 白框、遊戲圖示（屬性、特化、技能、服裝）、星數。\n• 淺色時屬性／特化列 #62628E 與類型字樣（例 #c2185b）照舊；深色時屬性／特化列改 text，類型字樣改該屬性的 attr-* token（例 attr-cute #ff7eb6），避免深底看不清。"
+  },
+  "p1ogmember-spec-2": {
+   "fill": "blue",
+   "page": "member",
+   "w": 520,
+   "x": 1520,
+   "y": 1240,
+   "text": "2｜og:image 用該成員的主題色（月太 2026-12-20）\n• 預先產生的成員頁 og:image 套該成員的「淺色」主題：底 = brand-subtle、成員名 = text、「期別・卡片數」= text-muted、\"-net\" = text-brand、頭像陰影 = text-brand 15%（#RRGGBB26）。Logo 圖示換成該成員的 logo 縮圖。\n• 固定：頭像 8px 白框、兩角母題圖（35% 透明）、版面與字級同 1。\n• 主題資料改版時要重產該成員的 og:image。"
+  },
+  "p2musicchartdownloadthemes-spec-1": {
+   "fill": "blue",
+   "page": "musicdetail",
+   "w": 520,
+   "x": 25784,
+   "y": 0,
+   "text": "1｜儲存完整譜面的配色（月太 2026-12-20）\n• 取代原本「永遠用淺色底」：輸出圖用使用者當下的布景成員與深淺色，在瀏覽器端直接讀當下的主題 token。\n• 對應：圖底 = canvas；曲名、數值、字標 = text；讀音、演唱者、長度・BPM、數據標籤、小節號、時間、圖例文字、資料版本 = text-muted；\"-net\" = text-brand；數據清單分隔線 = border。Logo 圖示換成布景成員的 logo 縮圖（同頁首）。\n• 固定不變：譜面軌道底 #1f1a1c 與格線、所有 note 顏色、BPM／拍號／捲動速度標記、圖例色塊、封面圖。\n• 難度膠囊與歌曲類型膠囊：淺色照舊；深色用網頁深色模式的樣式（EXPERT 底 #362d45、字 #9A93FF、框 #9A93FF99；翻唱 底 #FFCD752E、字與圖示 #FFCD75），其他難度與原創比照音樂詳情深色板。"
   }
  },
  "order": [
@@ -3731,7 +3796,9 @@
   "P2MusicBatchStates.dc.html",
   "P2MusicBatchStatesDark.dc.html",
   "P1CardsBatchStates.dc.html",
-  "P1CardsBatchStatesDark.dc.html"
+  "P1CardsBatchStatesDark.dc.html",
+  "P1OgDetailThemes.dc.html",
+  "P2MusicChartDownloadThemes.dc.html"
  ],
  "pages": [
   {
