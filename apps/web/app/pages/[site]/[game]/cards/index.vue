@@ -780,6 +780,7 @@ const conditions = computed(() => {
         v-if="shown.length"
         :ref="(el) => (batches.grid.value = el as HTMLElement | null)"
         class="card-grid"
+        :class="{ 'sk-rest': !batches.skeletonsOnScreen.value }"
         :aria-busy="batches.busy.value"
       >
         <!-- The first row loads at once, the first tile first: it is the

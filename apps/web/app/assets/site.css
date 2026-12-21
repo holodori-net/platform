@@ -1298,6 +1298,11 @@ html[data-theme$='dark'] {
     0 0 / 300% 100%;
   animation: skeleton-sweep 1.4s ease-in-out infinite;
 }
+/* Skeletons out of view (a batched list's next row) hold still: a running
+   sweep repaints every frame even off screen. */
+.sk-rest .sk {
+  animation-play-state: paused;
+}
 @keyframes skeleton-sweep {
   from {
     background-position: 100% 0;
