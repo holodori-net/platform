@@ -36,6 +36,13 @@ export function useListBatches<T>(
   const grid = ref<HTMLElement | null>(null);
   /** The first skeleton of the row after the drawn items. */
   const sentinel = ref<HTMLElement | null>(null);
+  /**
+   * True while the skeleton row is on screen. The row waits below the
+   * drawn items, mostly far out of view, and its sweep would otherwise
+   * repaint every frame for as long as the page is open (a quarter of a
+   * CPU core on an idle card list): the page pauses it while hidden.
+   */
+  const skeletonsOnScreen = ref(false);
   /** Skeletons that finish the last row, or fill a new one. */
   const skeletons = computed(() => {
     if (!hasMore.value) return 0;
@@ -104,11 +111,23 @@ export function useListBatches<T>(
       },
       { rootMargin: '0px 0px 100% 0px' },
     );
+    const onScreen = new IntersectionObserver((entries) => {
+      const last = entries.at(-1);
+      if (last) skeletonsOnScreen.value = last.isIntersecting;
+    });
     watch(
       sentinel,
       (el, old) => {
-        if (old) observer.unobserve(old);
-        if (el) observer.observe(el);
+        if (old) {
+          observer.unobserve(old);
+          onScreen.unobserve(old);
+        }
+        if (el) {
+          observer.observe(el);
+          onScreen.observe(el);
+        } else {
+          skeletonsOnScreen.value = false;
+        }
       },
       { flush: 'post' },
     );
@@ -135,6 +154,7 @@ export function useListBatches<T>(
     );
     onScopeDispose(() => {
       observer.disconnect();
+      onScreen.disconnect();
       resize.disconnect();
     });
   }
@@ -147,6 +167,7 @@ export function useListBatches<T>(
     /** The end-of-list line shows only when more than one batch matched. */
     showEnd: computed(() => !hasMore.value && total.value > LIST_BATCH),
     skeletons,
+    skeletonsOnScreen,
     /** Binds the first skeleton of the row (a component or an element). */
     setSentinel(el: unknown) {
       sentinel.value =

@@ -763,6 +763,7 @@ const sortValue = computed(() =>
         v-if="shown.length"
         :ref="(el) => (batches.grid.value = el as HTMLElement | null)"
         class="music-grid"
+        :class="{ 'sk-rest': !batches.skeletonsOnScreen.value }"
         :aria-busy="batches.busy.value"
       >
         <!-- The first row loads its jackets at once, the first one first:
