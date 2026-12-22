@@ -14,7 +14,7 @@ sha=$3
 # orchestrator image is built on the contract image of tools.sha, and `hd probe`
 # inside it names the tools' job images with that commit. The tools image the
 # GitOps repository runs itself (the egress proxy) follows tools.sha below.
-services=(api web render orchestrator)
+services=(account api game-gateway web render orchestrator)
 tools_sha=$(cat "$source/tools.sha")
 
 branch=$(git -C "$gitops" rev-parse --abbrev-ref HEAD)
