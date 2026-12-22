@@ -8,7 +8,7 @@ import { translateAccount } from '~/utils/account-messages';
  * the visitor back here.
  */
 export default defineNuxtPlugin(() => {
-  const { check, refresh, status } = useAccount();
+  const { check, clear, refresh, status } = useAccount();
   const { site } = useSite();
   const { show } = useToast();
   const router = useRouter();
@@ -28,8 +28,9 @@ export default defineNuxtPlugin(() => {
   document.addEventListener('visibilitychange', checkAgain);
   // Signing in or out in another window shows here at once, and a page the
   // browser kept from before is not trusted to be current.
-  window.addEventListener('storage', ({ key }) => {
-    if (key === accountHintKey || key === null) void check();
+  window.addEventListener('storage', ({ key, newValue }) => {
+    if (key === accountHintKey && newValue === null) clear();
+    else if (key === accountHintKey || key === null) void check();
   });
   window.addEventListener('pageshow', ({ persisted }) => {
     if (persisted) checkAgain();

@@ -29,6 +29,13 @@ export function accountError(error: unknown): AccountError {
   };
 }
 
+/** The error of a call whose person has signed out since. */
+export function sessionOver(): Error {
+  return Object.assign(new Error('The session is over.'), {
+    data: { error: { code: 'unauthorized' } },
+  });
+}
+
 /** How long a player ID is. */
 export const playerIdLength = 8;
 

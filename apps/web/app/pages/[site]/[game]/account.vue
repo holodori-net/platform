@@ -212,8 +212,8 @@ async function exportData() {
     // Safari reads the file after the click has returned.
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
     toast(a('toast.exported', { file }));
-  } catch {
-    exportFailed.value = true;
+  } catch (error) {
+    exportFailed.value = accountError(error).code !== 'unauthorized';
   } finally {
     exporting.value = false;
   }

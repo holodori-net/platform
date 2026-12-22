@@ -1,6 +1,6 @@
 import type { AccountUser, MeResponse } from '~/utils/account-types';
 
-import { accountError } from '~/utils/account';
+import { accountError, sessionOver } from '~/utils/account';
 
 /**
  * Whether this browser signed in before. The session cookie itself is out of
@@ -30,6 +30,11 @@ function writeHint(signedIn: boolean) {
 export const accountHintScript = `try{if(localStorage.getItem('${accountHintKey}'))document.documentElement.dataset.account=''}catch{}`;
 
 let loading: null | Promise<boolean> = null;
+/**
+ * Goes up whenever the page stops showing a person. An answer that was asked
+ * for before that is about someone who is gone, so it is never used.
+ */
+let era = 0;
 
 /**
  * The visitor's account, known in the browser only: the server never asks
@@ -47,12 +52,17 @@ export function useAccount() {
 
   /** The account is gone from this browser. */
   function clear() {
+    era += 1;
+    loading = null;
     user.value = null;
     status.value = 'out';
     writeHint(false);
   }
 
-  /** Calls the account service; a refused session signs the page out. */
+  /**
+   * Calls the account service; a refused session signs the page out. The
+   * answer to a call that outlived its person fails like a refused session.
+   */
   async function call<T>(
     path: string,
     options: {
@@ -62,15 +72,19 @@ export function useAccount() {
       timeout?: number;
     } = {},
   ): Promise<T> {
+    const mine = era;
     try {
-      return await $fetch<T>(path, {
+      const answer = await $fetch<T>(path, {
         baseURL: base,
         credentials: 'include',
         retry: 0,
         timeout: 20_000,
         ...options,
       } as Parameters<typeof $fetch<T>>[1]);
+      if (mine !== era) throw sessionOver();
+      return answer;
     } catch (error) {
+      if (mine !== era) throw sessionOver();
       if (accountError(error).code === 'unauthorized') clear();
       throw error;
     }
@@ -80,6 +94,8 @@ export function useAccount() {
     try {
       const response = await call<MeResponse>('/v1/me');
       if (response.user) {
+        // Another tab signed in with another account.
+        if (user.value && user.value.id !== response.user.id) era += 1;
         user.value = response.user;
         status.value = 'in';
         writeHint(true);
@@ -97,8 +113,12 @@ export function useAccount() {
    * Resolves to whether the service answered.
    */
   function refresh(): Promise<boolean> {
-    loading ??= fetchUser().finally(() => (loading = null));
-    return loading;
+    if (loading) return loading;
+    const mine = fetchUser().finally(() => {
+      if (loading === mine) loading = null;
+    });
+    loading = mine;
+    return mine;
   }
   /**
    * Reads the account in a browser that signed in before, and in a page that
