@@ -106,22 +106,24 @@ export function firstEventAt(events: NoteSoundEvent[], time: number) {
   return low;
 }
 
-/** Which hold loops run at `time`. */
-export function loopsAt(holds: NoteSoundHold[], time: number) {
-  let normal = false;
-  let gold = false;
-  for (const hold of holds) {
-    if (hold.start <= time && time < hold.end) {
-      if (hold.gold) gold = true;
-      else normal = true;
-      if (normal && gold) break;
-    }
+/** The stretches during which a loop sounds: overlapping holds share one. */
+export function loopSpans(holds: NoteSoundHold[], gold: boolean) {
+  const spans: { end: number; start: number }[] = [];
+  const kind = holds
+    .filter((hold) => hold.gold === gold)
+    .sort((a, b) => a.start - b.start);
+  for (const { end, start } of kind) {
+    const last = spans.at(-1);
+    if (last && start <= last.end) last.end = Math.max(last.end, end);
+    else spans.push({ end, start });
   }
-  return { gold, normal };
+  return spans;
 }
 
 /** How far ahead, in seconds of real time, sounds are scheduled. */
 const LOOKAHEAD = 0.1;
+/** A sound this late (s) is left out: its moment has passed. */
+const MAX_LATE = 0.06;
 /** The most output delay we make up for (s); more is a bad reading. */
 const MAX_LEAD = 0.5;
 
@@ -132,6 +134,9 @@ const MAX_LEAD = 0.5;
  * but Web Audio does not: a sound started now is heard `lead` seconds
  * later (a few ms on wired speakers, 150 ms or more on Bluetooth). So it
  * starts that much earlier; one already due starts at once.
+ *
+ * Only for browsers where the song plays outside the audio context; where
+ * it plays inside, no delay has to be guessed (`MusicPlayer.contextTime`).
  */
 export function startDelay(
   eventMs: number,
@@ -174,26 +179,34 @@ export class NoteSoundEngine {
   private gain: GainNode | null = null;
   private lastTime = -1;
   private loading: null | Promise<void> = null;
-  private loops: Partial<Record<'gold' | 'normal', AudioBufferSourceNode>> = {};
+  private loops: { end: number; sound: NoteSound; start: number }[] = [];
+  private loopsStarted = new Set<number>();
+  /** The context this engine made itself, and so closes. */
+  private own: AudioContext | null = null;
   private pending = new Set<AudioBufferSourceNode>();
   private plan: NoteSoundPlan = { events: [], holds: [] };
 
   private readonly url: (path: string) => string;
+  private volume = 1;
 
   constructor(url: (path: string) => string) {
     this.url = url;
   }
 
-  /** Stops everything and closes the audio context. */
+  /** Stops everything and closes the engine's own audio context. */
   dispose() {
     this.stop();
-    void this.context?.close();
+    void this.own?.close();
+    this.own = null;
     this.context = null;
   }
 
-  /** Starts loading the clips (once); safe to call again. */
-  load() {
-    this.unlock();
+  /**
+   * Starts loading the clips (once); safe to call again. The sounds play in
+   * `shared`, the context the song plays in, or in one of their own.
+   */
+  load(shared: AudioContext | null = null) {
+    this.unlock(shared);
     if (!this.loading && this.context) {
       const context = this.context;
       this.loading = Promise.all(
@@ -216,12 +229,37 @@ export class NoteSoundEngine {
     return this.loading ?? Promise.resolve();
   }
 
+  private play(sound: NoteSound, at: number, loopUntil?: number) {
+    const { context, gain } = this;
+    const buffer = this.buffers?.[sound];
+    if (!buffer || !context || !gain) return;
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gain);
+    source.onended = () => this.pending.delete(source);
+    this.pending.add(source);
+    source.loop = loopUntil !== undefined;
+    source.start(at);
+    if (loopUntil !== undefined) source.stop(loopUntil);
+  }
+
   setPlan(plan: NoteSoundPlan) {
     this.stop();
     this.plan = plan;
+    this.loops = [
+      ...loopSpans(plan.holds, false).map((span) => ({
+        ...span,
+        sound: 'note-long-loop' as const,
+      })),
+      ...loopSpans(plan.holds, true).map((span) => ({
+        ...span,
+        sound: 'critical-long-loop' as const,
+      })),
+    ];
   }
 
   setVolume(volume: number) {
+    this.volume = volume;
     if (this.gain) this.gain.gain.value = volume;
   }
 
@@ -229,10 +267,7 @@ export class NoteSoundEngine {
   stop() {
     for (const source of this.pending) source.stop();
     this.pending.clear();
-    for (const key of ['gold', 'normal'] as const) {
-      this.loops[key]?.stop();
-      delete this.loops[key];
-    }
+    this.loopsStarted.clear();
     this.lastTime = -1;
   }
 
@@ -240,60 +275,63 @@ export class NoteSoundEngine {
    * Creates or resumes the audio context; call it from a click or key
    * handler, where browsers allow audio to start.
    */
-  unlock() {
+  private unlock(shared: AudioContext | null) {
     if (typeof AudioContext === 'undefined') return;
-    if (!this.context) {
-      this.context = new AudioContext();
-      this.gain = this.context.createGain();
-      this.gain.connect(this.context.destination);
+    const context = shared ?? (this.own ??= new AudioContext());
+    if (context !== this.context) {
+      this.stop();
+      this.context = context;
+      this.gain = context.createGain();
+      this.gain.gain.value = this.volume;
+      this.gain.connect(context.destination);
     }
-    if (this.context.state === 'suspended') void this.context.resume();
+    if (context.state === 'suspended') void context.resume();
   }
 
-  /** Moves to `time` (ms) at playback `rate`. */
-  update(time: number, rate: number) {
-    const { buffers, context, gain } = this;
-    if (!buffers || !context || !gain) return;
+  /**
+   * Moves to `time` (ms) at playback `rate`. `contextTime` gives the
+   * context time (s) a song time (ms) is mixed at when the song plays in
+   * the same context, or null while that is not known yet; without it the
+   * output delay the browser reports is used.
+   */
+  update(
+    time: number,
+    rate: number,
+    contextTime?: (ms: number) => null | number,
+  ) {
+    const { buffers, context } = this;
+    if (!buffers || !context) return;
     if (context.state === 'suspended') void context.resume();
-    const { events, holds } = this.plan;
+    const now = context.currentTime;
+    const lead = outputLead(context);
+    const startAt =
+      contextTime ?? ((ms: number) => now + startDelay(ms, time, rate, lead));
+    if (startAt(time) === null) return;
+    const { events } = this.plan;
     if (isSeek(this.lastTime, time, rate)) {
       // A start or a seek: carry on from here without the sounds passed.
       this.stop();
       this.cursor = firstEventAt(events, time);
     }
     this.lastTime = time;
-    const lead = outputLead(context);
-    const horizon = time + (LOOKAHEAD + lead) * 1000 * rate;
-    while (this.cursor < events.length && events[this.cursor]!.time < horizon) {
+    for (; this.cursor < events.length; this.cursor += 1) {
       const event = events[this.cursor]!;
-      const at = context.currentTime + startDelay(event.time, time, rate, lead);
-      for (const sound of event.sounds) {
-        const buffer = buffers[sound];
-        if (!buffer) continue;
-        const source = context.createBufferSource();
-        source.buffer = buffer;
-        source.connect(gain);
-        source.onended = () => this.pending.delete(source);
-        this.pending.add(source);
-        source.start(at);
-      }
-      this.cursor += 1;
+      const at = startAt(event.time)!;
+      if (at >= now + LOOKAHEAD) break;
+      if (at < now - MAX_LATE) continue;
+      for (const sound of event.sounds) this.play(sound, Math.max(now, at));
     }
-    const active = loopsAt(holds, time);
-    for (const key of ['gold', 'normal'] as const) {
-      const sound: NoteSound =
-        key === 'gold' ? 'critical-long-loop' : 'note-long-loop';
-      if (active[key] && !this.loops[key] && buffers[sound]) {
-        const source = context.createBufferSource();
-        source.buffer = buffers[sound];
-        source.loop = true;
-        source.connect(gain);
-        source.start();
-        this.loops[key] = source;
-      } else if (!active[key] && this.loops[key]) {
-        this.loops[key].stop();
-        delete this.loops[key];
-      }
-    }
+    this.loops.forEach((loop, index) => {
+      if (loop.end <= time || this.loopsStarted.has(index)) return;
+      const at = startAt(loop.start)!;
+      if (at >= now + LOOKAHEAD) return;
+      this.loopsStarted.add(index);
+      // Real time from now on: the delay cancels out between both ends.
+      const length = (loop.end - Math.max(loop.start, time)) / 1000 / rate;
+      const until = contextTime
+        ? contextTime(loop.end)!
+        : Math.max(now, at) + length;
+      if (until > now) this.play(loop.sound, Math.max(now, at), until);
+    });
   }
 }

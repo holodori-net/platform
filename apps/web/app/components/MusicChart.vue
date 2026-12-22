@@ -18,6 +18,7 @@ import {
 } from '~/utils/music';
 import type { PlayerRate } from '~/utils/music-player';
 import { NoteSoundEngine, noteSoundPlan } from '~/utils/note-sounds';
+import { ShownPosition } from '~/utils/song-clock';
 
 /**
  * The chart preview of the music detail page (P2MusicDetail 7, 11, 12):
@@ -90,33 +91,31 @@ const current = computed(() => !!src.value && player.src.value === src.value);
 /**
  * The playback position in ms, moved on every frame while playing: the
  * player's state follows `timeupdate` (a few times a second), which made
- * the playhead and progress bar move in steps. Between two readings that
- * do not change, it runs on at the playback rate.
+ * the playhead and progress bar move in steps.
  */
 const smoothMs = ref(0);
+const shown = new ShownPosition();
 let frame = 0;
-let lastRead = -1;
-let lastReadAt = 0;
 function tick() {
-  const now = performance.now();
-  const read = player.position();
-  if (read !== lastRead) {
-    lastRead = read;
-    lastReadAt = now;
-  }
-  const ahead = Math.min(0.5, (now - lastReadAt) / 1000) * player.rate.value;
-  smoothMs.value = (read + ahead) * 1000;
+  smoothMs.value =
+    shown.tick(performance.now() / 1000, player.position(), player.rate.value) *
+    1000;
   frame = requestAnimationFrame(tick);
 }
 function stopTicking() {
   if (frame) cancelAnimationFrame(frame);
   frame = 0;
 }
+/** The position is about to jump: the playhead and hit sounds jump too. */
+function jump() {
+  shown.reset();
+  sounds?.stop();
+}
 watch(
   () => [current.value, player.playing.value, player.loading.value] as const,
   ([isCurrent, playing, loading]) => {
     stopTicking();
-    lastRead = -1;
+    shown.reset();
     if (import.meta.client && isCurrent && playing && !loading) tick();
   },
 );
@@ -137,6 +136,8 @@ const playMs = computed(() =>
 const SOUND_KEY = 'hd-chart-se';
 const noteSound = ref(true);
 let sounds: NoteSoundEngine | null = null;
+/** The audio context the song plays in, where the browser supports it. */
+let context: AudioContext | null = null;
 function soundEngine() {
   if (!sounds && import.meta.client) {
     sounds = new NoteSoundEngine((path) => assetUrl(path) ?? path);
@@ -178,13 +179,21 @@ watch(playMs, (ms) => {
     ms !== null &&
     player.owner.value === 'chart'
   )
-    sounds.update(ms, player.rate.value);
+    sounds.update(
+      ms,
+      player.rate.value,
+      context ? (at) => player.contextTime(at / 1000) : undefined,
+    );
   else sounds.stop();
 });
 onBeforeUnmount(() => sounds?.dispose());
-/** Lets the hit sounds start: browsers allow audio only after a click. */
+/**
+ * Lets the hit sounds start: browsers allow audio only after a click. The
+ * song shares their audio context, so both reach the ear together.
+ */
 function unlockSounds() {
-  if (noteSound.value) void soundEngine()?.load();
+  context = player.route();
+  if (noteSound.value) void soundEngine()?.load(context);
 }
 
 function take() {
@@ -196,6 +205,7 @@ function take() {
 function seek(ms: number) {
   if (!take()) return;
   follow.value = true;
+  jump();
   void player.play({ at: ms / 1000 });
 }
 function toggle() {
@@ -209,8 +219,14 @@ function toggle() {
 }
 function barSeek(ms: number) {
   if (!take()) return;
+  jump();
   if (player.playing.value) void player.play({ at: ms / 1000 });
   else player.seek(ms / 1000);
+}
+
+function setRate(rate: PlayerRate) {
+  jump();
+  player.setRate(rate);
 }
 
 const follow = ref(true);
@@ -401,7 +417,7 @@ watch(difficulty, () => {
       @retry="player.retry()"
       @seek="barSeek"
       @set-muted="player.setMuted($event)"
-      @set-rate="player.setRate($event)"
+      @set-rate="setRate"
       @set-volume="player.setVolume($event)"
       @toggle="toggle"
     />
