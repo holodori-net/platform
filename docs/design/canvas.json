@@ -973,7 +973,7 @@
   },
   "P2Home.dc.html": {
    "expand": "fill",
-   "h": 1640,
+   "h": 1439,
    "is_interactive": true,
    "page": "home",
    "title": "首頁（加上新歌曲）",
@@ -983,7 +983,7 @@
   },
   "P2HomeDark.dc.html": {
    "expand": "fill",
-   "h": 1640,
+   "h": 1439,
    "is_interactive": true,
    "page": "home",
    "title": "首頁（深色）",
@@ -1526,7 +1526,6 @@
   "rules-sharecolours",
   "p1ogdetailthemes-spec-1",
   "p2musicchartdownloadthemes-spec-1",
-  "p2home-spec-8",
   "p6privacy-spec-1",
   "p6privacy-spec-2",
   "p6privacy-spec-5",
@@ -3768,18 +3767,10 @@
    "y": 0,
    "text": "1｜儲存完整譜面的配色（月太 2026-12-20）\n• 取代原本「永遠用淺色底」：輸出圖用使用者當下的布景成員與深淺色，在瀏覽器端直接讀當下的主題 token。\n• 對應：圖底 = canvas；曲名、數值、字標 = text；讀音、演唱者、長度・BPM、數據標籤、小節號、時間、圖例文字、資料版本 = text-muted；\"-net\" = text-brand；數據清單分隔線 = border。Logo 圖示換成布景成員的 logo 縮圖（同頁首）。\n• 固定不變：譜面軌道底 #1f1a1c 與格線、所有 note 顏色、BPM／拍號／捲動速度標記、圖例色塊、封面圖。\n• 難度膠囊與歌曲類型膠囊：淺色照舊；深色用網頁深色模式的樣式（EXPERT 底 #362d45、字 #9A93FF、框 #9A93FF99；翻唱 底 #FFCD752E、字與圖示 #FFCD75），其他難度與原創比照音樂詳情深色板。"
   },
-  "p2home-spec-8": {
-   "fill": "blue",
-   "page": "home",
-   "text": "8｜關於 holodori-net（2026-12-22）\n• 放在首頁最下面，說明網站做什麼、為什麼要用 Google 登入，並連到隱私權政策。Google 審核登入設定時會看首頁有沒有這些內容。\n• 「用 Google 登入後…」那句在登入功能上線時加上。組隊開歌上線時再補一句「在組隊開歌找人一起打歌」。",
-   "w": 520,
-   "x": 3640,
-   "y": 2320
-  },
   "p6privacy-spec-1": {
    "fill": "blue",
    "page": "legal",
-   "text": "1｜隱私權政策頁（月太 2026-12-22）\n• 公開頁，不用登入，有自己的網址 /privacy（各語言同全站規則）。連結放在：全站頁尾、首頁「關於 holodori-net」。這個網址要和 Google 登入設定填的一樣。\n• 版面同「關於本站」。桌機右側目錄固定，標示目前段落；手機目錄收成一列，點開才展開。",
+   "text": "1｜隱私權政策頁（月太 2026-12-22）\n• 公開頁，不用登入，有自己的網址 /privacy（各語言同全站規則）。連結放在：全站頁尾。這個網址要和 Google 登入設定填的一樣。\n• 版面同「關於本站」。桌機右側目錄固定，標示目前段落；手機目錄收成一列，點開才展開。",
    "w": 520,
    "x": 1500,
    "y": 0
