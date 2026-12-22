@@ -13,21 +13,14 @@ export interface LegalText {
   title: string;
 }
 
-/** The languages the documents are written in; Chinese prevails. */
-export type LegalLocale = 'en' | 'zh-TW';
-
 export interface LegalDocument {
-  texts: Record<LegalLocale, LegalText>;
+  /** The text for each site language; the Traditional Chinese one prevails. */
+  texts: Record<SiteLocale, LegalText>;
   /** The day the current text went live, `yyyy/MM/dd`. */
   updated: string;
 }
 
-/** The language a site locale reads the documents in: no Japanese version. */
-export function legalLocale(site: SiteLocale): LegalLocale {
-  return site === 'zh-TW' ? 'zh-TW' : 'en';
-}
-
-/** The words around the text, in the document's own language. */
+/** The words around the text. */
 export const legalLabels = {
   en: {
     breadcrumb: 'Breadcrumb',
@@ -35,10 +28,16 @@ export const legalLabels = {
     toc: 'On this page',
     updated: 'Last updated: ',
   },
+  ja: {
+    breadcrumb: 'パンくずリスト',
+    home: 'ホーム',
+    toc: 'このページの内容',
+    updated: '最終更新日：',
+  },
   'zh-TW': {
     breadcrumb: '麵包屑',
     home: '首頁',
     toc: '本頁內容',
     updated: '最後更新：',
   },
-} satisfies Record<LegalLocale, Record<string, string>>;
+} satisfies Record<SiteLocale, Record<string, string>>;

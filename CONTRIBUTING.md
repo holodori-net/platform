@@ -187,7 +187,9 @@ Every member has a light and a dark theme (`packages/ui/styles/tokens.css`, gene
 - changes how long data is kept, or how it is downloaded or deleted;
 - adds a login method, account feature, or anything users can post or show each other.
 
-When a page changes, change the Traditional Chinese and English texts together (the clauses match one to one, and `apps/web/test/legal.test.ts` checks it), set `updated` to the day it goes live, and update the boards. The pages promise notice before some changes: a new use of the account data Google provides needs notice and consent first, a new use of other data and a material change to the terms are announced in advance. Plan that before the release, not after.
+When a page changes, change the text of every site language together (the clauses match one to one, and `apps/web/test/legal.test.ts` checks it), set `updated` to the day it goes live, and update the boards. The pages promise notice before some changes: a new use of the account data Google provides needs notice and consent first, a new use of other data and a material change to the terms are announced in advance. Plan that before the release, not after.
+
+The Traditional Chinese and English texts are live and approved by the owner: get the owner's confirmation of the new wording before merging any change to them, however small. The Traditional Chinese one prevails; every other site language is translated from it clause by clause, in that language's formal legal style. A new site language comes with both texts.
 
 ### Loading, empty and error states
 

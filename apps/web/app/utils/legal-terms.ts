@@ -1,9 +1,10 @@
 import type { LegalDocument } from './legal';
 
 /**
- * The terms of service (P6Terms, P6TermsEn). The two languages match clause by
- * clause: change both, and the date, together (CONTRIBUTING.md, "Privacy
- * policy and terms of service").
+ * The terms of service (P6Terms, P6TermsEn). Every language matches clause by
+ * clause: change them all, and the date, together. The Traditional Chinese
+ * and English wording is live and approved: change it only with the owner's
+ * confirmation (CONTRIBUTING.md, "Privacy policy and terms of service").
  */
 export const termsOfService: LegalDocument = {
   updated: '2026/12/22',
@@ -103,7 +104,9 @@ export const termsOfService: LegalDocument = {
             [
               '本條款如有修改，將公布於本頁面並更新日期；如有重大變更，本網站將事先公告。您於修改後繼續使用本網站，視為同意修改後之內容。',
             ],
-            ['本條款提供繁體中文及英文版本；如有歧異，以繁體中文版為準。'],
+            [
+              '本條款之其他語言版本係由 AI 翻譯提供；如有歧異，以繁體中文版為準。',
+            ],
           ],
         },
       ],
@@ -206,7 +209,111 @@ export const termsOfService: LegalDocument = {
               'If we change these terms, we will post the new version on this page and update the date above. We will announce material changes in advance. By continuing to use this site after a change, you agree to the revised terms.',
             ],
             [
-              'These terms are provided in Traditional Chinese and English. If there is any discrepancy, the Traditional Chinese version prevails.',
+              'Versions of these terms in languages other than Traditional Chinese are translated by AI. If there is any discrepancy, the Traditional Chinese version prevails.',
+            ],
+          ],
+        },
+      ],
+    },
+    ja: {
+      title: '利用規約',
+      intro:
+        'holodori-net（以下「当サイト」といいます。）をご利用いただき、ありがとうございます。当サイトをご利用になる前に、以下の利用規約（以下「本規約」といいます。）をよくお読みください。',
+      sections: [
+        {
+          id: 'accept',
+          title: '第1条（規約への同意）',
+          blocks: [
+            [
+              '当サイトを利用することにより、利用者は、本規約を読み、理解し、これを遵守することに同意したものとみなされます。本規約の内容に同意いただけない場合は、当サイトの利用を中止してください。',
+            ],
+          ],
+        },
+        {
+          id: 'about',
+          title: '第2条（サービスの性質）',
+          blocks: [
+            [
+              '当サイトは、プレイヤーが自ら制作した非公式のウェブサイトであり、hololive Dreams の運営者との間に所属または提携の関係はなく、その委託も受けていません。ゲーム自体の利用については、公式の規約が適用されます。',
+            ],
+          ],
+        },
+        {
+          id: 'account',
+          title: '第3条（アカウントおよびゲームアカウントの連携）',
+          blocks: [
+            {
+              list: [
+                [
+                  '利用者は、当サイトが提供するログイン方法により、アカウントを作成し、利用することができます。ログイン情報は適切に管理してください。',
+                ],
+                [
+                  '利用者が連携できるのは、本人が保有するゲームアカウントに限ります。当該ゲームアカウントについて他のアカウントが確認を完了した場合、連携はそのアカウントに移転します。',
+                ],
+                [
+                  '利用者は、いつでも「マイアカウント」ページにおいてアカウントを削除することができます。',
+                ],
+                [
+                  '当サイトにおける利用者の個人情報の取扱いは、',
+                  { href: '/privacy', text: 'プライバシーポリシー' },
+                  'によります。',
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'conduct',
+          title: '第4条（利用者の義務）',
+          blocks: [
+            [
+              '利用者は、当サイトを利用して法令に違反する行為または他人の権利利益を侵害する行為を行ってはならず、いかなる方法によっても当サイトの正常な運営を妨げてはなりません。利用者が本規約に違反した場合、当サイトは、サービスの全部または一部の利用を制限し、または終了させることができます。',
+            ],
+          ],
+        },
+        {
+          id: 'ip',
+          title: '第5条（知的財産権）',
+          blocks: [
+            [
+              '当サイトに掲載されているゲームの画像、テキスト、キャラクターその他の素材の著作権および関連する権利は、各権利者に帰属します。',
+            ],
+          ],
+        },
+        {
+          id: 'service',
+          title: '第6条（サービスの中断および変更）',
+          blocks: [
+            [
+              '当サイトは、サービスを無償で提供します。サービスは、保守、障害その他の事由により中断することがあり、当サイトは、その全部または一部を変更し、または終了することができます。サービスが継続して利用できることは保証しません。',
+            ],
+          ],
+        },
+        {
+          id: 'warranty',
+          title: '第7条（免責事項）',
+          blocks: [
+            {
+              list: [
+                [
+                  '当サイトの内容は、現状のまま提供されます。ゲームデータはシステムにより自動的に整理されるため、誤りまたは更新の遅れが生じることがあります。実際の内容は、ゲーム内の表示が優先します。',
+                ],
+                [
+                  '法令により認められる最大限の範囲において、当サイトは、当サイトの利用により利用者に生じた損害について、賠償責任を負いません。',
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'tchanges',
+          title: '第8条（本規約の変更および言語）',
+          blocks: [
+            [
+              '本規約を変更する場合は、本ページに掲載し、更新日を改めます。重要な変更については、事前に公表します。変更後に当サイトの利用を継続した場合、利用者は変更後の内容に同意したものとみなされます。',
+            ],
+            [
+              '本規約の繁体字中国語版以外の言語版は、AI による翻訳で提供しています。内容に相違がある場合は、繁体字中国語版が優先します。',
             ],
           ],
         },
