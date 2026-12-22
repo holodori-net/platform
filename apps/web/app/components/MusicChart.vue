@@ -234,7 +234,14 @@ const hover = ref<null | number>(null);
 const view = ref<[number, number]>([0, 0]);
 const track = ref<null | {
   scrollToTime: (time: number, smooth?: boolean) => void;
+  showPlayhead: () => void;
 }>(null);
+const bar = ref<null | { $el: HTMLElement }>(null);
+/** The follow switch: turning it on goes back to the playhead. */
+function setFollow(on: boolean) {
+  follow.value = on;
+  if (on && current.value && player.playing.value) track.value?.showPlayhead();
+}
 watch(difficulty, () => {
   hover.value = null;
 });
@@ -381,6 +388,7 @@ watch(difficulty, () => {
             title: music.title,
           })
         "
+        :bar="bar?.$el ?? null"
         :columns="columns"
         :follow="follow"
         :hover-time="hover"
@@ -397,7 +405,8 @@ watch(difficulty, () => {
 
     <MusicChartPlayer
       v-if="src"
-      v-model:follow="follow"
+      ref="bar"
+      :follow="follow"
       v-model:note-sound="noteSound"
       class="music-chart__player"
       :current="playMs ?? 0"
@@ -420,6 +429,7 @@ watch(difficulty, () => {
       @set-rate="setRate"
       @set-volume="player.setVolume($event)"
       @toggle="toggle"
+      @update:follow="setFollow"
     />
 
     <MusicChartSpeed

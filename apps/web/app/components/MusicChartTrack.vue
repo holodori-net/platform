@@ -16,6 +16,7 @@ import {
   TRACK_WIDTH,
   yAt,
 } from '~/utils/chart-layout';
+import { followOffset, SmoothMove } from '~/utils/chart-follow';
 import { formatClock } from '~/utils/music';
 
 /**
@@ -26,8 +27,10 @@ import { formatClock } from '~/utils/music';
  */
 const props = defineProps<{
   label: string;
+  /** The playback bar, which covers the bottom of the view. */
+  bar: HTMLElement | null;
   columns: ChartColumn[];
-  /** Keep the playing column second from the left. */
+  /** Keep the playing column second from the left and the playhead in view. */
   follow: boolean;
   /** A time hovered in the speed strip, drawn as a line here. */
   hoverTime: null | number;
@@ -153,8 +156,70 @@ function scrollToX(x: number, smooth: boolean) {
   const el = scroller.value;
   if (!el) return;
   programmatic = performance.now();
-  el.scrollTo({ behavior: smooth ? 'smooth' : 'auto', left: x });
+  el.scrollTo({ behavior: smooth && !calm() ? 'smooth' : 'auto', left: x });
 }
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const move = new SmoothMove();
+/** Where the page should be now (px); the browser may round what it shows. */
+let pageY = -1;
+let movedAt = 0;
+/** Going back to the playhead from anywhere on the page. */
+let returning = false;
+function stopPage() {
+  move.reset();
+  pageY = -1;
+}
+/** Runs on every frame while following, also while the song loads: keeps the playhead in view. */
+function followPage() {
+  const el = scroller.value;
+  const head = playhead.value;
+  if (!el || !head) return;
+  const now = performance.now() / 1000;
+  const track = el.querySelector('.chart-track__hit')!.getBoundingClientRect();
+  if (Math.abs(window.scrollY - pageY) > 2) {
+    pageY = window.scrollY;
+    movedAt = now;
+  }
+  const view = {
+    bottom: Math.min(
+      window.innerHeight,
+      props.bar?.getBoundingClientRect().top ?? Infinity,
+    ),
+    line: track.top + head.y,
+    top: 0,
+    trackBottom: track.bottom,
+    trackTop: track.top,
+  };
+  const offset = followOffset(view, returning) - (pageY - window.scrollY);
+  if (Math.abs(offset) < 1) returning = false;
+  if (calm()) {
+    // No constant motion: only when the playhead is out of view.
+    if (view.line < view.top || view.line > view.bottom)
+      window.scrollBy({ behavior: 'instant', top: offset });
+    return;
+  }
+  pageY += move.step(offset, Math.min(0.05, now - movedAt));
+  movedAt = now;
+  window.scrollTo({ behavior: 'instant', left: window.scrollX, top: pageY });
+}
+let pageFrame = 0;
+watch(
+  () => props.follow && props.playing,
+  (on) => {
+    cancelAnimationFrame(pageFrame);
+    stopPage();
+    if (!on) {
+      returning = false;
+      return;
+    }
+    const run = () => {
+      followPage();
+      pageFrame = requestAnimationFrame(run);
+    };
+    pageFrame = requestAnimationFrame(run);
+  },
+);
+onBeforeUnmount(() => cancelAnimationFrame(pageFrame));
 watch(
   () => [props.playTime, props.follow, props.playing] as const,
   ([time, follow, playing]) => {
@@ -177,7 +242,11 @@ function scrollToTime(time: number, smooth = true) {
   );
   scrollToX(offsets.value[Math.max(0, index - 1)] ?? 0, smooth);
 }
-defineExpose({ scrollToTime });
+/** Goes back to the playhead from wherever the page is. */
+function showPlayhead() {
+  returning = true;
+}
+defineExpose({ scrollToTime, showPlayhead });
 
 function timeAtX(x: number) {
   const list = offsets.value;
@@ -201,6 +270,42 @@ function onScroll() {
 function onUserIntent() {
   if (performance.now() - programmatic > 50) emit('userScroll');
 }
+
+// Scrolling the page by hand ends the following too: a wheel, a finger, the
+// scrollbar or a key. Moving the controls of the playback bar does not.
+const SCROLL_KEYS = [
+  'ArrowDown',
+  'ArrowUp',
+  'End',
+  'Home',
+  'PageDown',
+  'PageUp',
+];
+function onPageMove(event: Event) {
+  if (!props.playing || !props.follow) return;
+  const target = event.target instanceof Element ? event.target : null;
+  if (target && props.bar?.contains(target)) return;
+  if (event instanceof WheelEvent && event.ctrlKey) return; // zoom
+  if (event instanceof KeyboardEvent) {
+    if (!SCROLL_KEYS.includes(event.key)) return;
+    if (target?.closest('input, textarea, select, [role="slider"]')) return;
+  }
+  if (
+    event.type === 'pointerdown' &&
+    (event as PointerEvent).clientX < document.documentElement.clientWidth
+  )
+    return;
+  emit('userScroll');
+}
+const pageMoves = ['keydown', 'pointerdown', 'touchmove', 'wheel'] as const;
+onMounted(() => {
+  for (const type of pageMoves)
+    window.addEventListener(type, onPageMove, { passive: true });
+});
+onBeforeUnmount(() => {
+  for (const type of pageMoves) window.removeEventListener(type, onPageMove);
+});
+
 let resize: null | ResizeObserver = null;
 onMounted(() => {
   reportView();
