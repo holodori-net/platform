@@ -2,8 +2,8 @@
 /**
  * The site header (P1Changelog notes 1-2): the theme member's card
  * thumbnail and the wordmark, the main navigation as plain links in the
- * old site's style, then search, install and settings. On phones the
- * navigation takes a second row of its own.
+ * old site's style, then search, install, settings, and the account with its
+ * notifications. On phones the navigation takes a second row of its own.
  */
 const { path, t } = useSite();
 const route = useRoute();
@@ -11,6 +11,7 @@ const route = useRoute();
 const { target } = useNavProgress();
 const currentPath = computed(() => target.value ?? route.path);
 const { icons } = useSiteIcon();
+const { user } = useAccount();
 /** Without its picture the wordmark stands alone (P1LoadingParts 6). */
 const logoBroken = ref(false);
 watch(
@@ -52,7 +53,9 @@ const links = computed(() => [
       <div class="site-header__tools">
         <SiteSearch />
         <SiteInstall />
-        <SiteSettings />
+        <SiteSettings :class="{ 'site-settings--in-menu': user }" />
+        <SiteNotifications v-if="user" />
+        <SiteAccount />
       </div>
     </div>
   </header>
