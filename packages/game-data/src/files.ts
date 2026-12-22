@@ -65,6 +65,15 @@ export const versionEntrySchema = z.object({
       'The cards and songs added, changed and removed against the version live before this one. Null for the first version and for versions built before changes were recorded.',
     ),
   masterVersion,
+  music: z
+    .number()
+    .int()
+    .nonnegative()
+    .nullable()
+    .default(null)
+    .describe(
+      'How many songs the version has. Null for versions built before songs were recorded.',
+    ),
   versionCode: z.number().int(),
 });
 export type VersionEntry = z.infer<typeof versionEntrySchema>;

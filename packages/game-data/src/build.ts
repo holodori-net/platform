@@ -789,6 +789,7 @@ export async function runDataBuild(
               cards: meta.counts.cards,
               changes,
               masterVersion,
+              music: meta.counts.music ?? null,
               versionCode: manifest.app.versionCode,
             },
             ...(replayed?.versions ??
