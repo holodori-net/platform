@@ -115,6 +115,9 @@ function fakeDeps(options: {
             { ...envelope, ...cardDetail(card) },
           ]),
       ]);
+      const songs = (options.songIds?.(context.masterVersion) ?? []).map(
+        (id) => ({ id }),
+      );
       const m = {
         ...meta(
           context.masterVersion,
@@ -124,12 +127,11 @@ function fakeDeps(options: {
         assetRevision: context.assetRevision,
         builtAt: context.builtAt,
       };
+      m.counts.music = songs.length;
       files.set(`data/${context.masterVersion}/meta.json`, m);
       files.set(`data/${context.masterVersion}/music.json`, {
         ...envelope,
-        music: (options.songIds?.(context.masterVersion) ?? []).map((id) => ({
-          id,
-        })),
+        music: songs,
       });
       return { carried, files, meta: m };
     },
@@ -170,6 +172,7 @@ test('builds, uploads and makes the version live', async () => {
         cards: 3,
         changes: null,
         masterVersion: mv,
+        music: 0,
         versionCode: 100,
       },
     ],
@@ -564,6 +567,7 @@ test('replaying the earlier versions dates the cards and lists every version', a
       entry.assetRevision,
       entry.cards,
       entry.changes,
+      entry.music,
     ]),
     [
       [
@@ -575,6 +579,7 @@ test('replaying the earlier versions dates the cards and lists every version', a
           cards: { added: ['d'], changed: [], removed: [] },
           music: { added: ['s2'], removed: [] },
         },
+        2,
       ],
       [
         'v3',
@@ -585,6 +590,7 @@ test('replaying the earlier versions dates the cards and lists every version', a
           cards: { added: [], changed: [], removed: ['a'] },
           music: { added: [], removed: [] },
         },
+        1,
       ],
       [
         'v2',
@@ -595,8 +601,9 @@ test('replaying the earlier versions dates the cards and lists every version', a
           cards: { added: ['c'], changed: [], removed: [] },
           music: { added: [], removed: [] },
         },
+        1,
       ],
-      ['v1', '2026-01-01T00:00:00.000Z', null, 2, null],
+      ['v1', '2026-01-01T00:00:00.000Z', null, 2, null, 1],
     ],
   );
   assert.equal(

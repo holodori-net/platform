@@ -121,6 +121,7 @@ export async function replayHistory(
         cards: meta.counts.cards,
         changes,
         masterVersion: version.masterVersion,
+        music: songs.music.length,
         versionCode,
       });
       deps.log('info', 'replayed a master version', {
