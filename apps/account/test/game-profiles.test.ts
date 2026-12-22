@@ -52,7 +52,7 @@ test('linking: look up, get a code, put it in the status, verify', async () => {
   });
   const body = { playerId: 'ABCD1234' };
   const waiting = await client.json(200, 'POST', `${BASE}/code`, body);
-  assert.match(waiting.code, /^HDN[2-9A-Z]{5}$/);
+  assert.match(waiting.code, /^HDN[2-9A-Z]{8}$/);
   assert.equal(waiting.expiresAt, '2027-01-10T04:30:00.000Z');
 
   // A reloaded page finds the code again.
@@ -249,6 +249,30 @@ test('five links at most; default and unlinking', async () => {
   assert.deepEqual(await client.json(200, 'DELETE', `${BASE}/${ids[1]}`), {
     defaultLinkId: ids[0],
   });
+});
+
+test('only the 20 newest codes are listed', async () => {
+  const client = await person('ada');
+  const ids = Array.from({ length: 21 }, (_, n) => `AAAA${1000 + n}`);
+  const time = '2027-01-10T04:00:00.000Z';
+  for (const playerId of ids) {
+    t.gateway.stored.set(playerId, {
+      lastAttemptAt: time,
+      level: 1,
+      name: playerId,
+      oshiId: 'chr-00001',
+      playerId,
+      status: '',
+      syncedAt: time,
+    });
+    await client.json(200, 'POST', `${BASE}/code`, { playerId });
+    t.later(1000);
+  }
+  const { pending } = await client.json(200, 'GET', BASE);
+  assert.deepEqual(
+    pending.map((item: { playerId: string }) => item.playerId),
+    ids.slice(1),
+  );
 });
 
 test('the fifth link cannot be exceeded by codes made earlier', async () => {

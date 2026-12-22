@@ -1,7 +1,7 @@
 import type { Database, GatewayPlayer } from '@holodori/server-kit';
 
 import { HttpError } from '@holodori/server-kit';
-import { and, asc, eq, gt, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, lte, sql } from 'drizzle-orm';
 import { randomInt } from 'node:crypto';
 
 import type {
@@ -25,6 +25,9 @@ import {
 /** Game accounts per website account. */
 export const LINK_LIMIT = 5;
 const CODE_MS = 30 * 60_000;
+const CODE_LENGTH = 8;
+/** Codes shown again after a reload: the newest ones. */
+const PENDING_LIMIT = 20;
 /** Data older than this is updated when its owner looks at it. */
 const STALE_MS = 6 * 3_600_000;
 /** No vowels and nothing that looks alike, so that no word appears by chance. */
@@ -48,7 +51,7 @@ type Link = typeof gameLinks.$inferSelect;
 
 const iso = (date: Date) => date.toISOString();
 const newCode = () =>
-  `HDN${Array.from({ length: 5 }, () => CODE_CHARACTERS[randomInt(CODE_CHARACTERS.length)]).join('')}`;
+  `HDN${Array.from({ length: CODE_LENGTH }, () => CODE_CHARACTERS[randomInt(CODE_CHARACTERS.length)]).join('')}`;
 /** People paste the code between other text, sometimes in full-width letters. */
 const statusHasCode = (status: string, code: string) =>
   status.normalize('NFKC').toUpperCase().includes(code);
@@ -278,12 +281,13 @@ export function createGameProfiles(deps: GameProfilesDeps) {
               gt(verificationCodes.expiresAt, now()),
             ),
           )
-          .orderBy(asc(verificationCodes.expiresAt)),
+          .orderBy(desc(verificationCodes.expiresAt))
+          .limit(PENDING_LIMIT),
       ]);
       const linked = links.map(({ playerId }) => playerId);
-      const waiting = codes.filter(
-        ({ playerId }) => !linked.includes(playerId),
-      );
+      const waiting = codes
+        .reverse()
+        .filter(({ playerId }) => !linked.includes(playerId));
       const [{ gameAvailable, players }, blocked] = await Promise.all([
         gateway.batch([...linked, ...waiting.map(({ playerId }) => playerId)]),
         usedUp(db, 'sync', linked, now()),
