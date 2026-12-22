@@ -417,7 +417,7 @@ const scenarios = [
       },
       { selector: '.home-songs .music-tile', what: 'new songs' },
       {
-        selector: '.home-about a[href$="/privacy"]',
+        selector: '.site-footer a[href$="/privacy"]',
         what: 'the way to the privacy policy',
       },
     ],

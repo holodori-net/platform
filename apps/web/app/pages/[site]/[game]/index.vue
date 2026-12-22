@@ -278,15 +278,6 @@ const birthdays = computed(() =>
         </li>
       </ul>
     </section>
-
-    <section v-if="!skeleton" class="home-about" aria-labelledby="home-about">
-      <h2 id="home-about">{{ h('about.title') }}</h2>
-      <p>{{ h('about.body') }}</p>
-      <nav aria-labelledby="home-about">
-        <NuxtLink :to="path('/about')">{{ t('footer.about') }}</NuxtLink>
-        <NuxtLink :to="path('/privacy')">{{ t('footer.privacy') }}</NuxtLink>
-      </nav>
-    </section>
   </div>
 </template>
 
@@ -439,31 +430,5 @@ const birthdays = computed(() =>
   color: var(--on-action);
   font-size: 12px;
   font-weight: 700;
-}
-/* What the site is, with the way to the privacy policy (P2Home 8). */
-.home-about {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 20px 24px;
-  border-radius: 16px;
-  background: var(--surface-sunken);
-}
-.home-about h2 {
-  margin: 0;
-  font-size: 18px;
-  line-height: 26px;
-}
-.home-about p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 24px;
-}
-.home-about nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  font-size: 14px;
-  line-height: 28px;
 }
 </style>
