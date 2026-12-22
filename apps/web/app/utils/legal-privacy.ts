@@ -114,7 +114,7 @@ export const privacyPolicy: LegalDocument = {
               list: [
                 ['帳號資料保存至您刪除帳號時為止。'],
                 [
-                  '您解除綁定或刪除帳號時，綁定紀錄即予刪除；自遊戲取得之公開資料，不因解除綁定或刪除帳號而刪除。',
+                  '您解除綁定或刪除帳號時，綁定紀錄即予刪除；自遊戲取得之資料，不因解除綁定或刪除帳號而刪除。',
                 ],
                 [
                   '您得隨時於「我的帳號」頁面下載您的資料，或使用「刪除帳號」功能自行刪除帳號及帳號資料，無須另行申請。',
@@ -250,7 +250,7 @@ export const privacyPolicy: LegalDocument = {
               list: [
                 ['We keep account data until you delete your account.'],
                 [
-                  'When you unlink a game account or delete your account, the link is deleted. Public data obtained from the game is not deleted when you do so.',
+                  'When you unlink a game account or delete your account, the link is deleted. Data obtained from the game is not deleted when you do so.',
                 ],
                 [
                   'You can download your data at any time on the “My account” page, or delete your account and account data yourself with “Delete account”. No request to us is needed.',
@@ -388,7 +388,7 @@ export const privacyPolicy: LegalDocument = {
                   'アカウント情報は、利用者がアカウントを削除するまで保存します。',
                 ],
                 [
-                  '利用者が連携を解除し、またはアカウントを削除した場合、連携の記録は削除されます。ゲームから取得した公開データは、連携の解除またはアカウントの削除によっては削除されません。',
+                  '利用者が連携を解除し、またはアカウントを削除した場合、連携の記録は削除されます。ゲームから取得したデータは、連携の解除またはアカウントの削除によっては削除されません。',
                 ],
                 [
                   '利用者は、いつでも「マイアカウント」ページにおいて自己のデータをダウンロードし、または「アカウントを削除」機能によりアカウントおよびアカウント情報を自ら削除することができます。別途の申請は必要ありません。',
