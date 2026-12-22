@@ -1290,6 +1290,126 @@
    "w": 390,
    "x": 6250,
    "y": 1760
+  },
+  "P6Login.dc.html": {
+   "expand": "fill",
+   "h": 700,
+   "is_interactive": true,
+   "page": "account",
+   "title": "登入或註冊",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P6LoginDark.dc.html": {
+   "expand": "fill",
+   "h": 700,
+   "is_interactive": true,
+   "page": "account",
+   "title": "登入或註冊（深色）",
+   "w": 1440,
+   "x": 2100,
+   "y": 0
+  },
+  "P6Account.dc.html": {
+   "expand": "fill",
+   "h": 1020,
+   "is_interactive": true,
+   "page": "account",
+   "title": "我的帳號",
+   "w": 1440,
+   "x": 0,
+   "y": 1000
+  },
+  "P6AccountDark.dc.html": {
+   "expand": "fill",
+   "h": 1020,
+   "is_interactive": true,
+   "page": "account",
+   "title": "我的帳號（深色）",
+   "w": 1440,
+   "x": 2100,
+   "y": 1000
+  },
+  "P6AccountPhone.dc.html": {
+   "expand": "fill",
+   "h": 1500,
+   "is_interactive": true,
+   "page": "account",
+   "title": "我的帳號（手機）",
+   "w": 390,
+   "x": 3640,
+   "y": 1000
+  },
+  "P6AccountPhoneDark.dc.html": {
+   "expand": "fill",
+   "h": 1500,
+   "is_interactive": true,
+   "page": "account",
+   "title": "我的帳號（手機，深色）",
+   "w": 390,
+   "x": 4130,
+   "y": 1000
+  },
+  "P6AccountStates.dc.html": {
+   "expand": "fill",
+   "h": 5850,
+   "is_interactive": true,
+   "page": "account",
+   "title": "我的帳號：狀態",
+   "w": 1440,
+   "x": 0,
+   "y": 2200
+  },
+  "P6AccountStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 5850,
+   "is_interactive": true,
+   "page": "account",
+   "title": "我的帳號：狀態（深色）",
+   "w": 1440,
+   "x": 2100,
+   "y": 2200
+  },
+  "P6AuthStates.dc.html": {
+   "expand": "fill",
+   "h": 8000,
+   "is_interactive": true,
+   "page": "account",
+   "title": "帳號：綁定遊戲資料與狀態",
+   "w": 1440,
+   "x": 0,
+   "y": 8150
+  },
+  "P6AuthStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 8000,
+   "is_interactive": true,
+   "page": "account",
+   "title": "帳號：綁定遊戲資料與狀態（深色）",
+   "w": 1440,
+   "x": 2100,
+   "y": 8150
+  },
+  "P6Notifications.dc.html": {
+   "expand": "fill",
+   "h": 3680,
+   "is_interactive": true,
+   "page": "account",
+   "title": "通知（頁首鈴鐺與列表）",
+   "w": 1440,
+   "x": 0,
+   "y": 16470
+  },
+  "P6NotificationsDark.dc.html": {
+   "expand": "fill",
+   "h": 3680,
+   "is_interactive": true,
+   "page": "account",
+   "title": "通知（頁首鈴鐺與列表）（深色）",
+   "w": 1440,
+   "x": 2100,
+   "y": 16470
   }
  },
  "createdOnFiles": {
@@ -1594,7 +1714,35 @@
   "p2homehero-spec-2",
   "p2homehero-spec-3",
   "p2homehero-spec-4",
-  "p2homehero-spec-5"
+  "p2homehero-spec-5",
+  "p6account-spec-1",
+  "p6account-spec-2",
+  "p6account-spec-3",
+  "p6account-spec-4",
+  "p6account-spec-5",
+  "p6authstates-spec-1",
+  "p6authstates-spec-2",
+  "p6authstates-spec-3",
+  "p6authstates-spec-4",
+  "p6authstates-spec-5",
+  "p6authstates-spec-6",
+  "p6authstates-spec-7",
+  "p6authstates-spec-8",
+  "p6authstates-spec-9",
+  "p6login-data",
+  "p6login-spec-1",
+  "p6notifications-spec-1",
+  "p6notifications-spec-2",
+  "p6notifications-spec-3",
+  "p6notifications-spec-4",
+  "p6authstates-spec-10",
+  "p6accountstates-spec-1",
+  "p6accountstates-spec-2",
+  "p6accountstates-spec-3",
+  "p6accountstates-spec-4",
+  "p6accountstates-spec-5",
+  "p6accountstates-spec-6",
+  "p6accountstates-spec-7"
  ],
  "notes": {
   "account-spec-1": {
@@ -3902,6 +4050,230 @@
    "page": "home",
    "y": 3120,
    "text": "5｜首頁資料讀不到\n• 介紹區塊照常，下面三區換成一個讀取失敗訊息和「重試」，文字同全站的錯誤畫面。\n• 重試只重新讀資料，吊飾不重抽。"
+  },
+  "p6account-spec-1": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 1000,
+   "text": "1｜目錄（月太 2026-12-22 選的布局）\n• 三段：遊戲資料、登入方式、資料與刪除，全部在同一頁。捲動時目錄固定在左邊，標出目前的段落；點了捲到該段。\n• 每段有自己的錨點（#game、#login、#data），其他頁可以直接連過來。\n• 以後要管理的項目多了，就多一段、目錄多一行；同類的用小標題分組，例如組隊開歌的封鎖名單排在遊戲資料下面。\n• 900px 以下不顯示目錄，內容排成一欄。"
+  },
+  "p6account-spec-2": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 1200,
+   "text": "2｜遊戲資料\n• 一個帳號可以綁好幾份遊戲資料（不同的遊戲帳號）。「綁定新的遊戲資料」開綁定流程（帳號：綁定與狀態 2）。\n• 標題旁的 badge 是「已綁／上限」（月太 2026-12-22 選的樣式），一個帳號最多 5 份。沒有綁定、載入中或讀不到時不顯示。"
+  },
+  "p6account-spec-3": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 1350,
+   "text": "3｜遊戲資料卡\n• 推し頭像、遊戲內名稱、等級、推し名稱、上次同步時間。不顯示伺服器（月太 2026-12-19）。\n• 預設的那份顯示在頁首（紅框＋預設）；可改設預設、重新同步、解除綁定。打開「我的帳號」時，超過 6 小時就在背景自動更新。\n• 同步的各種狀態見「帳號：綁定遊戲資料與狀態」第 6 段。\n• 遊戲帳號被移到另一個網站帳號時，這裡不再顯示那份，改用通知告知（見「通知」）。\n• 玩家在遊戲內設成不公開時照樣能同步，本人在這裡看得到全部資料。這張卡目前不顯示歌曲評分；之後要顯示時，評分設為不公開會讀到 0，要寫「未公開」，不要寫 0。"
+  },
+  "p6account-spec-4": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 1630,
+   "text": "4｜登入方式\n• 目前只有 Google。顯示 Google 帳號的 email（只有本人看得到，不公開）和開始使用的日期；email 每次登入時跟著 Google 更新。\n• 這裡不放登出（月太 2026-12-22）；登出只在頁首的帳號選單。\n• 以後有多種登入方式時，才在每一種旁邊加「解除連結」，至少要留一種。"
+  },
+  "p6account-spec-5": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 1780,
+   "text": "5｜資料與刪除\n• 我的資料：下載存在本站的個人資料，一個 JSON 檔。狀態見「帳號：綁定遊戲資料與狀態」第 9 段。\n• 刪除帳號：立即永久刪除帳號和帳號裡的所有資料（畫面上不逐項列出），無法復原；遊戲本身不受影響。遊戲資料留著，只解除和帳號的關聯。排行榜上會顯示的資料至少都要保留，不管玩家有沒有設為不公開（月太 2026-12-22 21:24）。之後用同一個登入方式登入，會建立新帳號。確認對話框見第 7 段。"
+  },
+  "p6authstates-spec-1": {
+   "fill": "blue",
+   "page": "account",
+   "text": "1｜頁首帳號入口\n• 在通知鈴鐺右邊（順序：搜尋、顯示設定、鈴鐺、帳號；鈴鐺見「通知」）：沒登入＝「登入」；登入未綁定＝人像圖示＋名稱（Google 帳號的名稱，見 8）；已綁定＝預設遊戲資料的推し頭像＋名稱。選單：我的帳號、綁定新的遊戲資料（沒綁過時寫「綁定遊戲資料」）、登出（刪除伺服器上的 session 並清除 cookie）。\n• 顯示設定按鈕不論有沒有登入都只留調整圖示（44px 圓鈕），不顯示布景大頭貼（月太 2026-12-19）。\n• 手機登入後頁首放不下，顯示設定移到帳號選單；沒登入時維持在頁首。",
+   "w": 520,
+   "x": 1500,
+   "y": 8150
+  },
+  "p6authstates-spec-2": {
+   "fill": "blue",
+   "page": "account",
+   "text": "2｜綁定流程（4 步，同一個對話框）\n• 1 輸入玩家 ID（遊戲個人檔案左上角的プレイヤーID；剛好 8 碼，只有 0–9 與 A–Z；輸入時去空白、轉大寫，不足或超過 8 碼就不送出。和遊戲內好友搜尋的規則相同）。不用選伺服器。\n• 2 顯示查到的名稱、等級、推し、個人狀態，確認是自己。\n• 3 產生驗證碼（30 分鐘有效），請玩家把遊戲的「個人狀態」（最多 50 字）任意位置加上驗證碼，檢查時後端再查一次，有就通過。\n• 4 完成：第一份自動設為預設；提醒可以把個人狀態改回來。",
+   "w": 520,
+   "x": 1500,
+   "y": 8377
+  },
+  "p6authstates-spec-3": {
+   "fill": "blue",
+   "page": "account",
+   "text": "3｜錯誤\n• 查無此 ID、個人狀態裡還沒有驗證碼（顯示目前讀到的內容）、驗證碼過期（重新產生）、已綁在別的帳號（完成驗證就改綁過來）、遊戲維護中。\n• 次數上限（月太 12/22 要求加，次數由後端定）：查詢和檢查各自計算；產生驗證碼不限次數。到上限時只停用那一步的按鈕，寫幾點可以再試；不是當天就加上日期，時間到了自動恢復。每天的上限以台北時間 0 點重算。",
+   "w": 520,
+   "x": 1500,
+   "y": 8643
+  },
+  "p6authstates-spec-4": {
+   "fill": "blue",
+   "page": "account",
+   "text": "4｜登入狀態\n• 跳轉中、取消或失敗、成功後的提示。",
+   "w": 520,
+   "x": 1500,
+   "y": 8808
+  },
+  "p6authstates-spec-5": {
+   "fill": "blue",
+   "page": "account",
+   "text": "5｜手機\n• 登入頁同樣是一張卡；綁定對話框全螢幕。\n• Google 不接受從 App 內建的瀏覽器登入，所以這時把 Google 按鈕換成「用瀏覽器開啟」。月太 12/22 同意的簡化做法，不逐一追各家 App。\n• LINE：打開登入頁就自動跳到外部瀏覽器，只試一次，跳轉時沒有特別的畫面；沒跳成功就是這個畫面。\n• 其他 App：不自動跳，由使用者按「用瀏覽器開啟」。下方固定放「沒有反應？」和複製網址。\n• 開啟和複製的網址都保留原本要回去的頁面。複製後按鈕變成打勾的「已複製網址」，1.5 秒後恢復；不能複製時可長按選取。\n• 判斷不出是內建瀏覽器時照平常顯示 Google 按鈕。上線前要用實機測。",
+   "w": 520,
+   "x": 1500,
+   "y": 8893
+  },
+  "p6authstates-spec-6": {
+   "fill": "blue",
+   "page": "account",
+   "text": "6｜遊戲資料同步\n• 綁定時抓一次。之後有兩種更新：手動「重新同步」；打開「我的帳號」且資料超過 6 小時時，背景自動更新。\n• 手動：每份遊戲資料 30 分鐘內最多 3 次（月太 12/22）、每天最多 20 次，失敗不算。用完時按鈕 disabled，旁邊寫幾點可以再同步，隔天才行就加上日期，不用錯誤樣式；時間到了自動恢復。\n• 同步中按鈕 disabled；成功跳「遊戲資料已同步」。\n• 背景更新可能要等 30 秒到幾分鐘：照舊顯示舊資料，寫「稍後會自動更新」，不轉圈；新資料到了直接換上，不跳提示。\n• 失敗一律保留舊資料：同步失敗（紅，可重試）；排隊超過 10 秒（黃，可重試）；遊戲 API 連不上（灰，按鈕 disabled，綁定的驗證也暫停）。\n• 玩家在遊戲內設成不公開，也照樣能綁定和同步（12/22 實測）。",
+   "w": 520,
+   "x": 1500,
+   "y": 9158
+  },
+  "p6authstates-spec-7": {
+   "fill": "blue",
+   "page": "account",
+   "text": "7｜刪除帳號（月太 2026-12-21：立即永久刪除，沒有 30 天復原期）\n• 確認對話框不逐項列出會刪掉的東西，網站加新功能時不用改這裡（月太 2026-12-22）；紅色提示「刪除後無法復原」；勾選「我了解刪除後無法復原」後「永久刪除帳號」才能按。手機全螢幕。\n• 刪除中：兩顆按鈕都停用、不能關閉。成功：登出、回到首頁並提示「帳號已刪除」。失敗：對話框留著，顯示「刪除失敗，帳號沒有變動」，可以再按一次。",
+   "w": 520,
+   "x": 1500,
+   "y": 9458
+  },
+  "p6authstates-spec-8": {
+   "fill": "blue",
+   "page": "account",
+   "text": "8｜沒有綁定遊戲資料（月太 2026-12-22）\n• 遊戲資料區塊換成說明和「綁定遊戲資料」。頁首顯示 Google 帳號的名稱（沒有名稱就用系統代稱），只有本人看得到，本站不能改。\n• 綁定第一份遊戲資料後換成遊戲資料卡；全部解除綁定時回到這個樣子。",
+   "w": 520,
+   "x": 1500,
+   "y": 9771
+  },
+  "p6authstates-spec-9": {
+   "fill": "blue",
+   "page": "account",
+   "text": "9｜下載我的資料\n• 準備中按鈕停用；失敗在下面顯示原因，可以再按；完成時瀏覽器直接下載並跳提示。\n• 檔名是 holodori-net-user-<id>.json（月太 2026-12-22），id 是網站帳號的 ID，不是玩家 ID。",
+   "w": 520,
+   "x": 1500,
+   "y": 9916
+  },
+  "p6login-data": {
+   "fill": "blue",
+   "page": "account",
+   "text": "草稿：帳號（2026-12-19，月太要求先做登入與綁定遊戲資料）\n• 登入與帳號先上線，社群功能之後再做（月太 2026-12-22）。這一頁只畫第一版：導覽列沒有「社群」。組隊開歌上線時要加的部分在「草稿：組隊開歌」最下面。\n• 取代「其他設計草稿」裡舊的登入、帳號設定、個人頁草稿（已移除；舊的編隊、handle 個人頁之後要做再另外畫）。\n• 遊戲資料的欄位與查詢方式來自遊戲 API（Profile/GetUserProfileDetail、Friend/SearchUser，用玩家 ID 查）。實測 JP 與 AS 伺服器用同一個玩家 ID 查到的資料相同，API 也沒有欄位標示玩家在哪個伺服器，所以全站不顯示、也不讓使用者選伺服器（月太 2026-12-19）。\n• 名稱、等級、推し是範例假資料。",
+   "w": 520,
+   "x": 1500,
+   "y": 0
+  },
+  "p6login-spec-1": {
+   "fill": "blue",
+   "page": "account",
+   "text": "1｜登入或註冊\n• 同一顆按鈕：Google OAuth 2.0 Authorization Code + PKCE，scope 是 openid email profile（拿帳號識別碼 sub、email 和名稱 name；profile 也會帶回大頭貼，不使用也不儲存）。帳號以 sub 為準；email 只在「我的帳號」顯示給本人，不公開，Google 那邊改了 email 下次登入時跟著更新。第一次登入自動建立帳號，並存下 Google 名稱，之後每次登入跟著更新，本站不能改（月太 2026-12-22）。\n• 成功後回到原本的頁面；return_to 只接受站內路徑。session 存在 HttpOnly cookie。\n• 瀏覽資料不需要登入；只有「我的帳號」需要。\n• 按鈕下面最後一行連到服務條款與隱私權政策。不另外說明向 Google 取得哪些資料（月太 2026-12-22），政策裡有寫。\n• 第一次登入（剛建立帳號）改到「我的帳號」，並自動打開平常的綁定視窗（月太 2026-12-22）；取消或完成後就留在「我的帳號」。只有這一次，之後登入照舊回到原本的頁面，沒綁定也不會自動打開。",
+   "w": 520,
+   "x": 1500,
+   "y": 267
+  },
+  "p6notifications-spec-1": {
+   "fill": "blue",
+   "page": "account",
+   "text": "1｜頁首的通知鈴鐺（月太 2026-12-22：做完整的通知功能）\n• 登入後才出現，不管有沒有綁定遊戲資料。順序：搜尋、顯示設定、鈴鐺、帳號。\n• 未讀數放右上角，超過 9 顯示 9+，0 就不顯示。aria-label 寫「通知，N 則未讀」。\n• 載入頁面與切回分頁時查一次未讀數，不開長連線；查不到就不顯示數字，不跳錯誤。",
+   "w": 520,
+   "x": 1500,
+   "y": 16470
+  },
+  "p6notifications-spec-2": {
+   "fill": "blue",
+   "page": "account",
+   "text": "2｜通知列表\n• 桌機是 400px 的面板，從鈴鐺下方打開，靠右對齊；太長時面板內捲動，最高到視窗底部前 16px。按 Esc、點外面或 × 關閉，焦點回到鈴鐺。\n• 由新到舊。打開並讀到列表後就標成已讀，數字消失；這次才看到的在關閉前保留未讀樣式（底色、紅點、粗體），下次打開就是已讀。讀取失敗時不標已讀。\n• 第一版只有一種：遊戲帳號被移到另一個網站帳號。寫遊戲內名稱與玩家 ID（用解除當時存下的），不透露對方是誰。「重新綁定」打開原本的綁定流程並先填好玩家 ID；已經綁回來的改顯示「已重新綁定」。\n• 被移走的是預設那份時，剩下最早綁定的一份變成預設；都沒有就變成沒有綁定的樣子。\n• 時間：24 小時內寫幾分鐘前、幾小時前，之後寫日期時間（瀏覽者的時區）。保留 90 天。\n• 不寄 email，也不做瀏覽器推播。",
+   "w": 520,
+   "x": 1500,
+   "y": 16656
+  },
+  "p6notifications-spec-3": {
+   "fill": "blue",
+   "page": "account",
+   "text": "3｜列表的狀態\n• 載入中用骨架（時機照「設計規則」的載入規則）、沒有通知、讀取失敗可重試。手機相同。",
+   "w": 520,
+   "x": 1500,
+   "y": 17025
+  },
+  "p6notifications-spec-4": {
+   "fill": "blue",
+   "page": "account",
+   "text": "4｜手機\n• 登入後頁首右側是搜尋、鈴鐺、頭像，各 44px；顯示設定移到帳號選單。沒登入時是搜尋、顯示設定、登入。\n• 通知是頁首下方的全寬面板，後面的頁面加遮罩、不能捲動。",
+   "w": 520,
+   "x": 1500,
+   "y": 17130
+  },
+  "p6authstates-spec-10": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 10062,
+   "text": "10｜解除綁定\n• 解除關聯。遊戲資料留著，包含個人狀態和個人資料圖片（之後別人可以從排行榜點開看）。排行榜上會顯示的資料至少都要保留，不管玩家有沒有設為不公開（月太 2026-12-22 21:24）。\n• 解除預設的那份時，最早綁定的另一份成為預設，對話框先寫出是哪一份。解除最後一份後回到第 8 段的樣子。\n• 玩家 ID 只在本人看得到的地方顯示（我的帳號、通知），其他人看得到的地方一律不顯示（月太 12/22）。"
+  },
+  "p6accountstates-spec-1": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 2200,
+   "text": "1｜目錄\n• 目前的段落：左邊紅線、紅字粗體。滑鼠移入變紅字；鍵盤焦點 2px 外框。\n• 捲到頁底時標最後一段，即使它沒有碰到頂端。"
+  },
+  "p6accountstates-spec-2": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 2615,
+   "text": "2｜載入中\n• 標題、目錄、資料與刪除不靠資料，直接顯示。遊戲資料和登入方式用骨架，「綁定新的遊戲資料」先停用。"
+  },
+  "p6accountstates-spec-3": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 3800,
+   "text": "3｜遊戲資料讀不到\n• 只有這一段換成訊息和「重試」，其他段落照常能用。登入方式讀不到時同樣處理。"
+  },
+  "p6accountstates-spec-4": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 4755,
+   "text": "4｜整頁讀不到\n• 全站共用的錯誤訊息，不顯示目錄。\n• 沒有登入或登入過期時打開這一頁，直接到登入頁，登入後回到這裡。"
+  },
+  "p6accountstates-spec-5": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 5285,
+   "text": "5｜沒有綁定遊戲資料\n• 遊戲資料那段換成說明和「綁定遊戲資料」，右上角不放按鈕。目錄和其他段落不變。"
+  },
+  "p6accountstates-spec-6": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 6160,
+   "text": "6｜綁滿 5 份\n• badge 寫「5 / 5」，「綁定新的遊戲資料」停用，標題下寫原因和怎麼做。帳號選單裡的同一項也停用。"
+  },
+  "p6accountstates-spec-7": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "account",
+   "y": 6360,
+   "text": "7｜綁定到一半（月太 12/23 同意加）\n• 用在手機切去遊戲貼驗證碼，回來時頁面重新載入：不用重拿驗證碼。\n• 綁定中的排在遊戲資料卡上面，不算進「2 / 5」。可能同時有好幾筆，一筆一列。\n• 「繼續綁定」打開綁定視窗的第 3 步，顯示同一組驗證碼和剩下的時間（見「帳號：綁定遊戲資料與狀態」第 2 段）。\n• 驗證成功就變成遊戲資料卡；驗證碼過期（產生後 30 分鐘）那一列就消失，要重新綁定。\n• 還沒有綁定任何一份時，這一列取代「還沒有綁定遊戲資料」的說明。"
   }
  },
  "order": [
@@ -4033,7 +4405,19 @@
   "P2HomePhone.dc.html",
   "P2HomePhoneDark.dc.html",
   "P2LoadingHomePhone.dc.html",
-  "P2LoadingHomePhoneDark.dc.html"
+  "P2LoadingHomePhoneDark.dc.html",
+  "P6Login.dc.html",
+  "P6LoginDark.dc.html",
+  "P6Account.dc.html",
+  "P6AccountDark.dc.html",
+  "P6AccountPhone.dc.html",
+  "P6AccountPhoneDark.dc.html",
+  "P6AccountStates.dc.html",
+  "P6AccountStatesDark.dc.html",
+  "P6AuthStates.dc.html",
+  "P6AuthStatesDark.dc.html",
+  "P6Notifications.dc.html",
+  "P6NotificationsDark.dc.html"
  ],
  "pages": [
   {
@@ -4087,6 +4471,10 @@
   {
    "id": "changelog",
    "name": "資料更新紀錄"
+  },
+  {
+   "id": "account",
+   "name": "登入與我的帳號"
   },
   {
    "id": "legal",
