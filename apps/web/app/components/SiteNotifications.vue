@@ -78,9 +78,10 @@ watch(open, async (now) => {
   await nextTick();
   panel.value?.focus();
 });
-onBeforeUnmount(() =>
-  document.documentElement.classList.remove('notifications-open'),
-);
+onBeforeUnmount(() => {
+  turn += 1;
+  document.documentElement.classList.remove('notifications-open');
+});
 
 function rebind(entry: AccountNotification) {
   close();

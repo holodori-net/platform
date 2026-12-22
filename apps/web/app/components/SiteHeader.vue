@@ -54,7 +54,7 @@ const links = computed(() => [
         <SiteSearch />
         <SiteInstall />
         <SiteSettings :class="{ 'site-settings--in-menu': user }" />
-        <SiteNotifications v-if="user" />
+        <SiteNotifications v-if="user" :key="user.id" />
         <SiteAccount />
       </div>
     </div>
