@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  changedCardIds,
+  changedIds,
   changeGroups,
   isShown,
+  isSongGroup,
   readShown,
   type VersionEntry,
   type VersionsResponse,
@@ -18,12 +19,16 @@ const entry = (
   cards: 215,
   changes,
   masterVersion,
+  music: 250,
 });
 
 test('changeGroups keeps the non-empty groups in reading order', () => {
   assert.deepEqual(
     changeGroups(
-      entry({ cards: { added: ['a'], changed: [], removed: ['r1', 'r2'] } }),
+      entry({
+        cards: { added: ['a'], changed: [], removed: ['r1', 'r2'] },
+        music: null,
+      }),
     ),
     [
       { ids: ['a'], kind: 'added' },
@@ -35,35 +40,66 @@ test('changeGroups keeps the non-empty groups in reading order', () => {
 test('changeGroups tells no comparison from no changes', () => {
   assert.equal(changeGroups(entry(null)), null);
   assert.deepEqual(
-    changeGroups(entry({ cards: { added: [], changed: [], removed: [] } })),
+    changeGroups(
+      entry({ cards: { added: [], changed: [], removed: [] }, music: null }),
+    ),
     [],
   );
 });
 
-test('changedCardIds lists each mentioned card once', () => {
+test('songs have rows of their own beside the cards', () => {
   assert.deepEqual(
-    changedCardIds([
-      entry({ cards: { added: ['a'], changed: ['b'], removed: [] } }),
-      entry(null),
-      entry({ cards: { added: [], changed: ['a', 'c'], removed: ['b'] } }),
-    ]),
-    ['a', 'b', 'c'],
+    changeGroups(
+      entry({
+        cards: { added: ['a'], changed: ['b'], removed: [] },
+        music: { added: ['s1'], removed: ['s2'] },
+      }),
+    )?.map((group) => [group.kind, group.ids, isSongGroup(group)]),
+    [
+      ['added', ['a'], false],
+      ['songsAdded', ['s1'], true],
+      ['changed', ['b'], false],
+      ['songsRemoved', ['s2'], true],
+    ],
   );
 });
 
+test('changedIds lists each mentioned card and song once', () => {
+  const cards = { added: ['a'], changed: ['b'], removed: [] };
+  const ids = changedIds([
+    entry({ cards, music: { added: ['s1'], removed: [] } }),
+    entry(null),
+    entry({
+      cards: { added: [], changed: ['a', 'c'], removed: ['b'] },
+      music: { added: ['s2'], removed: ['s1'] },
+    }),
+  ]);
+  assert.deepEqual([...ids.cards], ['a', 'b', 'c']);
+  assert.deepEqual([...ids.songs], ['s1', 's2']);
+});
+
 test('isShown leaves out versions that changed nothing, not first versions', () => {
-  const empty = { cards: { added: [], changed: [], removed: [] } };
+  const empty = { cards: { added: [], changed: [], removed: [] }, music: null };
   assert.equal(isShown(entry(empty)), false);
   assert.equal(isShown(entry(null)), true);
   assert.equal(
-    isShown(entry({ cards: { added: [], changed: ['c'], removed: [] } })),
+    isShown(entry({ ...empty, music: { added: ['s'], removed: [] } })),
+    true,
+  );
+  assert.equal(
+    isShown(
+      entry({ cards: { added: [], changed: ['c'], removed: [] }, music: null }),
+    ),
     true,
   );
 });
 
 test('readShown reads on until enough versions are shown', async () => {
-  const empty = { cards: { added: [], changed: [], removed: [] } };
-  const added = { cards: { added: ['a'], changed: [], removed: [] } };
+  const empty = { cards: { added: [], changed: [], removed: [] }, music: null };
+  const added = {
+    cards: { added: ['a'], changed: [], removed: [] },
+    music: null,
+  };
   // Pages of three: one shown version each, then an end.
   const pages: Record<string, VersionsResponse> = {
     first: {

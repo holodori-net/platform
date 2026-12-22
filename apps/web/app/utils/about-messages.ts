@@ -30,7 +30,6 @@ const zhTW = {
   'about.toc': '本頁內容',
   'breadcrumb.label': '麵包屑',
   'changelog.added': '新增卡片',
-  'changelog.cards': '卡片總數',
   'changelog.colon': '：',
   'changelog.comma': '、',
   'changelog.changed': '數值調整',
@@ -40,8 +39,15 @@ const zhTW = {
   'changelog.more': '載入更多版本',
   'changelog.moreFailed': '更早的版本載入失敗',
   'changelog.removed': '移除',
-  'changelog.total': '共 {n} 張',
+  'changelog.songsAdded': '新增歌曲',
+  'changelog.songsRemoved': '移除歌曲',
+  'changelog.songUnit': '首',
+  'changelog.songUnit.one': '首',
+  'changelog.total': '總數',
+  'changelog.totalCards': '卡片 {n} 張',
+  'changelog.totalSongs': '歌曲 {n} 首',
   'changelog.unit': '張',
+  'changelog.unit.one': '張',
 };
 
 export type AboutMessageKey = keyof typeof zhTW;
@@ -77,7 +83,6 @@ const ja: Record<AboutMessageKey, string> = {
   'about.toc': 'このページの内容',
   'breadcrumb.label': 'パンくずリスト',
   'changelog.added': '追加カード',
-  'changelog.cards': 'カード総数',
   'changelog.colon': '：',
   'changelog.comma': '、',
   'changelog.changed': '数値調整',
@@ -88,8 +93,15 @@ const ja: Record<AboutMessageKey, string> = {
   'changelog.more': 'さらにバージョンを読み込む',
   'changelog.moreFailed': '以前のバージョンを読み込めません',
   'changelog.removed': '削除',
-  'changelog.total': '全 {n} 枚',
+  'changelog.songsAdded': '追加楽曲',
+  'changelog.songsRemoved': '削除楽曲',
+  'changelog.songUnit': '曲',
+  'changelog.songUnit.one': '曲',
+  'changelog.total': '総数',
+  'changelog.totalCards': 'カード {n} 枚',
+  'changelog.totalSongs': '楽曲 {n} 曲',
   'changelog.unit': '枚',
+  'changelog.unit.one': '枚',
 };
 
 const en: Record<AboutMessageKey, string> = {
@@ -123,7 +135,6 @@ const en: Record<AboutMessageKey, string> = {
   'about.toc': 'On this page',
   'breadcrumb.label': 'Breadcrumb',
   'changelog.added': 'Added',
-  'changelog.cards': 'Total',
   'changelog.colon': ': ',
   'changelog.comma': ', ',
   'changelog.changed': 'Changed',
@@ -134,8 +145,15 @@ const en: Record<AboutMessageKey, string> = {
   'changelog.more': 'Load more versions',
   'changelog.moreFailed': 'The earlier versions could not be loaded',
   'changelog.removed': 'Removed',
-  'changelog.total': '{n} cards',
+  'changelog.songsAdded': 'Added',
+  'changelog.songsRemoved': 'Removed',
+  'changelog.songUnit': 'songs',
+  'changelog.songUnit.one': 'song',
+  'changelog.total': 'Total',
+  'changelog.totalCards': '{n} cards',
+  'changelog.totalSongs': '{n} songs',
   'changelog.unit': 'cards',
+  'changelog.unit.one': 'card',
 };
 
 const messages: Record<SiteLocale, Record<AboutMessageKey, string>> = {

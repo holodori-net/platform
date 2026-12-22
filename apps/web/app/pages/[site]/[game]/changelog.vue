@@ -2,9 +2,9 @@
 import type { CardsResponse } from '~/utils/api-types';
 
 import {
-  type ChangedCard,
-  changedCardIds,
+  changedIds,
   changeGroups,
+  isSongGroup,
   readShown,
   type VersionEntry,
   type VersionsResponse,
@@ -13,8 +13,8 @@ import { gameLanguageTags } from '~/utils/locales';
 
 /**
  * The data changelog (P1Changelog): the versions of the data that went live
- * and changed something, newest first, with the cards they added, changed
- * and removed.
+ * and changed something, newest first, with the cards and songs they added,
+ * changed and removed.
  */
 const { game, path, t } = useSite();
 const a = useAboutText();
@@ -41,34 +41,40 @@ const readVersions = (cursor?: string) =>
     cursor,
   );
 /**
- * What the page shows of the cards the versions mention. Cards the list no
- * longer has stay out and are shown by id.
+ * The names of the cards and songs the versions mention, by id (the two
+ * kinds of id never collide). What the lists no longer have, or could not be
+ * read, stays out and is shown by id.
  */
-async function cardsOf(versions: VersionEntry[]) {
-  const ids = new Set(changedCardIds(versions));
-  if (ids.size === 0) return {};
-  const list = await $fetch<Pick<CardsResponse, 'cards'>>('/cards', {
-    baseURL,
-    query: { fields: 'cards', game: game.value },
-  }).catch(() => null);
-  const cards: Record<string, ChangedCard> = {};
-  for (const card of list?.cards ?? []) {
-    if (ids.has(card.id)) {
-      cards[card.id] = {
-        characterName: card.characterName,
-        name: card.name,
-        rarity: card.rarity,
-      };
-    }
-  }
-  return cards;
+async function namesOf(versions: VersionEntry[]) {
+  const ids = changedIds(versions);
+  const query = { game: game.value };
+  const [cards, songs] = await Promise.all([
+    ids.cards.size === 0
+      ? null
+      : $fetch<Pick<CardsResponse, 'cards'>>('/cards', {
+          baseURL,
+          query: { ...query, fields: 'cards' },
+        }).catch(() => null),
+    ids.songs.size === 0
+      ? null
+      : $fetch<{ music: { id: string; title: string }[] }>('/music', {
+          baseURL,
+          query,
+        }).catch(() => null),
+  ]);
+  const names: Record<string, string> = {};
+  for (const card of cards?.cards ?? [])
+    if (ids.cards.has(card.id)) names[card.id] = card.name;
+  for (const song of songs?.music ?? [])
+    if (ids.songs.has(song.id)) names[song.id] = song.title;
+  return names;
 }
 
 const { data, error, refresh } = await useAsyncData(
   () => `changelog-${game.value}`,
   async () => {
     const page = await readVersions();
-    return { ...page, cards: await cardsOf(page.versions) };
+    return { ...page, names: await namesOf(page.versions) };
   },
   { watch: [game] },
 );
@@ -79,13 +85,13 @@ if (import.meta.server && error.value) {
 
 // Earlier pages, loaded on request and kept beside the first one.
 const earlier = ref<VersionEntry[]>([]);
-const earlierCards = ref<Record<string, ChangedCard>>({});
+const earlierNames = ref<Record<string, string>>({});
 const cursor = ref<null | string>();
 const loading = ref(false);
 const failed = ref(false);
 watch(data, () => {
   earlier.value = [];
-  earlierCards.value = {};
+  earlierNames.value = {};
   cursor.value = undefined;
   failed.value = false;
 });
@@ -98,9 +104,9 @@ async function more() {
   failed.value = false;
   try {
     const page = await readVersions(nextCursor.value);
-    const cards = await cardsOf(page.versions);
+    const names = await namesOf(page.versions);
     earlier.value = [...earlier.value, ...page.versions];
-    earlierCards.value = { ...earlierCards.value, ...cards };
+    earlierNames.value = { ...earlierNames.value, ...names };
     cursor.value = page.nextCursor;
   } catch {
     failed.value = true;
@@ -109,13 +115,37 @@ async function more() {
   }
 }
 
+/** What a number of songs or cards is counted in. */
+const unit = (songs: boolean, n: number) =>
+  songs
+    ? a(n === 1 ? 'changelog.songUnit.one' : 'changelog.songUnit')
+    : a(n === 1 ? 'changelog.unit.one' : 'changelog.unit');
+
+/** The totals of a version as text with its numbers apart, which are bold. */
+function totals(entry: VersionEntry): (number | string)[] {
+  const part = (
+    key: 'changelog.totalCards' | 'changelog.totalSongs',
+    n: number,
+  ) => {
+    const [before = '', after = ''] = a(key).split('{n}');
+    return [before, n, after];
+  };
+  return [
+    ...part('changelog.totalCards', entry.cards),
+    ...(typeof entry.music === 'number'
+      ? [a('changelog.comma'), ...part('changelog.totalSongs', entry.music)]
+      : []),
+  ];
+}
+
 const entries = computed(() => {
-  const cards = { ...data.value?.cards, ...earlierCards.value };
+  const names = { ...data.value?.names, ...earlierNames.value };
   return [...(data.value?.versions ?? []), ...earlier.value].map((entry) => ({
     ...entry,
     groups: (changeGroups(entry) ?? []).map((group) => ({
-      ...group,
-      cards: group.ids.map((id) => ({ id, ...cards[id] })),
+      items: group.ids.map((id) => ({ id, name: names[id] })),
+      kind: group.kind,
+      songs: isSongGroup(group),
       folded: group.ids.length > foldAbove,
     })),
   }));
@@ -154,18 +184,22 @@ const entries = computed(() => {
                   class="changelog-entry__cards"
                 >
                   <component :is="group.folded ? 'summary' : 'span'"
-                    ><b>{{ group.cards.length }}</b> {{ a('changelog.unit')
+                    ><b>{{ group.items.length }}</b>
+                    {{ unit(group.songs, group.items.length)
                     }}<template v-if="!group.folded">{{
                       a('changelog.colon')
                     }}</template></component
                   >
                   <ul>
-                    <li v-for="card in group.cards" :key="card.id">
-                      <NuxtLink :to="path(`/cards/${card.id}`)"
-                        ><span v-if="card.name" :lang="lang">{{
-                          card.name
+                    <li v-for="item in group.items" :key="item.id">
+                      <NuxtLink
+                        :to="
+                          path(`/${group.songs ? 'music' : 'cards'}/${item.id}`)
+                        "
+                        ><span v-if="item.name" :lang="lang">{{
+                          item.name
                         }}</span
-                        ><code v-else>{{ card.id }}</code></NuxtLink
+                        ><code v-else>{{ item.id }}</code></NuxtLink
                       >
                     </li>
                   </ul>
@@ -173,8 +207,13 @@ const entries = computed(() => {
               </dd>
             </div>
             <div>
-              <dt>{{ a('changelog.cards') }}</dt>
-              <dd>{{ a('changelog.total', { n: entry.cards }) }}</dd>
+              <dt>{{ a('changelog.total') }}</dt>
+              <dd>
+                <template v-for="(part, index) in totals(entry)" :key="index"
+                  ><b v-if="typeof part === 'number'">{{ part }}</b
+                  ><template v-else>{{ part }}</template></template
+                >
+              </dd>
             </div>
           </dl>
         </li>
