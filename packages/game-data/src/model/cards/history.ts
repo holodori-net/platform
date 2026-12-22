@@ -1,3 +1,5 @@
+import { stableJson } from '@holodori/core';
+
 import type { CardListItemData, CardListPayload } from './list-data.ts';
 
 /** The card list of an earlier build, which the new one is compared with. */
@@ -85,20 +87,17 @@ export function applyCardHistory(
  * The cards a list added, changed and removed against the list of the
  * version before it, by id in list order. A card is changed when its list
  * entry (dates and image paths aside) or its skill texts differ; a card that was already
- * removed in the earlier list is in neither group.
+ * removed in the earlier list is in neither group. The order of object keys
+ * does not count: the earlier list usually comes from a stored file, whose
+ * keys are sorted.
  */
 export function cardChanges(
   list: CardListPayload,
   previous: CardListPayload,
 ): { added: string[]; changed: string[]; removed: string[] } {
   const comparable = (source: CardListPayload, card: CardListItemData) =>
-    JSON.stringify([
-      Object.entries({
-        ...card,
-        addedAt: null,
-        images: null,
-        removedAt: null,
-      }).sort(([a], [b]) => a.localeCompare(b)),
+    stableJson([
+      { ...card, addedAt: null, images: null, removedAt: null },
       source.skillTexts[card.id] ?? null,
     ]);
   const before = new Map(previous.cards.map((card) => [card.id, card]));

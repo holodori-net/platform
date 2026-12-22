@@ -71,6 +71,7 @@ function fakeDeps(options: {
   cardIds?: ((masterVersion: string) => string[]) | string[];
   cards?: number;
   objects?: Record<string, string>;
+  songIds?: (masterVersion: string) => string[];
 }) {
   const objects = new Map(
     Object.entries({
@@ -124,6 +125,12 @@ function fakeDeps(options: {
         builtAt: context.builtAt,
       };
       files.set(`data/${context.masterVersion}/meta.json`, m);
+      files.set(`data/${context.masterVersion}/music.json`, {
+        ...envelope,
+        music: (options.songIds?.(context.masterVersion) ?? []).map((id) => ({
+          id,
+        })),
+      });
       return { carried, files, meta: m };
     },
     log: () => {},
@@ -389,7 +396,11 @@ for (const format of [1, 2] as const)
     };
     assert.deepEqual(versions.versions[0], {
       ...versions.versions[0],
-      changes: { cards: { added: ['c'], changed: [], removed: ['b'] } },
+      changes: {
+        cards: { added: ['c'], changed: [], removed: ['b'] },
+        // The live version was built before the music files.
+        music: null,
+      },
       masterVersion: mv,
     });
   });
@@ -418,6 +429,33 @@ test('a rebuild carries its own dates and removed cards on', async () => {
   assert.equal(versions.versions[0]?.assetRevision, '100-8');
   assert.deepEqual(versions.versions[0]?.changes, {
     cards: { added: ['c'], changed: [], removed: ['b'] },
+    music: null,
+  });
+});
+
+test('a new version is compared with the stored files of the live one', async () => {
+  const { deps, objects } = fakeDeps({
+    cardIds: ['a', 'b'],
+    objects: {
+      'pipeline/master/next/_done.json': done('next@100@1'),
+      'pipeline/master/next/manifest.json': JSON.stringify({
+        app: { versionCode: 101 },
+        masterVersion: 'next',
+      }),
+      'pipeline/master/next/master.sqlite': 'sqlite',
+    },
+    songIds: (masterVersion) =>
+      masterVersion === mv ? ['s1', 's2'] : ['s2', 's3'],
+  });
+  await runDataBuild(deps, { masterVersion: mv });
+  await runDataBuild(deps, { masterVersion: 'next' });
+  const { versions } = read(objects, 'data/versions.json') as unknown as {
+    versions: { changes: unknown; masterVersion: string }[];
+  };
+  assert.equal(versions[0]?.masterVersion, 'next');
+  assert.deepEqual(versions[0]?.changes, {
+    cards: { added: [], changed: [], removed: [] },
+    music: { added: ['s3'], removed: ['s1'] },
   });
 });
 
@@ -471,9 +509,14 @@ const pastCards = (masterVersion: string) =>
     v2: ['a', 'b', 'c'],
     v3: ['b', 'c'],
   })[masterVersion] ?? [];
+const pastSongs = (masterVersion: string) =>
+  masterVersion === mv ? ['s1', 's2'] : ['s1'];
 
 test('replaying the earlier versions dates the cards and lists every version', async () => {
-  const { builds, deps, objects } = fakeDeps({ cardIds: pastCards });
+  const { builds, deps, objects } = fakeDeps({
+    cardIds: pastCards,
+    songIds: pastSongs,
+  });
   // The live version was built before without any history.
   await runDataBuild(deps, { masterVersion: mv });
   const replayed = await replayHistory(
@@ -520,7 +563,7 @@ test('replaying the earlier versions dates the cards and lists every version', a
       entry.builtAt,
       entry.assetRevision,
       entry.cards,
-      entry.changes && (entry.changes as { cards: unknown }).cards,
+      entry.changes,
     ]),
     [
       [
@@ -528,21 +571,30 @@ test('replaying the earlier versions dates the cards and lists every version', a
         '2026-04-01T00:00:00.000Z',
         '100-7',
         4,
-        { added: ['d'], changed: [], removed: [] },
+        {
+          cards: { added: ['d'], changed: [], removed: [] },
+          music: { added: ['s2'], removed: [] },
+        },
       ],
       [
         'v3',
         '2026-03-01T00:00:00.000Z',
         null,
         3,
-        { added: [], changed: [], removed: ['a'] },
+        {
+          cards: { added: [], changed: [], removed: ['a'] },
+          music: { added: [], removed: [] },
+        },
       ],
       [
         'v2',
         '2026-02-01T00:00:00.000Z',
         null,
         3,
-        { added: ['c'], changed: [], removed: [] },
+        {
+          cards: { added: ['c'], changed: [], removed: [] },
+          music: { added: [], removed: [] },
+        },
       ],
       ['v1', '2026-01-01T00:00:00.000Z', null, 2, null],
     ],
@@ -565,6 +617,7 @@ test('replaying the earlier versions dates the cards and lists every version', a
   assert.equal(after.versions.length, 5);
   assert.deepEqual(after.versions[0]?.changes, {
     cards: { added: ['d'], changed: [], removed: [] },
+    music: { added: ['s2'], removed: [] },
   });
 });
 

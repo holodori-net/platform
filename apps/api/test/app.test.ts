@@ -461,7 +461,7 @@ test('versions are paged 20 at a time', async () => {
     (first.versions as { changes: unknown }[])
       .slice(0, 2)
       .map((v) => v.changes),
-    [{ cards: { added: ['c'], changed: [], removed: [] } }, null],
+    [{ cards: { added: ['c'], changed: [], removed: [] }, music: null }, null],
   );
   assert.equal(first.nextCursor, '20');
   const second = await json(await app.request('/api/v1/versions?cursor=20'));

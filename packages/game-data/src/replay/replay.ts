@@ -13,6 +13,7 @@ import {
   cardChanges,
   type CardHistoryBaseline,
 } from '../model/cards/history.ts';
+import { musicChanges, type SongIds } from '../model/music.ts';
 
 /** A master version of the past and where its tables are kept. */
 export interface ReplayVersion {
@@ -47,6 +48,8 @@ export interface ReplayedHistory {
   builtAt: string | undefined;
   /** The card detail files of the baseline, by card id. */
   details: ReadonlyMap<string, unknown>;
+  /** The songs of the baseline. */
+  music: SongIds | undefined;
   /** The earlier versions, newest first. */
   versions: VersionEntry[];
 }
@@ -76,6 +79,7 @@ export async function replayHistory(
   const earlier = index === -1 ? all : all.slice(0, index);
   let baseline: CardHistoryBaseline | undefined;
   let details = new Map<string, unknown>();
+  let music: SongIds | undefined;
   const versions: VersionEntry[] = [];
   for (const version of earlier) {
     const directory = await mkdtemp(join(tmpdir(), 'holodori-replay-'));
@@ -103,9 +107,14 @@ export async function replayHistory(
       }
       for (const id of (baseline && carried) || [])
         next.set(id, carriedDetail(details.get(id), list, baseline!, id));
-      const changes = baseline
-        ? { cards: cardChanges(list, baseline.list) }
-        : null;
+      const songs = files.get(dataKeys.music(version.masterVersion)) as SongIds;
+      const changes =
+        baseline && music
+          ? {
+              cards: cardChanges(list, baseline.list),
+              music: musicChanges(songs, music),
+            }
+          : null;
       versions.unshift({
         assetRevision: null,
         builtAt: version.firstSeenAt,
@@ -128,6 +137,7 @@ export async function replayHistory(
         masterVersion: version.masterVersion,
       };
       details = next;
+      music = songs;
     } finally {
       await rm(directory, { force: true, recursive: true });
     }
@@ -136,6 +146,7 @@ export async function replayHistory(
     baseline,
     builtAt: all[index]?.firstSeenAt,
     details,
+    music,
     versions,
   };
 }

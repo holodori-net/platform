@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { payloadSchemas, sqliteFromTables } from '../src/index.ts';
-import { buildMusic } from '../src/model/music.ts';
+import { buildMusic, musicChanges } from '../src/model/music.ts';
 import { withGameDatabase } from '../src/source/database.ts';
 import { readMusic } from '../src/source/music.ts';
 
@@ -243,4 +243,12 @@ test('a chart whose combo differs from master fails the build', () => {
       ),
     /combo/,
   );
+});
+
+test('changes list the songs added and removed, in list order', () => {
+  const songs = (...ids: string[]) => ({ music: ids.map((id) => ({ id })) });
+  assert.deepEqual(musicChanges(songs('c', 'a', 'd'), songs('a', 'b')), {
+    added: ['c', 'd'],
+    removed: ['b'],
+  });
 });
