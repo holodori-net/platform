@@ -3,6 +3,9 @@ import type { SiteLocale } from './locales';
 // The texts of the home page, kept apart from `messages.ts` so the page
 // loads them alone.
 const zhTW = {
+  'about.body':
+    '非官方的 hololive Dreams 資料庫，可以查成員、卡片與歌曲，還能篩選、比較卡片。',
+  'about.title': '關於 holodori-net',
   'birthdays.left': '{n} 天後',
   'birthdays.range': '30 天內',
   'birthdays.title': '即將生日',
@@ -26,6 +29,9 @@ const zhTW = {
 export type HomeMessageKey = keyof typeof zhTW;
 
 const ja: Record<HomeMessageKey, string> = {
+  'about.body':
+    'hololive Dreams の非公式データベースです。メンバー・カード・楽曲を調べたり、カードを絞り込んで比較したりできます。',
+  'about.title': 'holodori-net について',
   'birthdays.left': 'あと {n} 日',
   'birthdays.range': '30 日以内',
   'birthdays.title': 'もうすぐ誕生日',
@@ -47,6 +53,9 @@ const ja: Record<HomeMessageKey, string> = {
 };
 
 const en: Record<HomeMessageKey, string> = {
+  'about.body':
+    'An unofficial hololive Dreams database. Look up members, cards and songs, and filter and compare cards.',
+  'about.title': 'About holodori-net',
   'birthdays.left': 'in {n} days',
   'birthdays.range': 'Next 30 days',
   'birthdays.title': 'Upcoming birthdays',

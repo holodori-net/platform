@@ -2,7 +2,7 @@ import type { GameLocale, SiteLocale } from './locales.ts';
 
 /** The pages under `/{site}/{game}/`, which also answer without locales. */
 const unlocalized =
-  /^\/(?:about|cards|changelog|members|music|search)(?:\/[^/]+)*\/?$/;
+  /^\/(?:about|cards|changelog|members|music|privacy|search|terms)(?:\/[^/]+)*\/?$/;
 
 /**
  * Where a page address without locales (`/cards`, `/music/m0001`) goes: the

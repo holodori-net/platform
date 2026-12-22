@@ -73,6 +73,8 @@ export function sitemapXml(origin: string, ids: SitemapIds): string {
     'changelog',
     'members',
     'music',
+    'privacy',
+    'terms',
     ...ids.cards.map((id) => `cards/${encodeURIComponent(id)}`),
     ...ids.members.map((id) => `members/${encodeURIComponent(id)}`),
     ...ids.music.map((id) => `music/${encodeURIComponent(id)}`),

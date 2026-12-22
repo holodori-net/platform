@@ -368,6 +368,28 @@ const boxes = (page, selectors, anchor) =>
     });
   }, /** @type {const} */ ([selectors, anchor]));
 
+const legalParts = [
+  { selector: '.legal-toc__list a[aria-current]', what: 'current section' },
+  { selector: '.site-footer a[href$="/privacy"]', what: 'privacy link' },
+  { selector: '.site-footer a[href$="/terms"]', what: 'terms link' },
+];
+/**
+ * On narrow screens, opens the folded contents and follows its last entry:
+ * the last clause must come into view and be marked.
+ * @param {import('playwright').Page} page
+ */
+const openLegalContents = async (page) => {
+  if ((page.viewportSize()?.width ?? 0) > 900) return;
+  await page.locator('.legal-toc-fold summary').click();
+  await page.locator('.legal-toc-fold a').last().click();
+  await page
+    .locator('.legal-toc-fold li:last-child a[aria-current]')
+    .waitFor({ state: 'attached' });
+  if (!(await page.locator('.legal-page section').last().isVisible()))
+    throw new Error('the last clause does not show');
+  await page.evaluate(() => scrollTo(0, 0));
+};
+
 /** @type {Scenario[]} */
 const scenarios = [
   {
@@ -378,6 +400,10 @@ const scenarios = [
         what: 'home search',
       },
       { selector: '.home-songs .music-tile', what: 'new songs' },
+      {
+        selector: '.home-about a[href$="/privacy"]',
+        what: 'the way to the privacy policy',
+      },
     ],
     name: 'home',
     path: '/zh-TW/cht',
@@ -967,6 +993,57 @@ const scenarios = [
     path: '/zh-TW/cht/about',
   },
   { name: 'about-en', path: '/en/cht/about', widths: [390, 1280] },
+  // The legal pages: the contents beside the text on wide screens, folded
+  // above it on narrow ones; English on the Japanese site.
+  {
+    act: openLegalContents,
+    design: 'P6Privacy',
+    expect: legalParts,
+    name: 'privacy',
+    path: '/zh-TW/cht/privacy',
+  },
+  {
+    design: 'P6PrivacyDark',
+    expect: legalParts,
+    name: 'privacy-dark',
+    path: '/zh-TW/cht/privacy',
+    scheme: 'dark',
+    widths: [390, 1280],
+  },
+  {
+    design: 'P6PrivacyEn',
+    expect: legalParts,
+    name: 'privacy-en',
+    path: '/en/eng/privacy',
+    widths: [390, 1280],
+  },
+  {
+    expect: [{ selector: '.legal-page[lang="en"]', what: 'the English text' }],
+    name: 'privacy-ja',
+    path: '/ja/jpn/privacy',
+    widths: [390, 1280],
+  },
+  {
+    design: 'P6Terms',
+    expect: legalParts,
+    name: 'terms',
+    path: '/zh-TW/cht/terms',
+  },
+  {
+    design: 'P6TermsDark',
+    expect: legalParts,
+    name: 'terms-dark',
+    path: '/zh-TW/cht/terms',
+    scheme: 'dark',
+    widths: [390, 1280],
+  },
+  {
+    design: 'P6TermsEn',
+    expect: legalParts,
+    name: 'terms-en',
+    path: '/en/eng/terms',
+    widths: [390, 1280],
+  },
   {
     design: 'P1Changelog',
     expect: [

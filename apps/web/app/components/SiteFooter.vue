@@ -21,6 +21,8 @@ const appVersion = useRuntimeConfig().public.appVersion.slice(0, 7);
         <NuxtLink :to="path('/changelog')">{{
           t('footer.changelog')
         }}</NuxtLink>
+        <NuxtLink :to="path('/privacy')">{{ t('footer.privacy') }}</NuxtLink>
+        <NuxtLink :to="path('/terms')">{{ t('footer.terms') }}</NuxtLink>
       </div>
       <div class="site-footer__version">
         <template v-if="meta"

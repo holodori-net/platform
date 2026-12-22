@@ -13,6 +13,8 @@ const zhTW = {
   'footer.dataVersion': '資料版本',
   'footer.disclaimer':
     '非官方 hololive Dreams 資料庫。遊戲內容與素材的著作權歸其權利人所有。',
+  'footer.privacy': '隱私權政策',
+  'footer.terms': '服務條款',
   'home.lead': 'hololive Dreams 非官方資料庫',
   'nav.cards': '卡片',
   'nav.members': '成員',
@@ -190,6 +192,8 @@ const ja: Record<MessageKey, string> = {
   'footer.dataVersion': 'データバージョン',
   'footer.disclaimer':
     '非公式の hololive Dreams データベースです。ゲームの内容と素材の著作権は各権利者に帰属します。',
+  'footer.privacy': 'プライバシーポリシー',
+  'footer.terms': '利用規約',
   'home.lead': 'hololive Dreams 非公式データベース',
   'nav.cards': 'カード',
   'nav.members': 'メンバー',
@@ -368,6 +372,8 @@ const en: Record<MessageKey, string> = {
   'footer.dataVersion': 'Data version',
   'footer.disclaimer':
     'An unofficial hololive Dreams database. Game content and assets belong to their respective owners.',
+  'footer.privacy': 'Privacy Policy',
+  'footer.terms': 'Terms of Service',
   'home.lead': 'An unofficial hololive Dreams database',
   'nav.cards': 'Cards',
   'nav.members': 'Members',

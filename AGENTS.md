@@ -38,6 +38,7 @@ This guide is for everyone who changes this repository, coding agents included. 
 - Implement screens from `docs/design/`, which are the baseline: match them closely and copy their values (see "Website changes" in CONTRIBUTING.md). Where the design has no answer, choose the smallest sensible behaviour and list it as a deviation in the PR.
 - Colours in pages and components are theme tokens (`var(--text-brand)`), not the default theme's literal values; a colour that must not follow the theme is marked `/* fixed-colour: <reason> */` (see "Theme colours" in CONTRIBUTING.md).
 - A pull request that changes a screen updates the boards it implements in `docs/design/` in the same pull request, and deletes boards the site no longer matches (see "Design baseline" in CONTRIBUTING.md).
+- Every change to a feature includes a check of the privacy policy and the terms of service: when what the site collects, stores, shares or offers changes, update both languages and the date in the same pull request, and say in the PR what you concluded (see "Privacy policy and terms of service" in CONTRIBUTING.md).
 - Every element that loads data or pictures after the page appears (a page, a panel, a dialog, suggestions, "load more", a movie, WebGL, an avatar, an icon) needs a loading, an empty (where it can be empty) and an error state, in light and dark, checked at 390px and 1440px. A design without them is not finished, and a review checks them with a delayed and a failing network (see "Loading, empty and error states" in CONTRIBUTING.md).
 
 ## Infrastructure
