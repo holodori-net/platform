@@ -31,6 +31,11 @@
   /* A neutral pill straight on the page (the song length, the sort value):
      the sunken surface, which in dark mode is darker than the page. */
   --pill-neutral: var(--surface-sunken);
+  /* Behind a notice of an error or a warning (P6AuthStates 3), and the text
+     on a button in the danger colour. */
+  --danger-subtle: #ffe3e3;
+  --warning-subtle: #fff0d6;
+  --on-danger: #ffffff;
 }
 html[data-theme$='dark'] {
   --text-faint: #b8a9ac;
@@ -47,6 +52,9 @@ html[data-theme$='dark'] {
   --diff-hard-line: color-mix(in srgb, var(--diff-hard) 60%, transparent);
   --diff-expert-line: color-mix(in srgb, var(--diff-expert) 60%, transparent);
   --pill-neutral: #4d3b41;
+  --danger-subtle: #4a2226;
+  --warning-subtle: #3f3018;
+  --on-danger: #2b1d1f;
 }
 @media (max-width: 640px) {
   :root {
@@ -75,7 +83,10 @@ html[data-theme$='dark']
     .search-suggest,
     .settings-panel,
     .skill-dialog,
-    .compare-tray
+    .compare-tray,
+    .account-dialog,
+    .account-menu,
+    .notification-panel
   ) {
   --surface: var(--surface-raised);
 }
@@ -86,7 +97,10 @@ html[data-theme$='dark']
       .search-suggest,
       .settings-panel,
       .skill-dialog,
-      .compare-tray
+      .compare-tray,
+      .account-dialog,
+      .account-menu,
+      .notification-panel
     )
     .hd-btn--secondary:hover {
     background: var(--brand-subtle);
@@ -306,6 +320,29 @@ a {
 }
 /* Below tablet widths the search field has no room next to the navigation;
    a button opens it below the header, as on phones. */
+@media (min-width: 768px) {
+  /* The notification panel lines up with their end. */
+  .site-header__tools {
+    position: relative;
+  }
+}
+/* The account takes room from the search field, then from the gaps. */
+@media (min-width: 768px) and (max-width: 900px) {
+  .site-header .site-header__tools .site-search-box {
+    min-width: 80px;
+  }
+}
+@media (min-width: 641px) and (max-width: 767px) {
+  .site-header__inner {
+    column-gap: 16px;
+  }
+  .site-nav {
+    gap: 14px;
+  }
+  .site-header__tools {
+    gap: 4px;
+  }
+}
 @media (max-width: 767px) {
   .site-search {
     display: none;
@@ -344,6 +381,32 @@ a {
   }
   .site-nav a {
     min-height: 36px;
+  }
+}
+/* A small phone keeps its buttons on the brand's row with the install button
+   among them too. */
+@media (max-width: 767px) {
+  .site-header__tools:has(.site-install) {
+    gap: 0;
+  }
+  .site-header__tools:has(.site-install)
+    :is(.header-icon, .site-install, .site-notifications__button) {
+    width: 40px;
+  }
+}
+@media (max-width: 430px) {
+  .site-header__inner:has(.site-install) {
+    column-gap: 0;
+  }
+  .site-header__tools:has(.site-install) .site-login {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 379px) {
+  .site-header__inner:has(.site-install) .site-brand {
+    gap: 6px;
+    font-size: 16px;
   }
 }
 
@@ -1408,6 +1471,62 @@ html[data-theme$='dark'] {
   margin: 0;
   font-size: 15px;
   color: var(--text-muted);
+}
+
+/* The notification panel spans a phone's window: the page behind it stays. */
+@media (max-width: 640px) {
+  html.notifications-open {
+    overflow: hidden;
+  }
+}
+/* The buttons of the sign-in and account pages: the site's own, in bold with
+   a smaller icon (P6Account). */
+.account-button {
+  gap: 6px;
+  border-radius: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.account-button svg {
+  width: 16px;
+  height: 16px;
+}
+.account-button--sm {
+  min-height: 36px;
+  font-weight: 500;
+}
+.account-button--solid-danger {
+  border-color: transparent;
+  background: var(--danger);
+  color: var(--on-danger);
+}
+/* An action written as a link: unlink, make default. */
+.account-link {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-brand);
+  font: 500 14px/20px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.account-link--danger {
+  color: var(--danger);
+}
+.account-link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.account-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .account-link:not(:disabled):hover {
+    text-decoration: underline;
+  }
 }
 
 .compare-tray {

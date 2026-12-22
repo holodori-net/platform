@@ -31,6 +31,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { accountScenarios, mockAccount } from './accounts.mjs';
 import { affectedScenarios, readSources } from './affected.mjs';
 import { layoutProblems } from './checks.mjs';
 import { designMinWidth, reviewPage } from './review.mjs';
@@ -183,6 +184,7 @@ const { values: args } = parseArgs({
  * @typedef {{
  *   name: string,
  *   path: string,
+ *   account?: import('./accounts.mjs').AccountMock,
  *   design?: string,
  *   phoneDesign?: string,
  *   designPanel?: boolean,
@@ -1561,6 +1563,9 @@ const scenarios = [
   },
 ];
 
+// Signing in and the account pages (P6*).
+scenarios.push(...accountScenarios(now, clientGo));
+
 // Loading states (P1Loading*): a page opened from another one waits for its
 // data with a skeleton (here, held for good); once the data comes, what the
 // skeleton stood for is where the skeleton was. A page the server rendered
@@ -2611,6 +2616,7 @@ async function renderState(index, { scenario, width }) {
         })
       : route.abort();
   });
+  if (scenario.account) await mockAccount(page, scenario.account, now);
   const visited = (routes[scenario.name] ??= []);
   page.on('framenavigated', (frame) => {
     if (frame !== page.mainFrame()) return;

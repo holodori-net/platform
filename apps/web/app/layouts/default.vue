@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { accountHintScript } from '~/composables/useAccount';
 import { ogLocales, siteLanguageTags, siteLocales } from '~/utils/locales';
 import { headerColors } from '~/utils/member-theme';
 
@@ -87,6 +88,7 @@ useHead(() => ({
       key: 'theme-follow-system',
       tagPriority: 'high',
     },
+    { innerHTML: accountHintScript, key: 'account-hint', tagPriority: 'high' },
   ],
   style: theme.rule.value
     ? [{ innerHTML: theme.rule.value, key: 'member-theme' }]
@@ -109,5 +111,6 @@ useHead(() => ({
     </main>
     <SiteFooter />
     <SiteUpdate />
+    <SiteToast />
   </div>
 </template>

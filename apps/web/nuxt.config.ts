@@ -140,6 +140,8 @@ export default defineNuxtConfig({
     /** The API as the server reaches it (in-cluster Service). */
     apiInternal: 'http://api.holodori.svc.cluster.local/api/v1',
     public: {
+      /** The account service as browsers reach it. */
+      accountApiBase: 'https://account-api.holodori.net',
       /** The API as browsers reach it. */
       apiBase: 'https://api.holodori.net/api/v1',
       /** The commit the image was built from (NUXT_PUBLIC_APP_VERSION). */

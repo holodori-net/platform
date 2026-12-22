@@ -62,41 +62,16 @@ const { data: currentMember } = await useAsyncData(
 );
 
 // --- The panel ---
-const open = ref(false);
 const root = useTemplateRef<HTMLElement>('root');
 const button = useTemplateRef<HTMLButtonElement>('button');
 const panel = useTemplateRef<HTMLElement>('panel');
-function close(refocus = false) {
-  if (!open.value) return;
-  open.value = false;
-  if (refocus) button.value?.focus();
-}
-function outside(event: PointerEvent) {
-  if (!root.value?.contains(event.target as Node)) close();
-}
-function escape(event: KeyboardEvent) {
-  if (event.key === 'Escape') close(true);
-}
+const { open } = usePopover(root, button, useSettingsOpen());
 watch(open, async (now) => {
-  if (now) {
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape);
-    void loadMembers();
-    await nextTick();
-    panel.value?.focus();
-  } else {
-    document.removeEventListener('pointerdown', outside);
-    document.removeEventListener('keydown', escape);
-  }
+  if (!now) return;
+  void loadMembers();
+  await nextTick();
+  panel.value?.focus();
 });
-onBeforeUnmount(() => {
-  document.removeEventListener('pointerdown', outside);
-  document.removeEventListener('keydown', escape);
-});
-watch(
-  () => route.path,
-  () => close(),
-);
 
 // --- Languages ---
 const { data: meta } = useNuxtData<{ gameLocales?: string[] }>('meta');
@@ -679,6 +654,13 @@ const skeletonGroups = [64, 52, 52, 52, 72, 52];
   height: 24px;
 }
 
+/* Signed in, a narrow header has no room for the button: the account menu
+   opens the panel (P6Notifications 4). */
+@media (max-width: 767px) {
+  .site-settings--in-menu .site-settings__button {
+    display: none;
+  }
+}
 /* On phones the panel spans the window below the header. */
 @media (max-width: 640px) {
   .site-settings {
