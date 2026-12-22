@@ -20,30 +20,7 @@ const sections = computed(() => [
   { id: 'install', title: a('about.install.title') },
 ]);
 
-// The table of contents marks the section being read: the last one whose
-// top has passed the upper part of the window.
-const current = ref('intro');
-function mark() {
-  const line = window.innerHeight * 0.3;
-  let found = sections.value[0]!.id;
-  for (const { id } of sections.value) {
-    const top = document.getElementById(id)?.getBoundingClientRect().top;
-    if (top !== undefined && top <= line) found = id;
-  }
-  const atEnd =
-    window.innerHeight + window.scrollY >=
-    document.documentElement.scrollHeight - 2;
-  current.value = atEnd ? sections.value.at(-1)!.id : found;
-}
-onMounted(() => {
-  mark();
-  window.addEventListener('scroll', mark, { passive: true });
-  window.addEventListener('resize', mark, { passive: true });
-});
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', mark);
-  window.removeEventListener('resize', mark);
-});
+const current = useCurrentSection(() => sections.value.map(({ id }) => id));
 </script>
 
 <template>

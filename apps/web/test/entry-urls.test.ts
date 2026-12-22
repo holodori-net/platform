@@ -21,6 +21,8 @@ test('page addresses without locales go to the visitor’s locales', () => {
   assert.equal(to('/music/m0001'), '/en/kor/music/m0001');
   assert.equal(to('/members/'), '/en/kor/members/');
   assert.equal(to('/about'), '/en/kor/about');
+  assert.equal(to('/privacy'), '/en/kor/privacy');
+  assert.equal(to('/terms'), '/en/kor/terms');
 });
 
 test('other addresses are left alone', () => {

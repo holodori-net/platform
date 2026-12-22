@@ -973,7 +973,7 @@
   },
   "P2Home.dc.html": {
    "expand": "fill",
-   "h": 1439,
+   "h": 1640,
    "is_interactive": true,
    "page": "home",
    "title": "首頁（加上新歌曲）",
@@ -983,7 +983,7 @@
   },
   "P2HomeDark.dc.html": {
    "expand": "fill",
-   "h": 1439,
+   "h": 1640,
    "is_interactive": true,
    "page": "home",
    "title": "首頁（深色）",
@@ -1150,6 +1150,86 @@
    "w": 1760,
    "x": 23944,
    "y": 0
+  },
+  "P6Privacy.dc.html": {
+   "expand": "fill",
+   "h": 2420,
+   "is_interactive": true,
+   "page": "legal",
+   "title": "隱私權政策（繁體中文）",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "P6PrivacyDark.dc.html": {
+   "expand": "fill",
+   "h": 2420,
+   "is_interactive": true,
+   "page": "legal",
+   "title": "隱私權政策（繁體中文，深色）",
+   "w": 1440,
+   "x": 2100,
+   "y": 0
+  },
+  "P6PrivacyEn.dc.html": {
+   "expand": "fill",
+   "h": 2420,
+   "is_interactive": true,
+   "page": "legal",
+   "title": "隱私權政策（英文）",
+   "w": 1440,
+   "x": 3640,
+   "y": 0
+  },
+  "P6PrivacyEnDark.dc.html": {
+   "expand": "fill",
+   "h": 2420,
+   "is_interactive": true,
+   "page": "legal",
+   "title": "隱私權政策（英文，深色）",
+   "w": 1440,
+   "x": 5180,
+   "y": 0
+  },
+  "P6Terms.dc.html": {
+   "expand": "fill",
+   "h": 1840,
+   "is_interactive": true,
+   "page": "legal",
+   "title": "服務條款（繁體中文）",
+   "w": 1440,
+   "x": 0,
+   "y": 2600
+  },
+  "P6TermsDark.dc.html": {
+   "expand": "fill",
+   "h": 1840,
+   "is_interactive": true,
+   "page": "legal",
+   "title": "服務條款（繁體中文，深色）",
+   "w": 1440,
+   "x": 2100,
+   "y": 2600
+  },
+  "P6TermsEn.dc.html": {
+   "expand": "fill",
+   "h": 1840,
+   "is_interactive": true,
+   "page": "legal",
+   "title": "服務條款（英文）",
+   "w": 1440,
+   "x": 3640,
+   "y": 2600
+  },
+  "P6TermsEnDark.dc.html": {
+   "expand": "fill",
+   "h": 1840,
+   "is_interactive": true,
+   "page": "legal",
+   "title": "服務條款（英文，深色）",
+   "w": 1440,
+   "x": 5180,
+   "y": 2600
   }
  },
  "createdOnFiles": {
@@ -1445,7 +1525,13 @@
   "p1ogmember-spec-2",
   "rules-sharecolours",
   "p1ogdetailthemes-spec-1",
-  "p2musicchartdownloadthemes-spec-1"
+  "p2musicchartdownloadthemes-spec-1",
+  "p2home-spec-8",
+  "p6privacy-spec-1",
+  "p6privacy-spec-2",
+  "p6privacy-spec-5",
+  "p6terms-spec-1",
+  "p6terms-spec-2"
  ],
  "notes": {
   "account-spec-1": {
@@ -3681,6 +3767,54 @@
    "x": 25784,
    "y": 0,
    "text": "1｜儲存完整譜面的配色（月太 2026-12-20）\n• 取代原本「永遠用淺色底」：輸出圖用使用者當下的布景成員與深淺色，在瀏覽器端直接讀當下的主題 token。\n• 對應：圖底 = canvas；曲名、數值、字標 = text；讀音、演唱者、長度・BPM、數據標籤、小節號、時間、圖例文字、資料版本 = text-muted；\"-net\" = text-brand；數據清單分隔線 = border。Logo 圖示換成布景成員的 logo 縮圖（同頁首）。\n• 固定不變：譜面軌道底 #1f1a1c 與格線、所有 note 顏色、BPM／拍號／捲動速度標記、圖例色塊、封面圖。\n• 難度膠囊與歌曲類型膠囊：淺色照舊；深色用網頁深色模式的樣式（EXPERT 底 #362d45、字 #9A93FF、框 #9A93FF99；翻唱 底 #FFCD752E、字與圖示 #FFCD75），其他難度與原創比照音樂詳情深色板。"
+  },
+  "p2home-spec-8": {
+   "fill": "blue",
+   "page": "home",
+   "text": "8｜關於 holodori-net（2026-12-22）\n• 放在首頁最下面，說明網站做什麼、為什麼要用 Google 登入，並連到隱私權政策。Google 審核登入設定時會看首頁有沒有這些內容。\n• 「用 Google 登入後…」那句在登入功能上線時加上。組隊開歌上線時再補一句「在組隊開歌找人一起打歌」。",
+   "w": 520,
+   "x": 3640,
+   "y": 2320
+  },
+  "p6privacy-spec-1": {
+   "fill": "blue",
+   "page": "legal",
+   "text": "1｜隱私權政策頁（月太 2026-12-22）\n• 公開頁，不用登入，有自己的網址 /privacy（各語言同全站規則）。連結放在：全站頁尾、首頁「關於 holodori-net」。這個網址要和 Google 登入設定填的一樣。\n• 版面同「關於本站」。桌機右側目錄固定，標示目前段落；手機目錄收成一列，點開才展開。",
+   "w": 520,
+   "x": 1500,
+   "y": 0
+  },
+  "p6privacy-spec-2": {
+   "fill": "blue",
+   "page": "legal",
+   "text": "3｜內容要和實作一致\n• 收集的資料種類、保留方式改了，這一頁要一起改，日期也更新。\n• 新增資料用途，或處理業者的種類、所在地區改變之前，先更新這一頁；Google 提供的資料改變用途時，要先通知並取得同意；其他資料先公告。",
+   "w": 520,
+   "x": 1500,
+   "y": 320
+  },
+  "p6privacy-spec-5": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "legal",
+   "y": 920,
+   "text": "9｜繁體中文與英文版本（月太 2026-12-22）\n• 兩個版本條號一一對應，改一邊就要一起改另一邊，日期也相同。有歧異時以繁體中文版為準。\n• 繁體中文放在 /zh-TW/cht/privacy，英文放在 /en/eng/privacy；服務條款同理。日文網站先顯示英文版，頁首和頁尾維持日文。\n• Google 登入設定裡，首頁填 /en/eng/，政策和條款也填英文網址。Google 會比對首頁上的政策連結和設定的網址是否相同。"
+  },
+  "p6terms-spec-1": {
+   "fill": "blue",
+   "page": "legal",
+   "text": "1｜服務條款頁\n• 公開頁，網址 /terms，版面同隱私權政策。Google 對外開放的登入設定，有一份說明把服務條款連結列為必填、另一份寫選填，所以先備好。\n• 條款和隱私權政策用正式的條款語氣，稱「本網站」與「您」（月太 2026-12-22）；介面文字照舊用「你」。條文架構參考台灣證券交易所、友訊、內政部與 Google 的條款頁。",
+   "w": 520,
+   "x": 1500,
+   "y": 2600
+  },
+  "p6terms-spec-2": {
+   "fill": "blue",
+   "w": 520,
+   "x": 1500,
+   "page": "legal",
+   "y": 2860,
+   "text": "9｜語言版本\n• 規則和隱私權政策一樣，見上面的 9。"
   }
  },
  "order": [
@@ -3798,7 +3932,15 @@
   "P1CardsBatchStates.dc.html",
   "P1CardsBatchStatesDark.dc.html",
   "P1OgDetailThemes.dc.html",
-  "P2MusicChartDownloadThemes.dc.html"
+  "P2MusicChartDownloadThemes.dc.html",
+  "P6Privacy.dc.html",
+  "P6PrivacyDark.dc.html",
+  "P6PrivacyEn.dc.html",
+  "P6PrivacyEnDark.dc.html",
+  "P6Terms.dc.html",
+  "P6TermsDark.dc.html",
+  "P6TermsEn.dc.html",
+  "P6TermsEnDark.dc.html"
  ],
  "pages": [
   {
@@ -3852,6 +3994,10 @@
   {
    "id": "changelog",
    "name": "資料更新紀錄"
+  },
+  {
+   "id": "legal",
+   "name": "隱私權政策與服務條款"
   },
   {
    "id": "error",

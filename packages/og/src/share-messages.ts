@@ -30,6 +30,9 @@ const zhTW = {
   'song.notes': '音符',
   'about.description':
     '本站是 hololive Dreams 的非官方遊戲資料庫：資料來源、更新方式、著作權聲明與安裝方式。',
+  'privacy.description':
+    'holodori-net 如何蒐集、利用、保護及刪除您的個人資料。',
+  'terms.description': '使用 holodori-net 前請詳閱的服務條款。',
   separator: '・',
 };
 
@@ -46,6 +49,10 @@ const ja: Record<ShareMessageKey, string> = {
   'song.notes': 'ノーツ',
   'about.description':
     'hololive Dreams の非公式ゲームデータベースについて：データの出典、更新、著作権、インストール方法。',
+  'privacy.description':
+    'holodori-net が個人データを収集・利用・保護・削除する方法（英語版）。',
+  'terms.description':
+    'holodori-net をご利用いただく前にお読みいただく利用規約（英語版）。',
   'cards.added': '{date} に {n} 枚追加',
   'cards.description':
     '全 {cards} 枚のカードを、レアリティ・タイプ・特化・メンバー・スキル・コネクト範囲で絞り込めます。',
@@ -77,6 +84,9 @@ const en: Record<ShareMessageKey, string> = {
   'song.notes': 'notes',
   'about.description':
     'About this unofficial hololive Dreams database: data sources, updates, copyright and installing the app.',
+  'privacy.description':
+    'How holodori-net collects, uses, protects and deletes your personal data.',
+  'terms.description': 'The terms to read before using holodori-net.',
   'cards.added': '{n} added on {date}',
   'cards.description':
     'All {cards} cards, filterable by rarity, type, specialty, member, skill and connect range.',
