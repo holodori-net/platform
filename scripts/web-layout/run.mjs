@@ -117,6 +117,31 @@ function detailArtworkFor(url) {
   }
   return null;
 }
+/**
+ * The members' charms, as the designs keep them, by the address the fixtures
+ * give them: the home page's introduction draws six of them, and a landscape
+ * says nothing about how they sit around the words.
+ * @type {Map<string, string>}
+ */
+const charms = new Map(
+  JSON.parse(
+    readFileSync(join(fixtures, 'members-cht.json'), 'utf8'),
+  ).members.flatMap((/** @type {any} */ member) =>
+    member.images?.motif
+      ? [
+          [
+            member.images.motif,
+            join(designDir, `assets/motif/motif_${member.assetId}.webp`),
+          ],
+        ]
+      : [],
+  ),
+);
+/** @param {string} url */
+function charmFor(url) {
+  const file = charms.get(new URL(url).pathname.slice(1));
+  return file && existsSync(file) ? readFileSync(file) : null;
+}
 /** @param {string} url */
 const placeholderFor = (url) =>
   url.includes('chr_icon') ? placeholderAvatar : placeholderArt;
@@ -267,6 +292,7 @@ const loadingPages = [
   {
     design: 'P2LoadingHome',
     name: 'home',
+    phoneDesign: 'P2LoadingHomePhone',
     // The tiles' art and rows are fixed; their height follows the names, so
     // the new songs below them may move by a line's rounding.
     slack: 4,
@@ -412,8 +438,8 @@ const scenarios = [
     design: 'P2Home',
     expect: [
       {
-        selector: '.home-search',
-        what: 'home search',
+        selector: '.home-hero h1',
+        what: 'the introduction',
       },
       { selector: '.home-songs .music-tile', what: 'new songs' },
       {
@@ -423,8 +449,128 @@ const scenarios = [
     ],
     name: 'home',
     path: '/zh-TW/cht',
-    phoneDesign: 'Mobile',
+    phoneDesign: 'P2HomePhone',
   },
+  {
+    // The introduction (P2Home 1-2, P2HomeHero): the server sends the words
+    // without charms; the browser draws six different ones and downloads
+    // those its width shows. A change of language keeps them, one that fails
+    // to load leaves its place empty, and the band never changes height.
+    act: async (page) => {
+      const width = page.viewportSize()?.width ?? 0;
+      const wanted = width >= 1440 ? 6 : width >= 1024 ? 4 : 5;
+      const html = await (await page.request.get(page.url())).text();
+      if (!html.includes('id="home-title"'))
+        throw new Error('the server does not send the introduction');
+      if (/<img[^>]*home-hero__charm/.test(html))
+        throw new Error('the server sends charms');
+      const drawn = () =>
+        page
+          .locator('.home-hero__charm')
+          .evaluateAll((all) => all.map((img) => img.getAttribute('src')));
+      const shown = page.locator('.home-hero__charm.is-loaded:visible');
+      const settle = async (/** @type {number} */ count) => {
+        await shown.nth(count - 1).waitFor();
+        await page.waitForTimeout(300);
+        if ((await shown.count()) !== count)
+          throw new Error(`${await shown.count()} charms show, not ${count}`);
+      };
+      const height = () =>
+        page
+          .locator('.home-hero')
+          .evaluate((el) => el.getBoundingClientRect().height);
+      await settle(wanted);
+      const first = await drawn();
+      if (new Set(first).size !== 6)
+        throw new Error(`drew ${new Set(first).size} different charms, not 6`);
+      const loaded = await page.locator('.home-hero__charm.is-loaded').count();
+      if (loaded !== wanted)
+        throw new Error(`${loaded} charms were downloaded, ${wanted} show`);
+
+      await clientGo(page, '/en/cht');
+      await page.locator('html[lang="en"]').waitFor({ state: 'attached' });
+      await settle(wanted);
+      if ((await drawn()).join() !== first.join())
+        throw new Error('a change of language draws new charms');
+      await clientGo(page, '/zh-TW/cht/about');
+      await page.locator('.home-hero').waitFor({ state: 'detached' });
+      await clientGo(page, '/zh-TW/cht');
+      await settle(wanted);
+      if ((await drawn()).join() === first.join())
+        throw new Error('coming back to the home page draws the same charms');
+      const full = await height();
+
+      let failed = 0;
+      await page.route(
+        (url) => charms.has(url.pathname.slice(1)),
+        (route) => (failed++ === 0 ? route.abort() : route.fallback()),
+      );
+      await page.reload({ waitUntil: 'networkidle' });
+      await settle(wanted - 1);
+      if ((await height()) !== full)
+        throw new Error('the band changes height without a charm');
+    },
+    name: 'home-hero',
+    path: '/zh-TW/cht',
+    widths: [390, 768, 1280, 1600],
+  },
+  ...['en', 'ja'].map(
+    (site) =>
+      /** @type {Scenario} */ ({
+        // The longer titles (P2HomeHero 4).
+        expect: [{ selector: '.home-hero h1', what: 'the introduction' }],
+        name: `home-hero-${site}`,
+        path: `/${site}/cht`,
+        widths: [390, 768, 1280, 1600],
+      }),
+  ),
+  {
+    // The home data fails (P2HomeHero 5): the introduction and its charms
+    // stay, and a retry brings the rest without drawing new ones.
+    act: async (page) => {
+      const homeData = /\/api\/v1\/home\?/;
+      await intercept(page, homeData, 'abort');
+      await clientGo(page, '/zh-TW/cht');
+      await page.locator('.error-state h2').waitFor();
+      const drawn = () =>
+        page
+          .locator('.home-hero__charm')
+          .evaluateAll((all) => all.map((img) => img.getAttribute('src')));
+      await page.locator('.home-hero__charm.is-loaded').first().waitFor();
+      const before = await drawn();
+      if (before.length !== 6) throw new Error('the charms do not show');
+      await page.unroute(homeData);
+      await page.locator('.error-state button').click();
+      await page.locator('.home-songs .music-tile').first().waitFor();
+      if ((await drawn()).join() !== before.join())
+        throw new Error('a retry draws new charms');
+      await clientGo(page, '/zh-TW/cht/about');
+      await page.locator('.home-hero').waitFor({ state: 'detached' });
+    },
+    name: 'home-error-retry',
+    path: '/zh-TW/cht/about',
+    widths: [390, 1280],
+  },
+  ...['light', 'dark'].map(
+    (scheme) =>
+      /** @type {Scenario} */ ({
+        act: async (page) => {
+          await intercept(page, /\/api\/v1\/home\?/, 'abort');
+          await clientGo(page, '/zh-TW/cht');
+          await page.locator('.error-state h2').waitFor();
+          await page.locator('.home-hero__charm.is-loaded').first().waitFor();
+          await page.waitForTimeout(300);
+        },
+        expect: [
+          { selector: '.home-hero h1', what: 'the introduction' },
+          { selector: '.error-state button', what: 'retry' },
+        ],
+        name: scheme === 'dark' ? 'home-error-dark' : 'home-error',
+        path: '/zh-TW/cht/about',
+        scheme: scheme === 'dark' ? 'dark' : undefined,
+        widths: [390, 1280],
+      }),
+  ),
   {
     // The new songs (P2Home 7, P2HomeStates 1): ten music cards in one row
     // of 240px columns (168px on phones). As on the new cards row, the
@@ -476,6 +622,7 @@ const scenarios = [
     expect: [{ selector: '.home-songs .music-tile', what: 'new songs' }],
     name: 'home-dark',
     path: '/zh-TW/cht',
+    phoneDesign: 'P2HomePhoneDark',
     scheme: 'dark',
     widths: [390, 1280],
   },
@@ -514,7 +661,7 @@ const scenarios = [
     },
     name: 'home-birthdays',
     path: '/zh-TW/cht',
-    phoneDesign: 'Mobile',
+    phoneDesign: 'P2HomePhone',
     widths: [390, 1280],
   },
   {
@@ -1310,30 +1457,6 @@ const scenarios = [
     widths: [390, 1280],
   },
   {
-    // The home field suggests as the header does, and Enter opens the
-    // results (P2Home 1).
-    act: async (page) => {
-      const field = page.locator('.home-search .site-search input');
-      await field.fill(fixtureMemberAlias);
-      await page
-        .locator('.home-search .search-suggest__option')
-        .first()
-        .waitFor();
-      const groups = await page
-        .locator('.home-search .search-suggest__group')
-        .allInnerTexts();
-      if (groups.join(',') !== '成員,卡片,歌曲')
-        throw new Error(`the suggestions are grouped ${groups.join(',')}`);
-      await field.press('Enter');
-      await page.waitForURL(/\/search\?q=/);
-      await page.locator('.search-page .music-tile').first().waitFor();
-    },
-    name: 'home-search',
-    path: '/zh-TW/cht',
-    rules: 'overflow',
-    widths: [390, 1280],
-  },
-  {
     expect: [{ selector: '.search-none a', what: 'way on from no results' }],
     name: 'search-results-none',
     path: '/zh-TW/cht/search?q=xxxxx',
@@ -1449,6 +1572,7 @@ for (const loading of loadingPages) {
           .waitFor();
       },
       design: loading.design,
+      phoneDesign: loading.phoneDesign,
       expect: [
         { selector: '.loading-state[aria-busy="true"]', what: 'busy region' },
         { selector: '.loading-state [role="status"]', what: 'loading status' },
@@ -2472,7 +2596,7 @@ async function renderState(index, { scenario, width }) {
       /^(loading-)?detail/.test(scenario.name) ||
       rarityAnimation.test(route.request().url())
         ? detailArtworkFor(route.request().url())
-        : null;
+        : charmFor(route.request().url());
     if (artwork) {
       return route.fulfill({ body: artwork, contentType: 'image/webp' });
     }
