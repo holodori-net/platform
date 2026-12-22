@@ -37,6 +37,20 @@ export const versionChangesSchema = z.object({
       .array(z.string())
       .describe('Ids of the cards this version no longer has in the game.'),
   }),
+  music: z
+    .object({
+      added: z
+        .array(z.string())
+        .describe('Ids of the songs new in this version.'),
+      removed: z
+        .array(z.string())
+        .describe('Ids of the songs this version no longer has.'),
+    })
+    .nullable()
+    .default(null)
+    .describe(
+      'The songs added and removed, songs not open yet included. Null when they were not compared (versions built before songs were recorded).',
+    ),
 });
 export type VersionChanges = z.infer<typeof versionChangesSchema>;
 
@@ -48,7 +62,7 @@ export const versionEntrySchema = z.object({
     .nullable()
     .default(null)
     .describe(
-      'The cards added, changed and removed against the version live before this one. Null for the first version and for versions built before changes were recorded.',
+      'The cards and songs added, changed and removed against the version live before this one. Null for the first version and for versions built before changes were recorded.',
     ),
   masterVersion,
   versionCode: z.number().int(),

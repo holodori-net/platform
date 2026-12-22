@@ -126,6 +126,11 @@ export interface MusicListPayload {
   music: MusicListItem[];
 }
 
+/** What `musicChanges` compares of a music list. */
+export interface SongIds {
+  music: { id: string }[];
+}
+
 export interface MusicMedia {
   live: null | { thumbnail: null | string; video: null | string };
   mv: null | { thumbnail: null | string; video: null | string };
@@ -407,4 +412,19 @@ export function buildMusic(
     details.set(song.id, { media, music: item, scoring });
   }
   return { details, list: { music: list }, previews };
+}
+
+/** The songs a list added and removed against the version before it, by id. */
+export function musicChanges(
+  list: SongIds,
+  previous: SongIds,
+): { added: string[]; removed: string[] } {
+  const missingFrom = (source: SongIds, other: SongIds) => {
+    const ids = new Set(other.music.map((song) => song.id));
+    return source.music.map((song) => song.id).filter((id) => !ids.has(id));
+  };
+  return {
+    added: missingFrom(list, previous),
+    removed: missingFrom(previous, list),
+  };
 }

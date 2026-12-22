@@ -49,7 +49,7 @@ import {
 import { buildCardSkillTexts } from './model/cards/skill-texts.ts';
 import { cardObtain, type GachaData } from './model/gachas.ts';
 import { buildHome } from './model/home.ts';
-import { buildMusic } from './model/music.ts';
+import { buildMusic, musicChanges } from './model/music.ts';
 import { payloadSchemas } from './payloads.ts';
 import { buildSearchDocuments } from './search.ts';
 import { readCardDetail, readCardDetailIndex } from './source/card-detail.ts';
@@ -192,6 +192,11 @@ async function readJson<T>(
   if (!object) return undefined;
   return schema.parse(JSON.parse(new TextDecoder().decode(object.body)));
 }
+
+/** The ids of a stored music list. */
+const songIdsSchema = z.object({
+  music: z.array(z.object({ id: z.string() })),
+});
 
 /** A payload file of any accepted format version. */
 const payloadFileSchema = z.looseObject({});
@@ -744,6 +749,18 @@ export async function runDataBuild(
             schemaVersion: DATA_SCHEMA_VERSION,
             versionCode: manifest.app.versionCode,
           };
+          // Songs of the version live before; data built before the music
+          // files has none.
+          const previousMusic =
+            history && history.masterVersion !== masterVersion
+              ? (replayed?.music ??
+                (await readJson(
+                  deps.s3,
+                  deps.bucket,
+                  dataKeys.music(history.masterVersion),
+                  songIdsSchema,
+                )))
+              : undefined;
           // Against the version live before; a rebuild keeps what its
           // earlier build recorded.
           const changes: null | VersionChanges =
@@ -753,6 +770,14 @@ export async function runDataBuild(
                     files.get(dataKeys.cards(masterVersion)) as CardListPayload,
                     history.list,
                   ),
+                  music: previousMusic
+                    ? musicChanges(
+                        songIdsSchema.parse(
+                          files.get(dataKeys.music(masterVersion)),
+                        ),
+                        previousMusic,
+                      )
+                    : null,
                 }
               : (versions.versions.find(
                   (entry) => entry.masterVersion === masterVersion,

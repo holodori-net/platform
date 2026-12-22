@@ -1,3 +1,4 @@
+import { stableJson } from '@holodori/core';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -135,5 +136,23 @@ test('changes list added, changed and removed cards against the earlier list', (
     added: ['new', 'back'],
     changed: ['stats', 'text'],
     removed: ['gone'],
+  });
+});
+
+test('a list read back from storage has no changes', () => {
+  const list = cardList([cardItem('a'), cardItem('b')]);
+  list.skillTexts.a = {
+    active: [{ level: 1, text: text('スコア', 'Score') }],
+    leader: null,
+    passive: [],
+    special: [],
+  } as unknown as (typeof list.skillTexts)[string];
+  // Stored files have their keys sorted, the built list does not.
+  const stored = JSON.parse(stableJson(list)) as typeof list;
+  assert.notEqual(JSON.stringify(stored), JSON.stringify(list));
+  assert.deepEqual(cardChanges(list, stored), {
+    added: [],
+    changed: [],
+    removed: [],
   });
 });
