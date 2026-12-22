@@ -1010,7 +1010,7 @@ const scenarios = [
   },
   { name: 'about-en', path: '/en/cht/about', widths: [390, 1280] },
   // The legal pages: the contents beside the text on wide screens, folded
-  // above it on narrow ones; English on the Japanese site.
+  // above it on narrow ones.
   {
     act: openLegalContents,
     design: 'P6Privacy',
@@ -1034,7 +1034,7 @@ const scenarios = [
     widths: [390, 1280],
   },
   {
-    expect: [{ selector: '.legal-page[lang="en"]', what: 'the English text' }],
+    expect: legalParts,
     name: 'privacy-ja',
     path: '/ja/jpn/privacy',
     widths: [390, 1280],
@@ -1058,6 +1058,12 @@ const scenarios = [
     expect: legalParts,
     name: 'terms-en',
     path: '/en/eng/terms',
+    widths: [390, 1280],
+  },
+  {
+    expect: legalParts,
+    name: 'terms-ja',
+    path: '/ja/jpn/terms',
     widths: [390, 1280],
   },
   {

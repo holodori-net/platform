@@ -1,21 +1,17 @@
 <script setup lang="ts">
 import { ChevronDown } from '@lucide/vue';
 
-import { type LegalDocument, legalLabels, legalLocale } from '~/utils/legal';
-import { siteLanguageTags } from '~/utils/locales';
+import { type LegalDocument, legalLabels } from '~/utils/legal';
 
 /**
  * The privacy policy or the terms of service (P6Privacy, P6Terms), with a
- * table of contents beside it, folded above the text on narrow screens. The
- * whole article is in the document's language; the Japanese site shows the
- * English version.
+ * table of contents beside it, folded above the text on narrow screens.
  */
 const { document: legal } = defineProps<{ document: LegalDocument }>();
 const { path, site } = useSite();
 
-const locale = computed(() => legalLocale(site.value));
-const text = computed(() => legal.texts[locale.value]);
-const label = computed(() => legalLabels[locale.value]);
+const text = computed(() => legal.texts[site.value]);
+const label = computed(() => legalLabels[site.value]);
 const current = useCurrentSection(() =>
   text.value.sections.map(({ id }) => id),
 );
@@ -23,7 +19,7 @@ const current = useCurrentSection(() =>
 
 <template>
   <div class="page-stack">
-    <div class="legal-page" :lang="siteLanguageTags[locale]">
+    <div class="legal-page">
       <article class="legal-page__text">
         <header class="legal-page__head">
           <nav class="breadcrumb" :aria-label="label.breadcrumb">

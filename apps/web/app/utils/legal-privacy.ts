@@ -1,9 +1,10 @@
 import type { LegalDocument } from './legal';
 
 /**
- * The privacy policy (P6Privacy, P6PrivacyEn). The two languages match clause by
- * clause: change both, and the date, together (CONTRIBUTING.md, "Privacy
- * policy and terms of service").
+ * The privacy policy (P6Privacy, P6PrivacyEn). Every language matches clause by
+ * clause: change them all, and the date, together. The Traditional Chinese
+ * and English wording is live and approved: change it only with the owner's
+ * confirmation (CONTRIBUTING.md, "Privacy policy and terms of service").
  */
 export const privacyPolicy: LegalDocument = {
   updated: '2026/12/22',
@@ -132,7 +133,9 @@ export const privacyPolicy: LegalDocument = {
             [
               '本政策如有修正，將公布於本頁面並更新日期。如擬將 Google 提供之帳號資料用於新增之目的，本網站將事先通知您並取得您的同意；其他資料如有新增之用途，將事先公告，依法須取得同意者，從其規定。',
             ],
-            ['本政策提供繁體中文及英文版本；如有歧異，以繁體中文版為準。'],
+            [
+              '本政策之其他語言版本係由 AI 翻譯提供；如有歧異，以繁體中文版為準。',
+            ],
           ],
         },
       ],
@@ -267,7 +270,145 @@ export const privacyPolicy: LegalDocument = {
               'If we change this policy, we will post the new version on this page and update the date above. Before using the account data provided by Google for a new purpose, we will notify you and obtain your consent. We will announce any new use of other data in advance, and obtain your consent where the law requires it.',
             ],
             [
-              'This policy is provided in Traditional Chinese and English. If there is any discrepancy, the Traditional Chinese version prevails.',
+              'Versions of this policy in languages other than Traditional Chinese are translated by AI. If there is any discrepancy, the Traditional Chinese version prevails.',
+            ],
+          ],
+        },
+      ],
+    },
+    ja: {
+      title: 'プライバシーポリシー',
+      intro:
+        'holodori-net（以下「当サイト」といいます。）をご利用いただき、ありがとうございます。当サイトは、hololive Dreams の非公式データベースサイトです。当サイトが利用者の個人情報をどのように取得、利用、保護および削除するかについて、以下の内容をよくお読みください。',
+      sections: [
+        {
+          id: 'scope',
+          title: '第1条（適用範囲）',
+          blocks: [
+            [
+              '本ポリシーは、利用者が当サイトを利用する際の個人情報の取得、取扱いおよび利用に適用されます。当サイトからリンクする他のウェブサイトには本ポリシーは適用されません。各ウェブサイトのプライバシーポリシーをご確認ください。',
+            ],
+          ],
+        },
+        {
+          id: 'data',
+          title: '第2条（個人情報の取得）',
+          blocks: [
+            [
+              '当サイトのゲームデータは、ログインすることなく閲覧できます。当サイトは、利用者がサイトを閲覧し、またはアカウント機能を利用する際に、次の情報を取得します。',
+            ],
+            {
+              list: [
+                [
+                  { bold: '閲覧情報' },
+                  '：当サイトの閲覧時における IP アドレス、端末およびブラウザの情報ならびに閲覧履歴（ログインの有無を問いません。）',
+                ],
+                [
+                  { bold: 'Google アカウント情報' },
+                  '：Google アカウントでログインした際に Google から提供されるアカウント識別子、メールアドレスおよび名前',
+                ],
+                [
+                  { bold: 'ゲームアカウントの連携' },
+                  '：利用者が連携したゲームアカウントのプレイヤー ID',
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'use',
+          title: '第3条（個人情報の利用）',
+          blocks: [
+            {
+              list: [
+                [
+                  '閲覧情報：ウェブページの提供、サイトの安全性の維持および利用状況の分析のために利用します。',
+                ],
+                [
+                  'アカウント識別子：利用者の識別およびアカウントの安全性の維持のために利用します。',
+                ],
+                [
+                  'メールアドレス：ログイン、アカウントの管理、サービスに関する通知およびアカウントの安全性の維持のために利用し、公開しません。',
+                ],
+                [
+                  '名前：利用者のアカウントを識別し、当サイトのサービス機能内に表示するために利用します。他の利用者に表示する必要がある場合は、事前に利用者に通知し、同意を得ます。',
+                ],
+                [
+                  'ゲームアカウントの連携：利用者のゲームアカウントの確認および当該アカウントに関連するサービス機能の提供のために利用します。',
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'cookies',
+          title: '第4条（Cookie の使用およびアクセス解析）',
+          blocks: [
+            [
+              '当サイトは、表示設定の保存、ログイン状態の維持およびページの読み込みの高速化のために、Cookie およびブラウザのストレージを使用します。',
+            ],
+            [
+              '当サイトは、利用状況を分析するために Google Analytics を使用しています。同サービスは、Cookie を通じて、閲覧したページ、端末の情報およびおおよその位置情報を収集します。当サイトが、利用者のメールアドレスまたはアカウント識別子を同サービスに提供することはありません。詳細は、',
+              {
+                href: 'https://policies.google.com/technologies/partner-sites',
+                text: 'Google のサービスを使用するサイトやアプリから収集した情報の Google による使用',
+              },
+              'をご覧ください。',
+            ],
+          ],
+        },
+        {
+          id: 'processors',
+          title: '第5条（個人情報の提供および委託）',
+          blocks: [
+            [
+              '当サイトは、利用者の個人情報を販売しません。利用者の同意がある場合または法令に基づく場合を除き、当サイトは、サービスの提供に必要な範囲に限り、ログイン、ホスティングおよびデータベース、ネットワーク配信、保管およびバックアップ、ウェブフォントならびにアクセス解析等のサービスを提供する事業者に、IP アドレスを含む関連情報の取扱いを委託します。',
+            ],
+            [
+              '前項の事業者のサーバーは、主に日本、米国、シンガポールおよび台湾に所在しますが、その他の国または地域に所在する場合もあります。',
+            ],
+          ],
+        },
+        {
+          id: 'protect',
+          title: '第6条（個人情報の保護）',
+          blocks: [
+            [
+              '当サイトは、利用者の個人情報への不正なアクセス、改ざん、漏えいまたは毀損を防止するため、通信の暗号化、個人情報に接することができる者を権限のある者に限定することを含む、合理的な技術的および管理的措置を講じます。ただし、インターネット上のデータ通信について、完全な安全性を保証することはできません。利用者ご自身においても、アカウントを適切に管理してください。',
+            ],
+          ],
+        },
+        {
+          id: 'delete',
+          title: '第7条（個人情報の保存、ダウンロードおよび削除）',
+          blocks: [
+            {
+              list: [
+                [
+                  'アカウント情報は、利用者がアカウントを削除するまで保存します。',
+                ],
+                [
+                  '利用者が連携を解除し、またはアカウントを削除した場合、連携の記録は削除されます。ゲームから取得した公開データは、連携の解除またはアカウントの削除によっては削除されません。',
+                ],
+                [
+                  '利用者は、いつでも「マイアカウント」ページにおいて自己のデータをダウンロードし、または「アカウントを削除」機能によりアカウントおよびアカウント情報を自ら削除することができます。別途の申請は必要ありません。',
+                ],
+                [
+                  '削除は直ちに効力を生じ、取り消すことはできません。バックアップに含まれる既存のデータは、最長で約 12 か月後に消去されます。',
+                ],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'changes',
+          title: '第8条（本ポリシーの変更および言語）',
+          blocks: [
+            [
+              '本ポリシーを変更する場合は、本ページに掲載し、更新日を改めます。Google から提供されたアカウント情報を新たな目的に利用しようとする場合は、事前に利用者に通知し、同意を得ます。その他の情報を新たな目的に利用する場合は、事前に公表し、法令により同意が必要なときは、これに従います。',
+            ],
+            [
+              '本ポリシーの繁体字中国語版以外の言語版は、AI による翻訳で提供しています。内容に相違がある場合は、繁体字中国語版が優先します。',
             ],
           ],
         },

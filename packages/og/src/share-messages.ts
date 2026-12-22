@@ -50,9 +50,9 @@ const ja: Record<ShareMessageKey, string> = {
   'about.description':
     'hololive Dreams の非公式ゲームデータベースについて：データの出典、更新、著作権、インストール方法。',
   'privacy.description':
-    'holodori-net が個人データを収集・利用・保護・削除する方法（英語版）。',
+    'holodori-net が個人データを収集・利用・保護・削除する方法。',
   'terms.description':
-    'holodori-net をご利用いただく前にお読みいただく利用規約（英語版）。',
+    'holodori-net をご利用いただく前にお読みいただく利用規約。',
   'cards.added': '{date} に {n} 枚追加',
   'cards.description':
     '全 {cards} 枚のカードを、レアリティ・タイプ・特化・メンバー・スキル・コネクト範囲で絞り込めます。',
