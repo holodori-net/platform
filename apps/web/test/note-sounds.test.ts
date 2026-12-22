@@ -5,7 +5,7 @@ import { chartModel } from '../app/utils/chart-layout.ts';
 import {
   firstEventAt,
   isSeek,
-  loopsAt,
+  loopSpans,
   noteSoundPlan,
   startDelay,
 } from '../app/utils/note-sounds.ts';
@@ -64,13 +64,23 @@ test('every note gets its PERFECT hit sounds, once per time', () => {
   assert.equal(firstEventAt(events, 9000), events.length);
 });
 
-test('hold loops run while a hold of their kind is held', () => {
-  const { holds } = noteSoundPlan(model);
-  assert.deepEqual(loopsAt(holds, 900), { gold: false, normal: false });
-  assert.deepEqual(loopsAt(holds, 1200), { gold: true, normal: false });
-  assert.deepEqual(loopsAt(holds, 1900), { gold: true, normal: true });
-  assert.deepEqual(loopsAt(holds, 2000), { gold: false, normal: true });
-  assert.deepEqual(loopsAt(holds, 3500), { gold: false, normal: false });
+test('hold loops: overlapping holds of a kind share one span', () => {
+  const hold = (start: number, end: number, gold = false) => ({
+    end,
+    gold,
+    start,
+  });
+  const holds = [
+    hold(1800, 3500),
+    hold(1000, 2000),
+    hold(4000, 4500),
+    hold(1200, 1400, true),
+  ];
+  assert.deepEqual(loopSpans(holds, false), [
+    { end: 3500, start: 1000 },
+    { end: 4500, start: 4000 },
+  ]);
+  assert.deepEqual(loopSpans(holds, true), [{ end: 1400, start: 1200 }]);
 });
 
 test('a preview from before ticks plays no extra relay sounds', () => {

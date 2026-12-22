@@ -5,6 +5,7 @@ import {
   createMusicPlayer,
   LOAD_TIMEOUT_MS,
   type PlayerAudio,
+  type PlayerGraph,
   playerRates,
   type PlayerState,
 } from '../app/utils/music-player.ts';
@@ -48,7 +49,21 @@ class FakeAudio implements PlayerAudio {
   }
 }
 
-function setup() {
+/** A context whose clocks are set by hand; `delay` is the way to the ear. */
+class FakeGraph {
+  closed = false;
+  delay = 0;
+  time = 0;
+  readonly graph: PlayerGraph = {
+    close: () => (this.closed = true),
+    context: {} as AudioContext,
+    heard: () => this.time - this.delay,
+    now: () => this.time,
+    resume: () => {},
+  };
+}
+
+function setup(graph?: FakeGraph) {
   const audios: FakeAudio[] = [];
   const timers = new Map<number, () => void>();
   let next = 0;
@@ -60,6 +75,7 @@ function setup() {
       audios.push(audio);
       return audio;
     },
+    createGraph: () => graph?.graph ?? null,
     onChange: (state) => (last = state),
     setTimeout: (run) => {
       timers.set(++next, run);
@@ -250,4 +266,76 @@ test('position reads the element between timeupdates', async () => {
   audio().currentTime = 10.37;
   assert.equal(last().currentTime, 10);
   assert.equal(player.position(), 10.37);
+});
+
+/** Runs the context and the audio in it for `seconds`, in 10 ms steps. */
+function run(graph: FakeGraph, audio: FakeAudio, seconds: number) {
+  for (let i = 0; i < Math.round(seconds * 100); i++) {
+    graph.time += 0.01;
+    audio.currentTime += 0.01 * audio.playbackRate;
+    audio.fire('timeupdate');
+  }
+}
+
+test('in a context, the position is what is heard, not what is mixed', async () => {
+  const graph = new FakeGraph();
+  const { audio, last, player } = setup(graph);
+  player.load('a.flac');
+  assert.equal(player.route(), graph.graph.context);
+  graph.time = 5;
+  graph.delay = 0.4;
+  await player.play({ at: 10 });
+  assert.equal(player.contextTime(10), null);
+  run(graph, audio(), 0.2);
+  // The first sound is still on its way: the position waits at the start.
+  assert.equal(player.position(), 10);
+  run(graph, audio(), 0.8);
+  assert.ok(Math.abs(player.position() - 10.6) < 1e-6);
+  assert.ok(Math.abs(last().currentTime - 10.6) < 1e-6);
+  // A sound for 12 s starts exactly when the song's 12 s is mixed.
+  assert.ok(Math.abs(player.contextTime(12)! - 7) < 1e-6);
+});
+
+test('a pause in a context goes on from what was heard', async () => {
+  const graph = new FakeGraph();
+  const { audio, last, player } = setup(graph);
+  player.load('a.flac');
+  player.route();
+  graph.delay = 0.4;
+  await player.play({ at: 10 });
+  run(graph, audio(), 1);
+  player.pause();
+  assert.ok(Math.abs(audio().currentTime - 10.6) < 1e-6);
+  assert.ok(Math.abs(last().currentTime - 10.6) < 1e-6);
+});
+
+test('a new rate keeps the position and moves the context times', async () => {
+  const graph = new FakeGraph();
+  const { audio, player } = setup(graph);
+  player.load('a.flac');
+  player.route();
+  await player.play({ at: 10 });
+  run(graph, audio(), 1);
+  player.setRate(0.5);
+  assert.ok(Math.abs(player.position() - 11) < 1e-6);
+  run(graph, audio(), 1);
+  // Slowed down, the browser plays a little ahead of the time it reports.
+  assert.ok(Math.abs(player.position() - 11.525) < 1e-6);
+  assert.ok(Math.abs(player.contextTime(12)! - 2.95) < 1e-6);
+});
+
+test('stop closes the context; the next song gets a fresh element', async () => {
+  const graph = new FakeGraph();
+  const { audio, audios, last, player } = setup(graph);
+  player.load('a.flac');
+  player.setVolume(0.4);
+  player.route();
+  await player.play();
+  player.stop();
+  assert.equal(graph.closed, true);
+  player.load('b.flac');
+  assert.equal(audios.length, 2);
+  assert.equal(audios[1]!.volume, 0.4);
+  audio().fire('error'); // the old element no longer counts
+  assert.equal(last().error, false);
 });

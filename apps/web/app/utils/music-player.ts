@@ -1,3 +1,5 @@
+import { SongAnchor } from './song-clock.ts';
+
 /** Playback speeds the chart player offers (the pitch stays the same). */
 export const playerRates = [1, 0.75, 0.5, 0.25] as const;
 export type PlayerRate = (typeof playerRates)[number];
@@ -20,6 +22,22 @@ export interface PlayerAudio {
   removeAttribute(name: string): void;
   src: string;
   volume: number;
+}
+
+/**
+ * An audio context the song plays through, so other sounds in the same
+ * context keep exact time with it (a fake in tests).
+ */
+export interface PlayerGraph {
+  close(): void;
+  /** The context the other sounds play in. */
+  context: AudioContext;
+  /** The context time coming out of the speaker now (s). */
+  heard(): number;
+  /** The context's time now (s): what is being mixed. */
+  now(): number;
+  /** Lets the context run; call it from a click or key handler. */
+  resume(): void;
 }
 
 /** What the player shows: one song at a time, site-wide. */
@@ -67,6 +85,14 @@ const HAVE_FUTURE_DATA = 3;
 /** How long the audio may stay loading before the player shows an error. */
 export const LOAD_TIMEOUT_MS = 10_000;
 
+/**
+ * Chromium slows a song down in overlapping windows (20 ms, matched within
+ * 30 ms): what it plays is ahead of the time it reports by this many
+ * seconds of the song at a standstill, and by nothing at full speed.
+ */
+const STRETCH_LEAD = 0.05;
+const stretchLead = (rate: number) => STRETCH_LEAD * Math.max(0, 1 - rate);
+
 const finite = (value: number) => (Number.isFinite(value) ? value : 0);
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -80,12 +106,22 @@ const clamp = (value: number, min: number, max: number) =>
 export function createMusicPlayer(deps: {
   clearTimeout: (handle: ReturnType<typeof setTimeout>) => void;
   createAudio: () => PlayerAudio;
+  /**
+   * Moves the audio into a new audio context; null where the browser
+   * should keep playing it directly.
+   */
+  createGraph?: (audio: PlayerAudio) => null | PlayerGraph;
   onChange: (state: PlayerState) => void;
   setTimeout: (run: () => void, ms: number) => ReturnType<typeof setTimeout>;
 }) {
   const state = initialPlayerState();
   let audio: null | PlayerAudio = null;
   let end: null | number = null;
+  let graph: null | PlayerGraph = null;
+  const anchor = new SongAnchor();
+  /** Where the audio last started from: nothing before it is heard. */
+  let from = 0;
+  let heard = 0;
   let stall: null | ReturnType<typeof setTimeout> = null;
 
   /** Loading for longer than `LOAD_TIMEOUT_MS` counts as a failure. */
@@ -107,9 +143,31 @@ export function createMusicPlayer(deps: {
     watchStall();
     deps.onChange({ ...state });
   };
+  /** The audio jumped or changed rate: the readings start over from `at`. */
+  const restart = (at = finite(audio?.currentTime ?? 0)) => {
+    from = heard = at;
+    anchor.reset();
+  };
+  /** Song time (s) that leaves the speaker now. */
+  const position = () => {
+    if (!audio) return state.currentTime;
+    const at = finite(audio.currentTime);
+    if (!graph || audio.paused) return at;
+    // The audio's own time is what goes into the context, which is heard
+    // later (half a second later on some Bluetooth headphones).
+    const mixed = at + stretchLead(audio.playbackRate);
+    anchor.read(mixed, graph.now(), audio.playbackRate);
+    if (anchor.offset !== null)
+      heard = clamp(
+        (graph.heard() - anchor.offset) * audio.playbackRate,
+        Math.min(from, at),
+        mixed,
+      );
+    return heard;
+  };
   const sync = () => {
     if (!audio) return;
-    state.currentTime = finite(audio.currentTime);
+    state.currentTime = position();
     if (finite(audio.duration) > 0) state.duration = audio.duration;
     state.playing = !audio.paused;
   };
@@ -119,14 +177,18 @@ export function createMusicPlayer(deps: {
     const created = deps.createAudio();
     created.preload = 'none';
     created.preservesPitch = true;
+    created.muted = state.muted;
+    created.volume = state.volume;
     const on = (type: string, run: () => void) =>
       created.addEventListener(type, () => {
+        // Events of an audio element `stop` let go of.
+        if (audio !== created) return;
         run();
         emit();
       });
     on('timeupdate', () => {
       sync();
-      if (end !== null && state.currentTime >= end) {
+      if (end !== null && created.currentTime >= end) {
         end = null;
         created.pause();
         state.playing = false;
@@ -135,6 +197,7 @@ export function createMusicPlayer(deps: {
     on('durationchange', sync);
     on('loadedmetadata', sync);
     on('playing', () => {
+      anchor.reset();
       state.loading = false;
       state.error = false;
       sync();
@@ -158,6 +221,14 @@ export function createMusicPlayer(deps: {
   }
 
   return {
+    /**
+     * The context time (s) at which song time `seconds` is mixed, for a
+     * sound to start with it; null until the song runs in a context.
+     */
+    contextTime(seconds: number): null | number {
+      if (!graph || !audio || anchor.offset === null) return null;
+      return anchor.offset + seconds / audio.playbackRate;
+    },
     /**
      * Makes `src` the current audio; a no-op when it already is (whoever
      * loaded it). A different song stops the one playing.
@@ -186,7 +257,12 @@ export function createMusicPlayer(deps: {
       emit();
     },
     pause() {
-      audio?.pause();
+      if (audio && graph && !audio.paused) {
+        // Go on from what was heard, not from what was already mixed.
+        const at = position();
+        audio.pause();
+        audio.currentTime = at;
+      } else audio?.pause();
       // A pause while the audio still loads ends the wait (and its timeout).
       state.loading = false;
       sync();
@@ -200,6 +276,8 @@ export function createMusicPlayer(deps: {
         el.currentTime = Math.max(0, options.at);
         state.currentTime = el.currentTime;
       }
+      restart();
+      graph?.resume();
       end = options.end ?? null;
       // A new source resets the element's rate; keep the visitor's choice.
       el.playbackRate = state.rate;
@@ -235,6 +313,7 @@ export function createMusicPlayer(deps: {
       const max = state.duration > 0 ? state.duration : Infinity;
       el.currentTime = clamp(seconds, 0, max);
       state.currentTime = el.currentTime;
+      restart();
       emit();
     },
     setMuted(muted: boolean) {
@@ -243,8 +322,10 @@ export function createMusicPlayer(deps: {
       emit();
     },
     setRate(rate: PlayerRate) {
+      const at = position();
       state.rate = rate;
       element().playbackRate = rate;
+      restart(at);
       emit();
     },
     setVolume(volume: number) {
@@ -254,12 +335,20 @@ export function createMusicPlayer(deps: {
       emit();
     },
     /**
-     * The position now, in seconds. `state.currentTime` follows
-     * `timeupdate` (a few times a second); this reads the element itself,
-     * for a playhead drawn on every frame.
+     * The position heard now, in seconds. `state.currentTime` follows
+     * `timeupdate` (a few times a second); this reads the audio itself, for
+     * a playhead drawn on every frame.
      */
-    position(): number {
-      return audio ? finite(audio.currentTime) : state.currentTime;
+    position,
+    /**
+     * Plays the song through an audio context from now on, where the
+     * browser supports it well, and returns that context. Call it from a
+     * click or key handler, where browsers allow audio to start.
+     */
+    route(): AudioContext | null {
+      graph ??= deps.createGraph?.(element()) ?? null;
+      graph?.resume();
+      return graph?.context ?? null;
     },
     get state(): Readonly<PlayerState> {
       return state;
@@ -270,6 +359,12 @@ export function createMusicPlayer(deps: {
         audio.pause();
         audio.removeAttribute('src');
         audio.load();
+      }
+      if (graph) {
+        // An element cannot leave its context: the next song gets a new one.
+        graph.close();
+        graph = null;
+        audio = null;
       }
       end = null;
       Object.assign(state, initialPlayerState(), {
