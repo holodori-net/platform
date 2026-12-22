@@ -374,12 +374,28 @@ const legalParts = [
   { selector: '.site-footer a[href$="/terms"]', what: 'terms link' },
 ];
 /**
- * On narrow screens, opens the folded contents and follows its last entry:
- * the last clause must come into view and be marked.
+ * Follows entries of the contents, which must then be marked: on wide
+ * screens every one, until the wheel moves the mark on; on narrow ones the
+ * last, after unfolding the contents, and the last clause must show.
  * @param {import('playwright').Page} page
  */
 const openLegalContents = async (page) => {
-  if ((page.viewportSize()?.width ?? 0) > 900) return;
+  if ((page.viewportSize()?.width ?? 0) > 900) {
+    const links = page.locator('.legal-toc__list a:visible');
+    const marked = page.locator('.legal-toc a[aria-current]');
+    for (const link of await links.all()) {
+      await link.click();
+      await page.waitForTimeout(100);
+      const [wanted, got] = [await link.innerText(), await marked.innerText()];
+      if (got !== wanted) throw new Error(`"${wanted}" marks "${got}"`);
+    }
+    await page.mouse.wheel(0, -20000);
+    await page.waitForTimeout(300);
+    if ((await marked.innerText()) !== (await links.first().innerText()))
+      throw new Error('the mark does not follow the wheel');
+    await page.mouse.move(0, 0);
+    return;
+  }
   await page.locator('.legal-toc-fold summary').click();
   await page.locator('.legal-toc-fold a').last().click();
   await page
