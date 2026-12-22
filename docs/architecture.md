@@ -51,7 +51,7 @@ All data will go through the API eventually, so the Hono API is deployed to K3s 
 
 Postgres is deployed only once sign-in and personalization arrive, together with the API's write endpoints. The `game_versions` table planned for Postgres starts as `data/versions.json` in phase 1 and moves into Postgres later.
 
-The home page follows the full design from the start: the page is built from independent section components, and `home.json` decides which sections appear and in what order. Phase 1 has only the search box, quick links and new cards; ongoing events and gacha, songs, member birthdays, game announcements and recently shared decks are added later in their full-design positions without redoing the layout. The header navigation is generated from configuration the same way, and items appear only when their feature launches.
+The home page follows the full design from the start: the page is built from independent section components, and `home.json` decides which sections appear and in what order. Above them, right under the header, a band introduces the site: the title (the page's `h1`), one line of text and the charms of six random members, which the browser draws so a cached page does not show everyone the same ones. Phase 1 has only new cards; ongoing events and gacha, songs, member birthdays, game announcements and recently shared decks are added later in their full-design positions without redoing the layout. The header navigation is generated from configuration the same way, and items appear only when their feature launches.
 
 ### Frontend
 

@@ -11,23 +11,13 @@ import { singerLine } from '~/utils/site-search';
 /**
  * The site search (P1Search, P2Search): suggestions for members, cards and
  * songs as the visitor types, found in the browser. Enter without a chosen
- * suggestion opens the search page. In the header, phones get a button that
- * opens the field below the header; the home page has its own large field
- * (P2Home 1), which works the same.
+ * suggestion opens the search page. Phones get a button that opens the field
+ * below the header.
  */
-const props = withDefaults(
-  defineProps<{
-    /** The field's text, when it differs from the header's. */
-    placeholder?: string;
-    variant?: 'header' | 'home';
-  }>(),
-  { placeholder: undefined, variant: 'header' },
-);
 const memberLimit = 3;
 const cardLimit = 5;
 const songLimit = 3;
 const typingPause = 150;
-const home = computed(() => props.variant === 'home');
 const listId = useId();
 
 const { game, path, t } = useSite();
@@ -255,7 +245,6 @@ async function togglePhone() {
 }
 /** `/` focuses the header search from anywhere outside a field. */
 async function slash(event: KeyboardEvent) {
-  if (home.value) return;
   if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey)
     return;
   const target = event.target as HTMLElement | null;
@@ -298,13 +287,9 @@ watch(
   <div
     ref="root"
     class="site-search-box"
-    :class="{
-      'site-search-box--open': phoneOpen,
-      'site-search-box--home': home,
-    }"
+    :class="{ 'site-search-box--open': phoneOpen }"
   >
     <button
-      v-if="!home"
       type="button"
       class="header-icon"
       :aria-label="phoneOpen ? t('search.clear') : s('open')"
@@ -320,8 +305,8 @@ watch(
       :action="searchPath"
       @submit.prevent="submit"
     >
-      <label class="site-search" :class="{ 'site-search--home': home }">
-        <Search :size="home ? 20 : 18" aria-hidden="true" />
+      <label class="site-search">
+        <Search :size="18" aria-hidden="true" />
         <span class="hd-sr">{{ t('search.label') }}</span>
         <input
           ref="input"
@@ -333,10 +318,10 @@ watch(
           enterkeyhint="search"
           aria-autocomplete="list"
           :aria-controls="listId"
-          :aria-keyshortcuts="home ? undefined : '/'"
+          aria-keyshortcuts="/"
           :aria-expanded="shown"
           :aria-activedescendant="active >= 0 ? optionId(active) : undefined"
-          :placeholder="props.placeholder ?? t('search.placeholder')"
+          :placeholder="t('search.placeholder')"
           @focus="onFocus"
           @input="schedule"
           @keydown="onKeydown"
@@ -468,25 +453,6 @@ watch(
   display: none;
 }
 
-/* The home page's large field (P1Home 1), on every width. */
-.site-search-box--home {
-  flex: 1;
-  min-width: 0;
-}
-.site-search.site-search--home {
-  display: flex;
-  gap: 10px;
-  min-height: 52px;
-  padding: 0 16px;
-  border-radius: 12px;
-}
-.site-search--home:focus-within {
-  outline-offset: 2px;
-}
-.site-search--home input {
-  font-size: 16px;
-}
-
 .search-suggest {
   position: absolute;
   right: 0;
@@ -504,13 +470,6 @@ watch(
   border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--shadow-2);
-}
-.site-search-box--home .search-suggest {
-  left: 0;
-  right: auto;
-  top: calc(100% + 8px);
-  width: min(100%, 420px);
-  max-width: none;
 }
 .search-suggest__scroll {
   display: flex;
@@ -658,12 +617,12 @@ watch(
 /* On phones and narrow tablets the header field opens as a row below the
    header. */
 @media (max-width: 767px) {
-  .site-search-box:not(.site-search-box--home) {
+  .site-search-box {
     position: static;
     flex: none;
     min-width: 0;
   }
-  .site-search-box:not(.site-search-box--home) .site-search-box__form {
+  .site-search-box .site-search-box__form {
     display: none;
   }
   .site-search-box.site-search-box--open .site-search-box__form {
@@ -695,12 +654,6 @@ watch(
   }
   .search-suggest__all kbd {
     display: none;
-  }
-}
-/* Phones: the home field's suggestions take its full width. */
-@media (max-width: 640px) {
-  .site-search-box--home .search-suggest {
-    width: 100%;
   }
 }
 </style>

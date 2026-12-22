@@ -7,6 +7,7 @@ const zhTW = {
   'birthdays.range': '30 天內',
   'birthdays.title': '即將生日',
   'birthdays.today': '今天生日',
+  'intro.tagline': '查詢、篩選、比較，與交流。',
   'new.added': '{date} 上架・{n} 張',
   'new.all': '卡片列表',
   'new.count': '{n} 張',
@@ -17,10 +18,6 @@ const zhTW = {
   'songs.opened': '{date} 開放・{n} 首',
   'songs.recent': '7 天內開放・{n} 首',
   'songs.title': '新歌曲',
-  'quick.label': '快速篩選',
-  'quick.rarity5': '5★ 卡片',
-  'search.label': '搜尋全站',
-  'search.placeholder': '成員、卡片、歌曲、技能效果',
 };
 
 export type HomeMessageKey = keyof typeof zhTW;
@@ -30,6 +27,7 @@ const ja: Record<HomeMessageKey, string> = {
   'birthdays.range': '30 日以内',
   'birthdays.title': 'もうすぐ誕生日',
   'birthdays.today': '今日が誕生日',
+  'intro.tagline': '検索、絞り込み、比較、そして交流。',
   'new.added': '{date} 追加・{n} 枚',
   'new.all': 'カード一覧',
   'new.count': '{n} 枚',
@@ -40,10 +38,6 @@ const ja: Record<HomeMessageKey, string> = {
   'songs.opened': '{date} 公開・{n} 曲',
   'songs.recent': '7 日以内に公開・{n} 曲',
   'songs.title': '新しい楽曲',
-  'quick.label': 'クイックフィルター',
-  'quick.rarity5': '5★ カード',
-  'search.label': 'サイト内を検索',
-  'search.placeholder': 'メンバー、カード、楽曲、スキル効果',
 };
 
 const en: Record<HomeMessageKey, string> = {
@@ -51,6 +45,7 @@ const en: Record<HomeMessageKey, string> = {
   'birthdays.range': 'Next 30 days',
   'birthdays.title': 'Upcoming birthdays',
   'birthdays.today': 'Birthday today',
+  'intro.tagline': 'Search, filter, compare, and connect.',
   'new.added': 'Added {date} · {n} cards',
   'new.all': 'Card list',
   'new.count': '{n} cards',
@@ -61,10 +56,6 @@ const en: Record<HomeMessageKey, string> = {
   'songs.opened': 'Opened {date} · {n} songs',
   'songs.recent': 'Opened in the last 7 days · {n} songs',
   'songs.title': 'New songs',
-  'quick.label': 'Quick filters',
-  'quick.rarity5': '5★ cards',
-  'search.label': 'Search the site',
-  'search.placeholder': 'Members, cards, songs, skill effects',
 };
 
 const messages: Record<SiteLocale, Record<HomeMessageKey, string>> = {

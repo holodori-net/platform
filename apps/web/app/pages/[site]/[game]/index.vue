@@ -9,9 +9,6 @@ import { Cake } from '@lucide/vue';
 
 import type { MusicTileMember } from '~/components/MusicTile.vue';
 import type { MembersResponse, Projected } from '~/utils/api-types';
-import type { MessageKey } from '@holodori/og/messages';
-
-import { attributeKeys } from '~/composables/useCardFilters';
 import { formatMonthDay } from '@holodori/og/date-format';
 import { gameLanguageTags } from '~/utils/locales';
 
@@ -20,7 +17,7 @@ interface HomeRoster {
   members: (Pick<
     MembersResponse['members'][number],
     'color1' | 'id' | 'isPlayable' | 'name' | 'shortName'
-  > & { images: { icon: null | string } })[];
+  > & { images: { icon: null | string; motif: null | string } })[];
 }
 
 const { game, path, t } = useSite();
@@ -41,7 +38,8 @@ const homeRequest = useApi<Projected<HomePayload>>(
   '/home',
   () => ({ game: game.value }),
 );
-// The roster: the song cards' singers, and the playable members. Members
+// The roster: the song cards' singers, the charms around the introduction,
+// and the playable members. Members
 // outside the playable roster have a birthday but no page, icon or cards, so
 // the site leaves them out; without the roster no birthday shows. The short
 // names give an avatar that fails to load its letter. Only these fields go
@@ -55,7 +53,10 @@ const rosterRequest = useApi<MembersResponse, HomeRoster>(
     members: response.members.map((member) => ({
       color1: member.color1,
       id: member.id,
-      images: { icon: member.images?.icon ?? null },
+      images: {
+        icon: member.images?.icon ?? null,
+        motif: (member.isPlayable && member.images?.motif) || null,
+      },
       isPlayable: member.isPlayable,
       name: member.name,
       shortName: member.shortName,
@@ -73,6 +74,10 @@ const playable = computed(() =>
           .map((member) => [member.id, member.shortName || member.name]),
       )
     : undefined,
+);
+/** The pictures the introduction draws its charms from (P2Home 2). */
+const motifs = computed(() =>
+  (roster.value?.members ?? []).flatMap(({ images }) => images.motif ?? []),
 );
 const singers = computed(
   () =>
@@ -98,16 +103,6 @@ if (import.meta.server && error.value) {
   const event = useRequestEvent();
   if (event) setResponseStatus(event, 503);
 }
-
-// --- Search: the site search (P2Home 1); quick links filter the card list ---
-const cards = computed(() => path('/cards'));
-const quick = computed(() => [
-  { label: h('quick.rarity5'), query: { rarity: '5' } },
-  ...Object.entries(attributeKeys).map(([type, key]) => ({
-    label: t(`attr.${type}` as MessageKey),
-    query: { attr: key },
-  })),
-]);
 
 // --- New cards ---
 /** "{date} 上架・2 張": the time goes in by `<SiteTime>`, in the reader's zone. */
@@ -182,25 +177,14 @@ const birthdays = computed(() =>
 </script>
 
 <template>
-  <ErrorState v-if="failed" @retry="loading.retry(refresh)" />
+  <HomeHero :motifs="motifs" />
+  <ErrorState
+    v-if="failed"
+    class="home-failed"
+    heading="h2"
+    @retry="loading.retry(refresh)"
+  />
   <div v-else class="page-stack page-stack--sections home">
-    <section
-      class="home-search"
-      :class="{ 'is-waiting': loading.view.value.skeleton }"
-      :aria-label="h('search.label')"
-    >
-      <h1 class="hd-sr">{{ t('home.lead') }}</h1>
-      <SiteSearch variant="home" :placeholder="h('search.placeholder')" />
-      <nav class="home-search__quick" :aria-label="h('quick.label')">
-        <NuxtLink
-          v-for="item in quick"
-          :key="item.label"
-          :to="{ path: cards, query: item.query }"
-          >{{ item.label }}</NuxtLink
-        >
-      </nav>
-    </section>
-
     <LoadingState v-if="skeleton" :shown="loading.view.value.skeleton">
       <HomeCardRow :title="h('new.title')" note="" :cards="null" />
       <HomeSongRow :songs="null" :members="singers" :now="now" />
@@ -282,38 +266,11 @@ const birthdays = computed(() =>
 </template>
 
 <style scoped>
-.home-search {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 760px;
+/* Right under the introduction the message needs less room (P2HomeHero 5):
+   56px above it, the page's own padding included. */
+.home-failed :deep(.error-state) {
+  padding: calc(56px - var(--page-inset)) var(--space-6) 64px;
 }
-.home-search__quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.home-search__quick a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-}
-@media (hover: hover) {
-  .home-search__quick a:hover {
-    background: var(--brand-subtle);
-    border-color: var(--brand-muted);
-    color: var(--text-brand);
-  }
-}
-.home-search__quick a:focus-visible,
 .home-birthdays {
   display: flex;
   flex-direction: column;

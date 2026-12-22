@@ -3,6 +3,7 @@
  * A page that cannot be drawn offline because its data was never stored
  * (P1OfflineMissing). It asks to be read again when the connection returns.
  */
+const { heading = 'h1' } = defineProps<{ heading?: 'h1' | 'h2' }>();
 const emit = defineEmits<{ retry: [] }>();
 const { online } = useAppState();
 const { path } = useSite();
@@ -14,7 +15,7 @@ watch(online, (now) => {
 
 <template>
   <div class="error-state">
-    <h1>{{ text('missing.title') }}</h1>
+    <component :is="heading">{{ text('missing.title') }}</component>
     <p>{{ text('missing.body') }}</p>
     <NuxtLink :to="path('/cards')" class="hd-btn hd-btn--secondary">{{
       text('missing.cards')
