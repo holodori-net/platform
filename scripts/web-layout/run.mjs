@@ -1217,7 +1217,11 @@ const scenarios = [
     design: 'P1Changelog',
     expect: [
       { selector: '.changelog-entry time', what: 'version times' },
-      { selector: '.changelog-entry__cards a', what: 'changed cards' },
+      {
+        selector: '.changelog-entry__cards a',
+        what: 'changed cards and songs',
+      },
+      { selector: '.changelog-entry__cards a[href*="/music/"]', what: 'songs' },
       { selector: '.changelog-entry details', what: 'a folded long list' },
     ],
     name: 'changelog',

@@ -4,8 +4,12 @@ export interface VersionEntry {
   cards: number;
   changes: null | {
     cards: { added: string[]; changed: string[]; removed: string[] };
+    /** Null when the songs were not compared. */
+    music: null | { added: string[]; removed: string[] };
   };
   masterVersion: string;
+  /** How many songs the version has; null when it was not recorded. */
+  music: null | number;
 }
 
 export interface VersionsResponse {
@@ -13,51 +17,56 @@ export interface VersionsResponse {
   versions: VersionEntry[];
 }
 
-/** What the page shows of a card a version touched. */
-export interface ChangedCard {
-  characterName: string;
-  name: string;
-  rarity: number;
-}
-
-export type ChangeKind = 'added' | 'changed' | 'removed';
+export type ChangeKind =
+  'added' | 'changed' | 'removed' | 'songsAdded' | 'songsRemoved';
 
 export interface ChangeGroup {
   ids: string[];
   kind: ChangeKind;
 }
 
+/** Whether a group lists songs; the others list cards. */
+export const isSongGroup = ({ kind }: ChangeGroup) =>
+  kind === 'songsAdded' || kind === 'songsRemoved';
+
 /**
- * The card changes of a version worth a row each, in reading order.
+ * The changes of a version worth a row each, in reading order.
  * @param entry - The version.
  * @returns The non-empty groups; `null` when the version recorded no
  *   comparison at all, which is not the same as having changed nothing.
  */
 export function changeGroups(entry: VersionEntry): ChangeGroup[] | null {
   if (!entry.changes) return null;
-  const { added, changed, removed } = entry.changes.cards;
+  const { cards, music } = entry.changes;
   return (
     [
-      { ids: added, kind: 'added' },
-      { ids: changed, kind: 'changed' },
-      { ids: removed, kind: 'removed' },
+      { ids: cards.added, kind: 'added' },
+      { ids: music?.added ?? [], kind: 'songsAdded' },
+      { ids: cards.changed, kind: 'changed' },
+      { ids: cards.removed, kind: 'removed' },
+      { ids: music?.removed ?? [], kind: 'songsRemoved' },
     ] satisfies ChangeGroup[]
   ).filter((group) => group.ids.length > 0);
 }
 
 /**
- * Every card id the versions mention.
+ * Every card and song the versions mention.
  * @param versions - The versions.
  * @returns The ids, each once.
  */
-export function changedCardIds(versions: VersionEntry[]): string[] {
-  const ids = new Set<string>();
+export function changedIds(versions: VersionEntry[]): {
+  cards: Set<string>;
+  songs: Set<string>;
+} {
+  const cards = new Set<string>();
+  const songs = new Set<string>();
   for (const entry of versions) {
     for (const group of changeGroups(entry) ?? []) {
+      const ids = isSongGroup(group) ? songs : cards;
       for (const id of group.ids) ids.add(id);
     }
   }
-  return [...ids];
+  return { cards, songs };
 }
 
 /**
