@@ -1,0 +1,26 @@
+{
+  "name": "@holodori/game-gateway",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "migrations": "drizzle-kit generate",
+    "start": "node --conditions=production dist/server.js"
+  },
+  "dependencies": {
+    "@holodori-net/apis": "0.7.0",
+    "@holodori/core": "workspace:*",
+    "@holodori/server-kit": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.4",
+    "hono": "5.0.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "drizzle-kit": "1.0.0-rc.4"
+  }
+}

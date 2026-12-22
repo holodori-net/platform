@@ -2,7 +2,7 @@ import perfectionist from 'eslint-plugin-perfectionist';
 import tseslint from 'typescript-eslint';
 
 const app = (name) => `@holodori/${name}`;
-const apps = ['api', 'web'];
+const apps = ['account', 'api', 'game-gateway', 'web'];
 
 export default [
   { ignores: ['**/dist/**', '**/.nuxt/**', '**/.output/**', 'docs/design/**'] },

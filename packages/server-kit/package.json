@@ -1,0 +1,33 @@
+{
+  "name": "@holodori/server-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "production": "./dist/index.js",
+      "default": "./src/index.ts"
+    },
+    "./testing": {
+      "default": "./src/testing.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@holodori/core": "workspace:*",
+    "@hono/node-server": "2.1.11",
+    "drizzle-orm": "1.0.0-rc.4",
+    "hono": "5.0.2",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@types/pg": "8.23.1"
+  }
+}

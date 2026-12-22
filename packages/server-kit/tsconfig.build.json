@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.package.json",
+  "references": [{ "path": "../../packages/core/tsconfig.build.json" }],
+  "exclude": ["${configDir}/src/testing.ts"]
+}

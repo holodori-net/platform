@@ -9,11 +9,11 @@ The new architecture runs entirely on self-hosted services at no extra cost. The
 Key decisions:
 
 - **One pnpm monorepo**: `game-data` (typed game data, derived fields and the member theme generator), `ui` (PrimeVue preset and game components), `og` (link preview image templates), `web` (Nuxt, presentation only), `api` (standalone backend), `render` (link preview image service), `relay` (game API relay), and the data and asset tools `core`, `contract`, `master`, `assets`, `archive`, `mirror` and `orchestrator` (replacing extract-protos, fetch-database, fetch-assets, extract-apk-assets and fetch-to-archive; see "Tool rebuild").
-- **The API is a standalone backend on K3s, next to Postgres**: Nuxt only renders pages. `/api/v1`, the Google sign-in callback and user data writes live in a separate API service (Hono on Node). The ranking relay stays separate, because it alone holds the API secret and the game account. "API design" compares the two approaches.
-- **Sign-in is Google OIDC only**: server-side sessions and an HttpOnly cookie; only the Google `sub` and a user-chosen nickname are stored.
+- **Backends are standalone services on K3s**: Nuxt only renders pages. `api` serves game data and holds no state; `account` owns sign-in and website accounts; `game-gateway` is the only service that signs in to the game on users' behalf. Services with data share one PostgreSQL, each with its own schema and role. "API design" explains why the backend is not part of Nuxt, "Accounts and linked game accounts" the two newer services.
+- **Sign-in is Google OIDC only**: server-side sessions and an HttpOnly cookie; the Google `sub`, email and name are stored, the picture is not.
 - **Users never reach the game API for rankings**: the relay takes scheduled snapshots based on the event schedule, and the website only reads snapshots. Snapshots live in our own Postgres, not in the archive, because the volume is too large; after an event ends, only the final ranking is committed back to the archive by the bot.
 - **Assets use content-addressed storage**: objects live in self-hosted S3-compatible object storage (a separate machine outside K3s; Garage is recommended, since MinIO's community edition is no longer maintained), named by sha256 and never overwritten. Garage's web endpoint is the origin, reached through a Cloudflare Tunnel, with the Cloudflare CDN (Smart Tiered Cache on) in front. Each revision has one manifest, the website uses the hash URLs the manifest gives, and the old URL format is retired.
-- **No community posts for now**: user features center on the game itself, such as deck sharing, profiles and bookmarks. User tables still carry soft-delete columns, so adding features later needs no schema change.
+- **No community posts for now**: user features center on the game itself, such as deck sharing, profiles and bookmarks.
 
 ## Current state (after the 2026-12-14 rebuild)
 
@@ -49,7 +49,7 @@ Phase 1 launches only the card pages and site-wide basics, but the whole foundat
 
 All data will go through the API eventually, so the Hono API is deployed to K3s in phase 1 and the website calls only `/api/v1` from day one. Adding features later only adds endpoints; the frontend's data access never changes. The phase 1 API has only read-only game data endpoints and needs no database: build jobs write versioned JSON to object storage, and the API loads it into memory and returns it in the shape each screen needs.
 
-Postgres is deployed only once sign-in and personalization arrive, together with the API's write endpoints. The `game_versions` table planned for Postgres starts as `data/versions.json` in phase 1 and moves into Postgres later.
+The `game_versions` table planned for Postgres starts as `data/versions.json` in phase 1 and moves into Postgres later.
 
 The home page follows the full design from the start: the page is built from independent section components, and `home.json` decides which sections appear and in what order. Above them, right under the header, a band introduces the site: the title (the page's `h1`), one line of text and the charms of six random members, which the browser draws so a cached page does not show everyone the same ones. Phase 1 has only new cards; ongoing events and gacha, songs, member birthdays, game announcements and recently shared decks are added later in their full-design positions without redoing the layout. The header navigation is generated from configuration the same way, and items appear only when their feature launches.
 
@@ -157,7 +157,7 @@ The master versions from before the first data version are replayed rather than 
 
 - **Cloudflare**: DNS and CDN (proxied) for the main domain, the api subdomain and the asset domain, on the free plan only; no Tunnel. The origin for www and api is the K3s host (Traefik, with a Cloudflare Origin CA certificate); the origin for the asset domain is a Hangar PublicEndpoint.
 - **Hangar (holodori project)**: Garage (two buckets, assets and data) and the asset worker.
-- **K3s**: the website (Nuxt, Deployment), the API (Deployment, 2 replicas), and the orchestrator CronJob (which runs the archive step and the release step in its pass), all in the holodori namespace and exposed through Traefik; the contract, master, asset, data and pregen jobs run as one-shot containers on Hangar. Postgres is not deployed in phase 1.
+- **K3s**: the website (Nuxt, Deployment), the API (Deployment, 2 replicas), and the orchestrator CronJob (which runs the archive step and the release step in its pass), all in the holodori namespace and exposed through Traefik; the contract, master, asset, data and pregen jobs run as one-shot containers on Hangar. The account service, the game gateway and Postgres run in the same cluster.
 - **Secrets**: game API credentials, the Garage write key (build jobs) and read-only key (API), and the Cloudflare cache purge token are K3s Secrets. The website holds no secrets.
 
 ### Milestones and acceptance
@@ -176,7 +176,7 @@ The master versions from before the first data version are replayed rather than 
 
 [embedded content: System components and deployment topology · everything self-hosted, Cloudflare provides only free DNS and CDN]
 
-Every service is self-hosted, and Cloudflare is used only for its free CDN. The Nuxt website only renders pages, and runs on our own machines along with assets, the database, object storage, build jobs and the relay, the only service that holds game credentials. The asset domain sits behind the Cloudflare CDN with the local asset server as its origin. Content at a hash URL never changes, so browsers and the CDN cache it for a long time and the origin only handles cache misses. The API service runs on K3s next to Postgres and object storage, so queries never cross networks. Browsers call it through the api subdomain, Nuxt SSR calls it directly over the cluster network, and Nuxt itself never connects to the database. Dashed boxes are external services.
+Every service is self-hosted, and Cloudflare is used only for its free CDN. The Nuxt website only renders pages, and runs on our own machines along with assets, the database, object storage, build jobs and the game gateway, the only service that signs in to the game for visitors. The asset domain sits behind the Cloudflare CDN with the local asset server as its origin. Content at a hash URL never changes, so browsers and the CDN cache it for a long time and the origin only handles cache misses. The API service runs on K3s next to Postgres and object storage, so queries never cross networks. Browsers call it through the api subdomain, Nuxt SSR calls it directly over the cluster network, and Nuxt itself never connects to the database. Dashed boxes are external services.
 
 ## Frontend rendering strategy and routeRules
 
@@ -236,26 +236,68 @@ A standalone backend is recommended. With the website on K3s, both options perfo
 | `GET /events/{id}/rankings/latest?type=pt\|music`, `GET /events/{id}/rankings/{snapshotId}` | Event ranking section | Latest borders, time series per rank, last snapshot time                                                                                                                  |
 | `GET /search?q`                                                                             | Site-wide search      | Mixed results for cards, songs and members (queried from an index generated at build time)                                                                                |
 
-**Accounts, decks and profiles (writes require sign-in, never cached)**
+**Decks and profiles (later; writes require sign-in, never cached)**
+
+The endpoints for signing in and for the account itself are in "Accounts and linked game accounts".
 
 | Endpoint                                                                                 | Purpose                                                                          |
 | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `GET /auth/google`, `GET /auth/google/callback`, `POST /auth/logout`                     | Sign in, callback, sign out                                                      |
-| `GET /me`, `PATCH /me`                                                                   | Nickname (display settings never go through the server)                          |
 | `GET /me/decks`, `POST /me/decks`, `PATCH /me/decks/{id}`, `DELETE /me/decks/{id}`       | My decks                                                                         |
 | `GET /decks/{shareId}`                                                                   | Publicly shared decks (viewable without sign-in)                                 |
 | `POST /decks/{shareId}/copy`                                                             | Copy someone's shared deck into my decks to adjust it                            |
 | `GET /users/{handle}`, `GET /users/{handle}/decks`                                       | Profile: nickname, favorite member, bio, public decks (viewable without sign-in) |
 | `GET /me/bookmarks`, `PUT /me/bookmarks/{kind}/{id}`, `DELETE /me/bookmarks/{kind}/{id}` | Bookmark cards, songs and decks (PUT/DELETE make retries side-effect free)       |
-| `POST /me/export`, `DELETE /me`                                                          | Download my data, delete the account (recoverable within 30 days)                |
 
 Deck score and bonus calculations live in the `game-data` package and run in the browser; the server offers no calculation endpoint. The API uses the same code to validate deck contents when sharing. Pagination always uses cursors, never offsets. Errors always use `{ error: { code, message } }`.
 
-## Google sign-in and session flow
+## Accounts and linked game accounts
 
-[embedded content: Google sign-in sequence · 9 steps]
+Two services on K3s, both Hono on Node like `api`, built on `packages/server-kit` (health checks, error format, CORS and `Origin` checks, the internal token, the database pool, migrations, masked logs):
 
-OAuth 2.0 Authorization Code + PKCE with only the `openid` scope; `email` and `profile` are not requested, so no email address or avatar is ever received. Tokens appear only in the server-to-server exchange in steps 6–7 and are discarded after use; no refresh token is stored. Sessions last 30 days and slide forward on each use; signing out or revoking on the account page deletes the `sessions` row. Adding other sign-in methods later only adds a `user_identities` (provider, subject) table to replace `users.google_sub`.
+- **`account`** (`apps/account`, `account-api.holodori.net`, 2 replicas) owns sign-in, sessions, the links between website accounts and game accounts, and notifications. It is the only service with the Google client secret and with personal data.
+- **`game-gateway`** (`apps/game-gateway`, inside the cluster only, 1 replica) looks players up in the game and stores what it finds. It is the only service with the game accounts used for that.
+
+They talk over HTTP inside the cluster with a shared token (`INTERNAL_TOKEN`), and only under `/internal/v1/`, which no ingress route serves. The types of these calls are in `packages/server-kit/src/game-gateway.ts`; the bodies the website gets are in `apps/account/src/responses.ts`.
+
+### Signing in
+
+OpenID Connect authorization code flow with PKCE, `state` and `nonce`, scope `openid email profile`. These values and the page to return to stay in an encrypted `__Host-` cookie for ten minutes, so an unfinished sign-in leaves nothing in the database. `return_to` accepts pages of the website only. The Google tokens are used once and discarded.
+
+A session is 32 random bytes in the cookie `__Secure-hd_session` (`Domain=holodori.net`, `HttpOnly`, `Secure`, `SameSite=Lax`); the database has only its SHA-256. It ends 30 days after the last visit. Signing out, or deleting the account, ends it at once. Every write checks `Origin`, and CORS allows only the website.
+
+| Endpoint                                  | Purpose                                                                                              |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GET /auth/google/start?return_to=`       | Goes to Google                                                                                       |
+| `GET /auth/google/callback`               | Comes back: signs in, then goes to the page, to the account page (new account) or to the login error |
+| `POST /auth/logout`                       | Signs out                                                                                            |
+| `GET /v1/me`                              | Who is signed in, `user: null` for nobody                                                            |
+| `DELETE /v1/me`                           | Deletes the account at once                                                                          |
+| `GET /v1/me/export`                       | Everything stored about the person, as a JSON file                                                   |
+| `GET /v1/me/game-profiles`                | The linked game accounts, and links that wait for their code                                         |
+| `POST /v1/me/game-profiles/lookup`        | Finds a player by ID                                                                                 |
+| `POST /v1/me/game-profiles/code`          | A new verification code for that player                                                              |
+| `POST /v1/me/game-profiles/verify`        | Links the player if the code is in the in-game status                                                |
+| `POST /v1/me/game-profiles/{linkId}/sync` | Reads the player again now                                                                           |
+| `PUT /v1/me/game-profiles/default`        | Chooses the default game account                                                                     |
+| `DELETE /v1/me/game-profiles/{linkId}`    | Removes the link                                                                                     |
+| `GET /v1/me/notifications?cursor=`        | Notifications, newest first; the returned ones become read                                           |
+
+Player IDs travel in bodies, never in addresses, so they stay out of access logs.
+
+### Linking a game account
+
+The person enters a player ID, gets a code (valid for 30 minutes), puts it anywhere in the in-game status and asks for a check, which reads the status from the game again. A game account belongs to one website account: whoever verifies it last has it, and the previous owner gets a notification. An account has at most five. Removing a link, or the account, leaves the game data where it is.
+
+Lookups are limited to 10 per 10 minutes and 50 per day, checks to 20 and 50, both per person; syncs by hand to 3 per 30 minutes and 20 per day, per game account. Days start at midnight in Taipei. An answer from the game counts, a failure does not. A person is counted under four hex digits of an HMAC of their Google `sub`, so deleting the account does not reset the count and the count identifies nobody. Limits per IP address are Cloudflare's.
+
+### Reading players from the game
+
+`game-gateway` uses the apis SDK with the app version and API secret of the pipeline's newest finished contract, through the egress proxy.
+
+- Each game account may make one call per second, five at once. Accounts take turns, a person has one call running at a time, and waiting for more than 10 seconds ends in `game_busy`. After three failures in a row an account rests for a minute; when all of them rest, lookups answer `game_unavailable` at once.
+- A game account can be signed in at one place only, so the pod that signs in holds a PostgreSQL advisory lock. During a rollout, the new pod answers what needs only the database and lets lookups wait until the old one has let go.
+- One player is updated in the background every 30 seconds, more often from about 1,900 linked players on: first those whose data someone is looking at and that is older than six hours, then the linked ones that were not tried yet today, the longest untried first. It only uses calls nobody waits for.
+- Sections of the profile that the player does not show to everyone are stored as null.
 
 ## Game API relay: ranking snapshots, caching, rate limits
 
@@ -288,14 +330,21 @@ The relay is the only program that calls the game API. It pulls rankings on the 
 
 **Risks to confirm first**: whether periodically calling the ranking API with a dedicated game account complies with the game's terms of service, and the request ceiling for a single account. These two decide whether snapshots can run every minute.
 
-## Data model (users, profiles, decks, snapshots)
+## Data model
 
-User-generated data lives in Postgres (still using Drizzle); game data does not go into this database, because it is read-only and published as versioned files. All user tables soft-delete with `deleted_at`, so moderation or reporting can be added later without a schema change.
+PostgreSQL 19 on K3s, run by CloudNativePG, holds what people and the game's players change; the published game data does not go into it, because it is read-only and versioned as files. Each service has a schema and a role of its own, and reads other services' data only through their endpoints: no query and no foreign key crosses schemas. Rows are deleted, not marked as deleted.
+
+| Schema    | Owner                                              | Tables                                                                                                            |
+| --------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `account` | `account` (`apps/account/src/schema.ts`)           | `users`, `identities`, `sessions`, `game_links`, `verification_codes`, `notifications`, `rate_counters`           |
+| `game`    | `game-gateway` (`apps/game-gateway/src/schema.ts`) | `players` (the newest snapshot of every player seen), `player_history` (what changed, one row per player and day) |
+
+Change the tables in `schema.ts`, then run `pnpm --filter @holodori/account migrations` (or `game-gateway`) to generate the SQL in `migrations/`. A Job runs `dist/migrate.js` before a new version is deployed; the old version still runs then, and may be rolled back to, so a migration only adds. Remove a column in a later release than the code that used it.
+
+Later features add these, in schemas of their own:
 
 | Table               | Main columns                                                                                                                                         | Notes                                                                                                            |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `users`             | `id` uuid, `google_sub` unique, `nickname`, `created_at`, `deleted_at`                                                                               | No email or avatar is stored; the displayed avatar is generated from the id                                      |
-| `sessions`          | `id` (hash of the token), `user_id`, `expires_at`, `created_at`, `last_seen_at`                                                                      | Server-side sessions that can be revoked individually                                                            |
 | `profiles`          | `user_id`, `handle` unique, `bio`, `oshi_character_id`, `is_public`                                                                                  | Profile page; the avatar is the favorite member's icon. After a handle change, the old URL redirects for 30 days |
 | `decks`             | `id`, `user_id`, `name`, `game_locale`, `music_id`, `difficulty`, `event_id`, `slots` jsonb, `share_id`, `is_public`, `master_version`, `updated_at` | `slots` = `[{cardId, level, potential}]`; records the masterVersion at creation so data changes can be flagged   |
 | `bookmarks`         | `user_id`, `target_kind`, `target_id`, `created_at` (composite primary key)                                                                          | Cards, songs and decks can be bookmarked                                                                         |
@@ -328,19 +377,21 @@ Only one Job of each kind runs at a time. Any failed step stops at that step and
 
 **Deployed services**
 
-| Service                          | Where                                            | Form                                                                                                                                                                | Exposure                                                                                                     |
-| -------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Website (web)                    | K3s, holodori namespace                          | Deployment, Nuxt SSR (node-server), page cache on the Cloudflare CDN                                                                                                | Main domain: Cloudflare → Traefik                                                                            |
-| API (api)                        | K3s, holodori namespace                          | Deployment, 2 replicas, loads data/ from the pipeline bucket                                                                                                        | api subdomain: Cloudflare → Traefik                                                                          |
-| orchestrator and light steps     | K3s, holodori namespace                          | The orchestrator is a CronJob (every 10 minutes) and runs mirror and the archive step itself; the data build is a Job it creates; contract and master run on Hangar | None                                                                                                         |
-| Asset unpacking and conversion   | Hangar, holodori project                         | The worker stays stopped; the orchestrator starts it through the Hangar API and it stops itself when done; shards run in parallel inside the worker                 | None                                                                                                         |
-| Object storage (Garage)          | Hangar, holodori project                         | A container with a persistent disk; the assets bucket is public read-only, the pipeline bucket (contract/, master/, data/, archive/, runs/) is private              | Asset domain: Cloudflare → Hangar PublicEndpoint (keeping the existing custom domain); the S3 API needs keys |
-| Argo CD, Sealed Secrets, Traefik | K3s                                              | Cluster basics; Argo CD without dex or notifications                                                                                                                | None                                                                                                         |
-| Postgres                         | Decided in the sign-in and personalization phase | Data is not kept on K3s local disk                                                                                                                                  | None                                                                                                         |
-| Ranking relay                    | K3s (in the ranking relay phase)                 | Deployment                                                                                                                                                          | None                                                                                                         |
-| CI and releases                  | GitHub                                           | Actions, GHCR images, GitHub Packages (apis), Renovate                                                                                                              | —                                                                                                            |
+| Service                          | Where                            | Form                                                                                                                                                                | Exposure                                                                                                     |
+| -------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Website (web)                    | K3s, holodori namespace          | Deployment, Nuxt SSR (node-server), page cache on the Cloudflare CDN                                                                                                | Main domain: Cloudflare → Traefik                                                                            |
+| API (api)                        | K3s, holodori namespace          | Deployment, 2 replicas, loads data/ from the pipeline bucket                                                                                                        | api subdomain: Cloudflare → Traefik                                                                          |
+| orchestrator and light steps     | K3s, holodori namespace          | The orchestrator is a CronJob (every 10 minutes) and runs mirror and the archive step itself; the data build is a Job it creates; contract and master run on Hangar | None                                                                                                         |
+| Asset unpacking and conversion   | Hangar, holodori project         | The worker stays stopped; the orchestrator starts it through the Hangar API and it stops itself when done; shards run in parallel inside the worker                 | None                                                                                                         |
+| Object storage (Garage)          | Hangar, holodori project         | A container with a persistent disk; the assets bucket is public read-only, the pipeline bucket (contract/, master/, data/, archive/, runs/) is private              | Asset domain: Cloudflare → Hangar PublicEndpoint (keeping the existing custom domain); the S3 API needs keys |
+| Argo CD, Sealed Secrets, Traefik | K3s                              | Cluster basics; Argo CD without dex or notifications                                                                                                                | None                                                                                                         |
+| Accounts (account)               | K3s, holodori namespace          | Deployment, 2 replicas; a Job migrates its schema first                                                                                                             | account-api subdomain: Cloudflare → Traefik                                                                  |
+| Player lookups (game-gateway)    | K3s, holodori namespace          | Deployment, 1 replica; a Job migrates its schema first                                                                                                              | None                                                                                                         |
+| PostgreSQL                       | K3s, holodori namespace          | CloudNativePG cluster, one instance; WAL and daily base backups go to Garage and are kept for 30 days                                                               | None                                                                                                         |
+| Ranking relay                    | K3s (in the ranking relay phase) | Deployment                                                                                                                                                          | None                                                                                                         |
+| CI and releases                  | GitHub                           | Actions, GHCR images, GitHub Packages (apis), Renovate                                                                                                              | —                                                                                                            |
 
-Both sides hold only holodori's own resources: the holodori namespace on K3s and a dedicated holodori project on Hangar (not Default). Everything stateful is on Hangar; K3s only handles scheduling, the website and the API.
+Both sides hold only holodori's own resources: the holodori namespace on K3s and a dedicated holodori project on Hangar (not Default). Assets, pipeline data and backups are on Hangar; the database is on K3s.
 
 **GitHub repositories**
 
@@ -358,11 +409,13 @@ Both sides hold only holodori's own resources: the holodori namespace on K3s and
 ```
 apps/web          Nuxt (node-server), K3s Deployment
 apps/api          Hono, K3s Deployment
+apps/account      apps/game-gateway   Hono, K3s Deployments (accounts, player lookups)
 apps/cli          Single entry point hd <step>; every Job runs this command
 packages/core     Configuration, logs, S3, hash store, manifests, run records, retries
 packages/contract  packages/master  packages/assets  packages/archive
 packages/mirror   packages/orchestrator
 packages/game-data  packages/og  packages/ui
+packages/server-kit  What account and game-gateway share
 packages/assets/unity  Python (UnityPy) worker, unpacking only
 (K3s configuration does not live here; it lives in apps/holodori of the private GitOps repository)
 fixtures/         Sample descriptors, master data and bundles for tests
@@ -389,7 +442,7 @@ fixtures/         Sample descriptors, master data and bundles for tests
 
 The K3s cluster is treated as disposable, without adding components for it. To start over, install K3s and Argo CD, add back the GitOps repository's deploy key, and apply the root Application (steps in the GitOps repository's README).
 
-- No state lives in the cluster: assets, pipeline data and run records are all in Garage on Hangar, and nothing in the cluster is irreplaceable.
+- Assets, pipeline data and run records are all in Garage on Hangar. The database is restored from its backups there.
 - The Sealed Secrets master key is not backed up: after a rebuild the controller generates a new key and every SealedSecret must be sealed again (the plaintext secrets are kept elsewhere).
 - Isolated from other services: only the holodori namespace on K3s and only the holodori project on Hangar, so deleting those two removes everything cleanly.
 
@@ -471,12 +524,12 @@ Implementation (`packages/game-data/src/theme-tokens.ts`): the generator is part
 
 ## Security, observability and operations
 
-- **Secrets**: the API secret, game account and Google client secret exist only in the deployment platform's secret store (K3s Secrets; the Google client secret is given only to the API service, and the website holds no secrets). The relay's logs mask token and account fields, and CI adds secret scanning.
+- **Secrets**: the API secret, game accounts, database passwords and Google client secret exist only in the deployment platform's secret store (K3s Secrets; only `account` gets the Google client secret, and the website holds no secrets). The services' logs mask personal and secret fields. The relay's logs mask token and account fields, and CI adds secret scanning.
 - **Sign-in and CSRF**: session cookies are `HttpOnly`, `Secure` and `SameSite=Lax`; every write request checks `Origin`. OAuth carries `state` and PKCE, and ID tokens are checked for `aud`, `iss` and `nonce`.
 - **Content safety**: deck names, descriptions and profile bios are always output as plain text, never rendered as HTML; the CSP allows only our own domains, the asset domain and the domains Google sign-in needs.
 - **Rate limits**: the public API is limited per IP; write APIs are limited per user (deck saves, copies and bookmarks counted separately).
 - **Observability**: structured logs, error tracking, and the relay's pull success rate and latency metrics; every run of the version and asset pipelines leaves a `game_versions` status entry, and failures are reported through GitHub issues (as above).
-- **Backups**: daily Postgres snapshots; the archive (`archive/` in object storage) is the long-term record of events, gacha and final rankings. In-event ranking snapshots and trends live only in Postgres and are protected by the daily snapshots; files in object storage are never overwritten, so old revisions can always be restored.
+- **Backups**: PostgreSQL archives its WAL continuously and makes a base backup every day, both kept for 30 days; the archive (`archive/` in object storage) is the long-term record of events, gacha and final rankings. In-event ranking snapshots and trends live only in Postgres and are protected by those backups; files in object storage are never overwritten, so old revisions can always be restored.
 
 ## Phased plan and open questions
 
@@ -484,7 +537,8 @@ Phase 1's scope and design are in "Phase 1: card database launch" above. Everyth
 
 - **Phase 1**: the monorepo and shared packages, version detection, the game data build, the asset pipeline (the whole CDN catalog, every APK bundle and Live2D), theme generation and writing gacha into the archive; home (full layout, starting with only the card sections), card list, compare, detail, search, member page (profile and cards) and display settings.
 - **Later: read-only pages**: songs (with the chart viewer), the member page's remaining tabs, events, gacha and the full home page; writing events, exchanges and announcements into the archive.
-- **Later: sign-in and personalization**: deploy Postgres, add write and account endpoints to the API, Google sign-in, my decks, deck sharing and copying, profiles and bookmarks.
+- **Sign-in and linked game accounts**: see "Accounts and linked game accounts".
+- **Later: personalization**: my decks, deck sharing and copying, profiles and bookmarks.
 - **Image rendering** (done 2026-12-18): drawing moved out of the web server into the rendering service (`apps/render`, `og.holodori.net`): a bounded queue (503 with `Retry-After` beyond it), the card download cached like the link previews, native resvg and libvips instead of WebAssembly, bundled fonts, and every fixed image drawn into object storage when a data build is published (the pregen job). Dynamic previews later go to the same service.
 - **Later: ranking relay**: the snapshot schedule, ranking sections, writing final rankings back to the archive after events; version detection moves into the relay.
 
