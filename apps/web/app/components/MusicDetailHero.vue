@@ -422,6 +422,10 @@ const rightRows = computed<Row[]>(() => [
   font-size: 14px;
   line-height: 22px;
 }
+/* Every column closes with the same rule it opens with. */
+.music-hero__row:last-child {
+  border-bottom: 1px solid var(--border);
+}
 .music-hero__label {
   color: var(--text-muted);
   white-space: nowrap;
@@ -485,6 +489,10 @@ const rightRows = computed<Row[]>(() => [
   }
   .music-hero__column {
     display: contents;
+  }
+  /* The next half's first row draws the rule between the two. */
+  .music-hero__column:not(:last-child) > .music-hero__row:last-child {
+    border-bottom: 0;
   }
 }
 </style>
