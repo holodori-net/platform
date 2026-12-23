@@ -71,18 +71,13 @@ test('what the data lacks has no section', () => {
   assert.ok(!none.some(({ id }) => id === 'birthday' || id === 'faces'));
 });
 
-test('the viewer loads no larger file than it draws', () => {
+test('the viewer loads the original of every picture', () => {
   const url = (path: null | string) => path;
-  const [art, room] = section('full').groups[0]!.pictures;
-  assert.equal(viewerFiles(art!, url).src, art!.thumbnail);
-  assert.equal(viewerFiles(art!, url).srcset, undefined);
-  assert.equal(
-    viewerFiles(room!, url).srcset,
-    `${room!.thumbnail} 1024w, ${room!.image} 2048w`,
-  );
-  const goods = section('goods').groups[0]!.pictures.find(({ item }) => item)!;
-  assert.deepEqual(
-    [viewerFiles(goods, url).src, viewerFiles(goods, url).item],
-    [goods.image, goods.item!.image],
-  );
+  for (const { groups } of sections)
+    for (const { pictures: shown } of groups)
+      for (const picture of shown)
+        assert.deepEqual(viewerFiles(picture, url), {
+          item: picture.item?.image ?? null,
+          src: picture.image,
+        });
 });

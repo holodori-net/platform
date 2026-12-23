@@ -37,16 +37,11 @@ watch(index, (now) => {
   }
   ahead = [...new Set([(now + 1) % length, (now - 1 + length) % length])]
     .map((at) => viewerFiles(props.pictures[at]!, asset))
-    .flatMap(({ item, sizes, src, srcset }) => [
-      { sizes, src, srcset },
-      { sizes: undefined, src: item, srcset: undefined },
-    ])
-    .flatMap(({ sizes, src, srcset }) => {
+    .flatMap(({ item, src }) => [src, item])
+    .flatMap((src) => {
       if (!src) return [];
       const image = new Image();
       image.fetchPriority = 'low';
-      if (sizes) image.sizes = sizes;
-      if (srcset) image.srcset = srcset;
       image.src = src;
       return [image];
     });
