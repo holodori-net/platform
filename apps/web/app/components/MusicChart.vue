@@ -205,17 +205,24 @@ function take() {
 function seek(ms: number) {
   if (!take()) return;
   follow.value = true;
+  track.value?.showPlayhead();
   jump();
   void player.play({ at: ms / 1000 });
 }
 function toggle() {
   if (!current.value) {
-    if (take()) void player.play({ at: 0 });
+    if (!take()) return;
+    track.value?.showPlayhead();
+    void player.play({ at: 0 });
     return;
   }
   if (player.owner.value !== 'chart') take();
-  if (player.playing.value) player.pause();
-  else void player.play();
+  if (player.playing.value) {
+    player.pause();
+    return;
+  }
+  track.value?.showPlayhead();
+  void player.play();
 }
 function barSeek(ms: number) {
   if (!take()) return;
@@ -229,14 +236,34 @@ function setRate(rate: PlayerRate) {
   player.setRate(rate);
 }
 
+/** Played from here, not as the chorus preview at the top of the page. */
+const chartPlays = computed(
+  () => current.value && player.owner.value === 'chart',
+);
 const follow = ref(true);
 const hover = ref<null | number>(null);
 const view = ref<[number, number]>([0, 0]);
 const track = ref<null | {
-  scrollToTime: (time: number, smooth?: boolean) => void;
+  scrollToTime: (time: number) => void;
   showPlayhead: () => void;
 }>(null);
 const bar = ref<null | { $el: HTMLElement }>(null);
+/** Dragging in the strip looks elsewhere, so the following ends. */
+function look(time: number) {
+  if (current.value && player.playing.value) follow.value = false;
+  track.value?.scrollToTime(time);
+}
+/**
+ * While following, the page swings with the playhead; the bar stays at the
+ * bottom of the screen even when its own place is higher up, also when
+ * paused, so its buttons never move from under a finger.
+ */
+const pinned = computed(() => follow.value && chartPlays.value);
+const pinTop = computed(() =>
+  pinned.value && bar.value
+    ? `calc(100dvh - 12px - ${bar.value.$el.offsetHeight}px)`
+    : undefined,
+);
 /** The follow switch: turning it on goes back to the playhead. */
 function setFollow(on: boolean) {
   follow.value = on;
@@ -310,7 +337,7 @@ watch(difficulty, () => {
 </script>
 
 <template>
-  <div ref="root" class="music-chart">
+  <div ref="root" class="music-chart" :class="{ 'is-pinned': pinned }">
     <div class="music-chart__head">
       <h3>{{ tc('chart.title') }}</h3>
       <span class="music-chart__diff" :style="difficultyChip(difficulty)">
@@ -390,7 +417,7 @@ watch(difficulty, () => {
         "
         :bar="bar?.$el ?? null"
         :columns="columns"
-        :follow="follow"
+        :follow="follow && chartPlays"
         :hover-time="hover"
         :model="model"
         :play-time="playMs"
@@ -409,6 +436,7 @@ watch(difficulty, () => {
       :follow="follow"
       v-model:note-sound="noteSound"
       class="music-chart__player"
+      :style="{ top: pinTop }"
       :current="playMs ?? 0"
       :duration="
         current && player.duration.value
@@ -442,7 +470,7 @@ watch(difficulty, () => {
       :total="total"
       :view="view"
       @hover="hover = $event"
-      @scroll="track?.scrollToTime($event, false)"
+      @scroll="look"
       @seek="seek"
     />
   </div>
@@ -456,6 +484,10 @@ watch(difficulty, () => {
   flex-direction: column;
   gap: 10px;
   margin-top: 10px;
+}
+/* Room below for the bar while it stays at the bottom of the screen. */
+.music-chart.is-pinned {
+  padding-bottom: 50dvh;
 }
 .music-chart__head {
   display: flex;

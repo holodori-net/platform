@@ -16,7 +16,7 @@ import {
   TRACK_WIDTH,
   yAt,
 } from '~/utils/chart-layout';
-import { followOffset, SmoothMove } from '~/utils/chart-follow';
+import { followOffset, SmoothFollow } from '~/utils/chart-follow';
 import { formatClock } from '~/utils/music';
 
 /**
@@ -30,7 +30,7 @@ const props = defineProps<{
   /** The playback bar, which covers the bottom of the view. */
   bar: HTMLElement | null;
   columns: ChartColumn[];
-  /** Keep the playing column second from the left and the playhead in view. */
+  /** Keep the playhead in the middle of the view. */
   follow: boolean;
   /** A time hovered in the speed strip, drawn as a line here. */
   hoverTime: null | number;
@@ -73,6 +73,9 @@ const offsets = computed(() => {
     return at;
   });
 });
+/** The middle of a column's track in the scroll box content (px). */
+const trackMiddle = (index: number) =>
+  (offsets.value[index] ?? 0) + COLUMN_INSET + TRACK_WIDTH / 2;
 
 const scroller = ref<HTMLElement | null>(null);
 /** The hovered or tapped time in this chart, and whether it came from touch. */
@@ -102,7 +105,7 @@ function onDown(event: PointerEvent) {
 }
 function onUp(event: PointerEvent, index: number) {
   const moved =
-    down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 8;
+    !down || Math.hypot(event.clientX - down.x, event.clientY - down.y) > 8;
   down = null;
   if (moved) return;
   const time = timeFromEvent(event, index);
@@ -114,6 +117,8 @@ function onUp(event: PointerEvent, index: number) {
       lastTap = { x: event.clientX, y: event.clientY };
       pointer.value = { time, touch: true };
       emit('hover', time);
+      // The spot has to stay under the finger for the second tap.
+      if (props.playing) emit('userScroll');
       return;
     }
     lastTap = null;
@@ -149,103 +154,98 @@ const playhead = computed(() => {
   return { index, y: yAt(index, props.playTime) };
 });
 
-// Following the playback: the playing column stays second from the left.
-let lastFollowed = -1;
-let programmatic = 0;
-function scrollToX(x: number, smooth: boolean) {
-  const el = scroller.value;
-  if (!el) return;
-  programmatic = performance.now();
-  el.scrollTo({ behavior: smooth && !calm() ? 'smooth' : 'auto', left: x });
-}
+// ——— Following the playback ———
+
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const move = new SmoothMove();
-/** Where the page should be now (px); the browser may round what it shows. */
-let pageY = -1;
+const moveX = new SmoothFollow();
+const moveY = new SmoothFollow();
 let movedAt = 0;
 /** Going back to the playhead from anywhere on the page. */
 let returning = false;
-function stopPage() {
-  move.reset();
-  pageY = -1;
+/** The column the reduced motion follow last showed. */
+let shownColumn = -1;
+function stopMoving() {
+  moveX.reset();
+  moveY.reset();
+  shownColumn = -1;
 }
-/** Runs on every frame while following, also while the song loads: keeps the playhead in view. */
-function followPage() {
+/** The bottom of the free view: above the playback bar where it sticks. */
+function viewBottom() {
+  if (!props.bar) return window.innerHeight;
+  const gap = parseFloat(getComputedStyle(props.bar).bottom) || 0;
+  return window.innerHeight - gap - props.bar.offsetHeight;
+}
+/** Runs on every frame while following, also while the song loads: keeps the playhead in the middle. */
+function follow() {
   const el = scroller.value;
   const head = playhead.value;
   if (!el || !head) return;
   const now = performance.now() / 1000;
+  const left = Math.min(
+    el.scrollWidth - el.clientWidth,
+    Math.max(0, trackMiddle(head.index) - el.clientWidth / 2),
+  );
   const track = el.querySelector('.chart-track__hit')!.getBoundingClientRect();
-  if (Math.abs(window.scrollY - pageY) > 2) {
-    pageY = window.scrollY;
-    movedAt = now;
-  }
   const view = {
-    bottom: Math.min(
-      window.innerHeight,
-      props.bar?.getBoundingClientRect().top ?? Infinity,
-    ),
+    bottom: viewBottom(),
     line: track.top + head.y,
     top: 0,
     trackBottom: track.bottom,
     trackTop: track.top,
   };
-  const offset = followOffset(view, returning) - (pageY - window.scrollY);
-  if (Math.abs(offset) < 1) returning = false;
+  const top = window.scrollY + followOffset(view, returning);
+  if (Math.abs(top - window.scrollY) < 1) returning = false;
   if (calm()) {
-    // No constant motion: only when the playhead is out of view.
+    // No constant motion: only to another column or a playhead out of view.
+    if (shownColumn !== head.index) el.scrollLeft = left;
+    shownColumn = head.index;
     if (view.line < view.top || view.line > view.bottom)
-      window.scrollBy({ behavior: 'instant', top: offset });
+      window.scrollTo({ behavior: 'instant', top });
     return;
   }
-  pageY += move.step(offset, Math.min(0.05, now - movedAt));
+  const seconds = Math.min(0.05, now - movedAt);
   movedAt = now;
-  window.scrollTo({ behavior: 'instant', left: window.scrollX, top: pageY });
+  const jump = 24;
+  el.scrollLeft = moveX.next(left, el.scrollLeft, seconds, jump);
+  window.scrollTo({
+    behavior: 'instant',
+    left: window.scrollX,
+    top: moveY.next(top, window.scrollY, seconds, jump),
+  });
 }
-let pageFrame = 0;
+let followFrame = 0;
 watch(
   () => props.follow && props.playing,
   (on) => {
-    cancelAnimationFrame(pageFrame);
-    stopPage();
+    cancelAnimationFrame(followFrame);
+    stopMoving();
     if (!on) {
       returning = false;
       return;
     }
     const run = () => {
-      followPage();
-      pageFrame = requestAnimationFrame(run);
+      follow();
+      followFrame = requestAnimationFrame(run);
     };
-    pageFrame = requestAnimationFrame(run);
+    followFrame = requestAnimationFrame(run);
   },
 );
-onBeforeUnmount(() => cancelAnimationFrame(pageFrame));
-watch(
-  () => [props.playTime, props.follow, props.playing] as const,
-  ([time, follow, playing]) => {
-    if (time === null || !follow || !playing) {
-      lastFollowed = -1;
-      return;
-    }
-    const index = Math.floor(time / COLUMN_MS);
-    if (index === lastFollowed) return;
-    lastFollowed = index;
-    scrollToX(offsets.value[Math.max(0, index - 1)] ?? 0, true);
-  },
-);
+onBeforeUnmount(() => cancelAnimationFrame(followFrame));
 
-/** Scrolls so that `time` is in the first columns (the strip asks). */
-function scrollToTime(time: number, smooth = true) {
+/** Shows the column of `time` (the strip asks). */
+function scrollToTime(time: number) {
   const index = Math.min(
     props.columns.length - 1,
     Math.max(0, Math.floor(time / COLUMN_MS)),
   );
-  scrollToX(offsets.value[Math.max(0, index - 1)] ?? 0, smooth);
+  const el = scroller.value;
+  if (el) el.scrollLeft = trackMiddle(index) - el.clientWidth / 2;
 }
 /** Goes back to the playhead from wherever the page is. */
 function showPlayhead() {
   returning = true;
 }
+
 defineExpose({ scrollToTime, showPlayhead });
 
 function timeAtX(x: number) {
@@ -264,13 +264,6 @@ function reportView() {
     timeAtX(el.scrollLeft + el.clientWidth),
   ]);
 }
-function onScroll() {
-  reportView();
-}
-function onUserIntent() {
-  if (performance.now() - programmatic > 50) emit('userScroll');
-}
-
 // Scrolling the page by hand ends the following too: a wheel, a finger, the
 // scrollbar or a key. Moving the controls of the playback bar does not.
 const SCROLL_KEYS = [
@@ -290,11 +283,16 @@ function onPageMove(event: Event) {
     if (!SCROLL_KEYS.includes(event.key)) return;
     if (target?.closest('input, textarea, select, [role="slider"]')) return;
   }
-  if (
-    event.type === 'pointerdown' &&
-    (event as PointerEvent).clientX < document.documentElement.clientWidth
-  )
-    return;
+  if (event.type === 'pointerdown') {
+    const { clientX, clientY } = event as PointerEvent;
+    const box = scroller.value;
+    const onPageBar = clientX >= document.documentElement.clientWidth;
+    const onChartBar =
+      !!box &&
+      target === box &&
+      clientY >= box.getBoundingClientRect().top + box.clientHeight;
+    if (!onPageBar && !onChartBar) return;
+  }
   emit('userScroll');
 }
 const pageMoves = ['keydown', 'pointerdown', 'touchmove', 'wheel'] as const;
@@ -327,9 +325,7 @@ watch(
     class="chart-track"
     role="img"
     :aria-label="label"
-    @scroll.passive="onScroll"
-    @wheel.passive="onUserIntent"
-    @touchstart.passive="onUserIntent"
+    @scroll.passive="reportView"
   >
     <div
       v-for="(column, i) in columns"
