@@ -2486,6 +2486,28 @@ function measure() {
         `${label(out)} at ${Math.round(box.left)}–${Math.round(box.right)} in ${Math.round(left)}–${Math.round(right)}`,
       ];
     });
+  // A mask is fetched with CORS, which the asset host allows only in answers
+  // to CORS requests: a file the page also draws plainly may come from the
+  // browser's cache without that, and the mask is lost.
+  /** @param {string} value */
+  const addresses = (value) =>
+    [...value.matchAll(/url\("([^"]+)"\)/g)]
+      .map(([, address]) => address)
+      .filter((address) => new URL(address).origin !== location.origin);
+  const plain = new Set(
+    [...document.images]
+      .filter((image) => image.crossOrigin === null)
+      .map((image) => image.src),
+  );
+  /** @type {Set<string>} */
+  const masks = new Set();
+  for (const element of document.querySelectorAll('body *')) {
+    const style = getComputedStyle(element);
+    for (const address of addresses(style.maskImage)) masks.add(address);
+    for (const value of [style.backgroundImage, style.borderImageSource])
+      for (const address of addresses(value)) plain.add(address);
+  }
+  const lostMasks = [...masks].filter((address) => plain.has(address));
   // Tiles in one grid row share their rows (subgrid): the member and stats
   // lines start at the same height whether a title takes one line or two.
   const misaligned = [];
@@ -2517,6 +2539,7 @@ function measure() {
     footerGap: footer
       ? Math.round(innerHeight - footer.getBoundingClientRect().bottom)
       : null,
+    lostMasks,
     misaligned,
     overflowing,
     pageHeight: document.documentElement.scrollHeight,
@@ -2742,6 +2765,17 @@ async function startApi() {
       const builtAt = '2026-11-20T03:00:00.000Z';
       detail.card.id = removedCard;
       detail.card.removedAt = builtAt;
+      // The name plate's pictures, which the other card has not: its shape
+      // and the group label's are masks.
+      detail.artwork = Object.fromEntries(
+        [
+          'groupBase',
+          'titleBase',
+          'titleGlitter',
+          'titleGlow',
+          'titleWave',
+        ].map((kind) => [kind, `objects/${kind}.webp`]),
+      );
       detail.lastSeen = { builtAt, masterVersion: '5be7710c0ffee' };
       res.end(JSON.stringify(detail));
     } else if (
@@ -3032,6 +3066,11 @@ async function renderState(index, { scenario, width }) {
     if (measured.misaligned.length) {
       problems.push(
         `tile rows do not line up across a grid row: ${measured.misaligned.slice(0, 2).join(', ')}`,
+      );
+    }
+    if (measured.lostMasks.length) {
+      problems.push(
+        `drawn both plainly and as a mask (see maskUrl): ${measured.lostMasks.slice(0, 2).join(', ')}`,
       );
     }
     if (measured.overflowing.length) {
