@@ -1576,7 +1576,9 @@ const scenarios = [
     // The long line opens as it plays, and the Japanese is switched on.
     act: async (page) => {
       await playSilence(page, 20);
-      const categories = page.locator('.member-voices__categories button');
+      const categories = page.locator(
+        '.member-voices .category-buttons button',
+      );
       const headings = page.locator('.member-voices h3');
       const all = await headings.count();
       if (all !== (await categories.count()))
@@ -1651,6 +1653,32 @@ const scenarios = [
     ],
     name: 'member-pictures',
     path: `/zh-TW/cht/members/${fixtureMemberId}/pictures`,
+  },
+  {
+    // One category, opened from its address: its button is in view in the
+    // row, another one takes its place, and pressed again all come back.
+    act: async (page) => {
+      const pressed = page.locator('.category-buttons [aria-pressed="true"]');
+      const sections = page.locator('.gallery__section');
+      const all = await page.locator('.category-buttons button').count();
+      const box = await pressed.boundingBox();
+      const width = page.viewportSize()?.width ?? 0;
+      if (!box || box.x < 0 || box.x + box.width > width)
+        throw new Error('the chosen category is out of view');
+      if ((await sections.count()) !== 1)
+        throw new Error('more than the chosen category shows');
+      await page.locator('.category-buttons button').nth(3).click();
+      await page.waitForURL(/image=stickers/);
+      await pressed.click();
+      await page.waitForURL((url) => !url.searchParams.has('image'));
+      if ((await sections.count()) !== all)
+        throw new Error('the categories did not all come back');
+      await page.locator('.category-buttons button').last().click();
+      await page.waitForURL(/image=icons/);
+    },
+    name: 'member-pictures-category',
+    path: `/zh-TW/cht/members/${fixtureMemberId}/pictures?image=icons`,
+    widths: [390, 1280],
   },
   {
     // The viewer: the arrow keys step through the section and past its end,

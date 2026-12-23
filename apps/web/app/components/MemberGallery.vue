@@ -2,14 +2,23 @@
 import type { GalleryPicture, GallerySection } from '~/utils/member-gallery';
 
 /**
- * The sections of a member's pictures (P8MemberGallery) and the viewer their
- * tiles open.
+ * The sections of a member's pictures (P8MemberGallery), all of them or one
+ * category, and the viewer their tiles open.
  */
-defineProps<{ sections: GallerySection[] }>();
+const props = defineProps<{ sections: GallerySection[] }>();
 const m = useMemberText();
 
 const countOf = (section: GallerySection) =>
   section.groups.reduce((sum, { pictures }) => sum + pictures.length, 0);
+
+const { chosen, shown, toggle } = useCategory('image', () => props.sections);
+const categories = computed(() =>
+  props.sections.map((section) => ({
+    count: section.counted ? countOf(section) : undefined,
+    id: section.id,
+    name: section.title,
+  })),
+);
 
 // --- The viewer: steps through the pictures of the section it was opened in ---
 const pictures = ref<GalleryPicture[]>([]);
@@ -29,8 +38,16 @@ const columnsOf = (section: GallerySection) =>
 
 <template>
   <div class="gallery">
+    <CategoryButtons
+      class="gallery__categories"
+      :categories="categories"
+      :chosen="chosen?.id"
+      :label="m('pictures.categories')"
+      scrolls
+      @toggle="toggle"
+    />
     <section
-      v-for="section in sections"
+      v-for="section in shown"
       :id="section.id"
       :key="section.id"
       class="gallery__section"
@@ -93,6 +110,9 @@ const columnsOf = (section: GallerySection) =>
   display: flex;
   flex-direction: column;
   gap: 36px;
+}
+.gallery__categories {
+  margin-bottom: -8px;
 }
 .gallery__section {
   container-type: inline-size;

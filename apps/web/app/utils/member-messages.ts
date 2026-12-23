@@ -60,6 +60,7 @@ const zhTW = {
   'pictures.birthday.banner': '生日橫幅',
   'pictures.birthday.login': '生日登入畫面',
   'pictures.birthday.title': '生日稱號',
+  'pictures.categories': '只看一類圖片',
   'pictures.close': '關閉',
   'pictures.counted': '{title}（{n}）',
   'pictures.description':
@@ -199,6 +200,7 @@ const ja: Record<MemberMessageKey, string> = {
   'pictures.birthday.banner': '誕生日バナー',
   'pictures.birthday.login': '誕生日ログイン画面',
   'pictures.birthday.title': '誕生日の称号',
+  'pictures.categories': '画像を種類で絞り込む',
   'pictures.close': '閉じる',
   'pictures.counted': '{title}（{n}）',
   'pictures.description':
@@ -336,6 +338,7 @@ const en: Record<MemberMessageKey, string> = {
   'pictures.birthday.banner': 'Birthday banner',
   'pictures.birthday.login': 'Birthday login screen',
   'pictures.birthday.title': 'Birthday title',
+  'pictures.categories': 'Show one category of pictures',
   'pictures.close': 'Close',
   'pictures.counted': '{title} ({n})',
   'pictures.description':
