@@ -387,6 +387,9 @@ const others = computed(() =>
   padding: 10px 0;
   border-top: 1px solid var(--border);
 }
+.music-detail__sk-line:last-child {
+  border-bottom: 1px solid var(--border);
+}
 .music-detail__sk-table {
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -432,6 +435,11 @@ const others = computed(() =>
   }
   .music-detail__sk-info {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .music-detail__sk-info
+    > :not(:last-child)
+    > .music-detail__sk-line:last-child {
+    border-bottom: 0;
   }
   .music-detail__sk-grid {
     grid-template-columns: 76px repeat(4, minmax(0, 1fr));
