@@ -341,7 +341,7 @@ PostgreSQL 19 on K3s, run by CloudNativePG, holds what people and the game's pla
 | `account` | `account` (`apps/account/src/schema.ts`)           | `users`, `identities`, `sessions`, `game_links`, `verification_codes`, `notifications`, `rate_counters`           |
 | `game`    | `game-gateway` (`apps/game-gateway/src/schema.ts`) | `players` (the newest snapshot of every player seen), `player_history` (what changed, one row per player and day) |
 
-Change the tables in `schema.ts`, then run `pnpm --filter @holodori/account migrations` (or `game-gateway`) to generate the SQL in `migrations/`. A Job runs `dist/migrate.js` before a new version is deployed; the old version still runs then, and may be rolled back to, so a migration only adds. Remove a column in a later release than the code that used it.
+Change the tables in `schema.ts`, then run `pnpm --filter @holodori/account migrations` (or `game-gateway`) to generate the SQL in `migrations/`. A Job runs `dist/migrate.js` before a new version is deployed; the old version still runs then, and may be rolled back to, so a migration only adds. Remove a column in a later release than the code that used it, and start that migration with the line `-- breaks older versions: <why>`: the schema records it, and the migration Job of a version that does not have it fails, so a rollback past it is refused and the running version stays.
 
 Later features add these, in schemas of their own:
 

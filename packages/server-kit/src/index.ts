@@ -1,4 +1,5 @@
 export {
+  BREAKS_OLDER_VERSIONS,
   type Database,
   databaseEnvSchema,
   type MigrateDeps,

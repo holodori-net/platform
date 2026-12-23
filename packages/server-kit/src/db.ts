@@ -71,10 +71,20 @@ export interface MigrateDeps {
 }
 
 /**
+ * The line that marks a migration after which older versions of the service no
+ * longer work, such as one that removes a column.
+ */
+export const BREAKS_OLDER_VERSIONS = /^-- breaks older versions\b/m;
+
+/**
  * Applies the migrations of `folder` (made by `drizzle-kit generate`) that
  * the schema does not record yet, all in one transaction. Drizzle's own
  * migrator starts with `CREATE SCHEMA`, which a role that owns only its
  * schema may not run, so the applied ones are recorded here instead.
+ *
+ * Fails when the schema records a migration that this version does not have
+ * and that breaks older versions: this is a rollback too far. The failed Job
+ * stops the deployment, and the running version stays.
  */
 export async function migrateSchema(
   deps: MigrateDeps,
@@ -90,9 +100,20 @@ export async function migrateSchema(
     await tx.execute(
       sql`create table if not exists ${table} (name text primary key, applied_at timestamptz not null default now())`,
     );
-    const { rows } = (await tx.execute(sql`select name from ${table}`)) as {
-      rows: { name: string }[];
-    };
+    await tx.execute(
+      sql`alter table ${table} add column if not exists breaks_older boolean not null default false`,
+    );
+    const { rows } = (await tx.execute(
+      sql`select name, breaks_older from ${table} order by name`,
+    )) as { rows: { breaks_older: boolean; name: string }[] };
+    const known = new Set(migrations.map(({ name }) => name));
+    const tooNew = rows.filter(
+      (row) => row.breaks_older && !known.has(row.name),
+    );
+    if (tooNew.length > 0)
+      throw new Error(
+        `schema ${options.schema} is too new for this version: ${tooNew.map(({ name }) => name).join(', ')}`,
+      );
     const done = new Set(rows.map((row) => row.name));
     const applied: string[] = [];
     for (const migration of migrations) {
@@ -100,7 +121,7 @@ export async function migrateSchema(
       for (const statement of migration.sql)
         await tx.execute(sql.raw(statement));
       await tx.execute(
-        sql`insert into ${table} (name) values (${migration.name})`,
+        sql`insert into ${table} (name, breaks_older) values (${migration.name}, ${migration.sql.some((text) => BREAKS_OLDER_VERSIONS.test(text))})`,
       );
       applied.push(migration.name);
     }

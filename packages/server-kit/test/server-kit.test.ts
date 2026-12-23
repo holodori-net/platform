@@ -2,12 +2,21 @@ import { PGlite } from '@electric-sql/pglite';
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/pglite';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import {
+  BREAKS_OLDER_VERSIONS,
   createServiceApp,
   errorText,
   HttpError,
@@ -148,5 +157,58 @@ test('migrations run once, in order, and all or nothing', async () => {
   } finally {
     await client.close();
     rmSync(folder, { recursive: true });
+  }
+});
+
+test('a version older than a breaking migration is refused', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'migrations-'));
+  const add = (name: string, sql: string) => {
+    mkdirSync(join(folder, name));
+    writeFileSync(join(folder, name, 'migration.sql'), sql);
+  };
+  const client = new PGlite();
+  // As the versions before `breaks_older` left it.
+  await client.exec(`create schema kit;
+    create table kit.migrations (name text primary key, applied_at timestamptz not null default now());
+    create table kit.a (id int, b int);
+    insert into kit.migrations (name) values ('20270101000000_one')`);
+  const run = () =>
+    migrateSchema(
+      { db: drizzle({ client }), log: () => undefined },
+      { folder, schema: 'kit' },
+    );
+  try {
+    add('20270101000000_one', 'create table kit.a (id int, b int)');
+    add('20270102000000_two', 'alter table kit.a add c int');
+    assert.deepEqual(await run(), ['20270102000000_two']);
+    rmSync(join(folder, '20270102000000_two'), { recursive: true });
+    assert.deepEqual(await run(), [], 'an addition does not stop a rollback');
+    add('20270102000000_two', 'alter table kit.a add c int');
+    add(
+      '20270103000000_three',
+      '-- breaks older versions: b is gone\nalter table kit.a drop column b',
+    );
+    assert.deepEqual(await run(), ['20270103000000_three']);
+    assert.deepEqual(await run(), []);
+    rmSync(join(folder, '20270103000000_three'), { recursive: true });
+    await assert.rejects(run(), /too new for this version: 20270103000000_thr/);
+  } finally {
+    await client.close();
+    rmSync(folder, { recursive: true });
+  }
+});
+
+test('migrations that remove or tighten something say that they break older versions', () => {
+  const apps = fileURLToPath(new URL('../../../apps', import.meta.url));
+  const files = globSync('*/migrations/*/migration.sql', { cwd: apps });
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const text = readFileSync(join(apps, file), 'utf8');
+    if (
+      /\bdrop\s+(?:column|schema|table)\b|\brename\b|\bset\s+(?:data\s+type|not\s+null)\b/i.test(
+        text,
+      )
+    )
+      assert.match(text, BREAKS_OLDER_VERSIONS, file);
   }
 });
