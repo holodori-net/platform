@@ -123,6 +123,16 @@ export default defineNuxtConfig({
     },
   },
   routeRules: {
+    // For every answer, the build's files included. Browsers use HTTPS for a
+    // year; other hosts of the domain are not covered. What depends on the
+    // deployment is in server/middleware/security-headers.ts.
+    '/**': {
+      headers: {
+        'referrer-policy': 'strict-origin-when-cross-origin',
+        'strict-transport-security': 'max-age=31536000',
+        'x-content-type-options': 'nosniff',
+      },
+    },
     // The game's icons are not named by content, so they are not cached for
     // good like the build's files: a day, then served while they refresh in
     // the background (Cloudflare used its 4-hour default without a header).
