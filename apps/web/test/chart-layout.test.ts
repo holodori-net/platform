@@ -8,6 +8,7 @@ import {
   chartModel,
   chartPresence,
   type ChartPreviewData,
+  columnAt,
   columnSvg,
   formatChartTenths,
   formatSpeed,
@@ -61,7 +62,6 @@ const preview = (extra: Partial<ChartPreviewData> = {}): ChartPreviewData => ({
 test('the model decodes notes, gold holds, fevers and skills', () => {
   const model = chartModel(preview());
   assert.equal(model.lastNote, 12_000);
-  assert.equal(model.columns, 2);
   assert.deepEqual(
     model.holds.map((hold) => hold.gold),
     [true, false],
@@ -148,10 +148,12 @@ test('times to the tenth, rounded down', () => {
 });
 
 test('y and time are inverse within a column', () => {
-  assert.equal(yAt(0, 0), 650);
-  assert.equal(yAt(0, 10_000), 0);
-  assert.equal(yAt(1, 15_000), 325);
-  assert.equal(timeAtY(1, 325), 15_000);
+  const first = { end: 10_000, height: 650, start: 0 };
+  const second = { end: 20_000, height: 650, start: 10_000 };
+  assert.equal(yAt(first, 0), 650);
+  assert.equal(yAt(first, 10_000), 0);
+  assert.equal(yAt(second, 15_000), 325);
+  assert.equal(timeAtY(second, 325), 15_000);
 });
 
 test('columns: widths, measure labels and tags follow the toggles', () => {
@@ -256,4 +258,27 @@ test('only toggles with something in the chart are present', () => {
       .map(([key]) => key),
     ['tap'],
   );
+});
+
+test('stretched columns: taller, with the same times and widths', () => {
+  const model = chartModel(preview());
+  const usual = chartColumns(model, showAll());
+  const tall = chartColumns(model, showAll(), 1300);
+  assert.deepEqual(
+    tall.map(({ end, start }) => [start, end]),
+    usual.map(({ end, start }) => [start, end]),
+  );
+  assert.equal(yAt(tall[0]!, 5000), 650);
+  assert.equal(timeAtY(tall[1]!, 650), 15_000);
+  const options = {
+    labelColor: '#6a6161',
+    trackBorder: null,
+    trackFill: '#1f1a1c',
+  };
+  assert.match(
+    columnSvg(model, tall[0]!, showAll(), options, String),
+    /height="1320"/,
+  );
+  assert.equal(columnAt(tall, 10_000), 1);
+  assert.equal(columnAt(tall, 9_999_999), tall.length - 1);
 });

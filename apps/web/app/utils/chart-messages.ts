@@ -69,6 +69,12 @@ const zhTW = {
   'toggle.stop': '瞬停',
   'toggle.stopTitle': '捲動速度 0',
   'toggle.tap': 'Tap',
+  'zoom.in': '放大間距',
+  'zoom.hint': '按住 {key} 滾動滑鼠滾輪可以縮放',
+  'zoom.label': '譜面間距',
+  'zoom.now': '目前 {percent}，回到 100%',
+  'zoom.out': '縮小間距',
+  'zoom.reset': '回到 100%',
 };
 
 export type ChartMessageKey = keyof typeof zhTW;
@@ -140,6 +146,12 @@ const ja: Record<ChartMessageKey, string> = {
   'toggle.stop': '停止',
   'toggle.stopTitle': 'スクロール速度 0',
   'toggle.tap': 'タップ',
+  'zoom.in': '間隔を広げる',
+  'zoom.hint': '{key} を押しながらホイールで拡大・縮小',
+  'zoom.label': '譜面の間隔',
+  'zoom.now': '現在 {percent}、100% に戻す',
+  'zoom.out': '間隔を狭める',
+  'zoom.reset': '100% に戻す',
 };
 
 const en: Record<ChartMessageKey, string> = {
@@ -210,6 +222,12 @@ const en: Record<ChartMessageKey, string> = {
   'toggle.stop': 'Stop',
   'toggle.stopTitle': 'Scroll speed 0',
   'toggle.tap': 'Tap',
+  'zoom.in': 'More space between notes',
+  'zoom.hint': 'Hold {key} and scroll the wheel to zoom',
+  'zoom.label': 'Chart spacing',
+  'zoom.now': 'Now {percent}, back to 100%',
+  'zoom.out': 'Less space between notes',
+  'zoom.reset': 'Back to 100%',
 };
 
 const tables: Record<SiteLocale, Record<ChartMessageKey, string>> = {
