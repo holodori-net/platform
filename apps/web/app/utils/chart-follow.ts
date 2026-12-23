@@ -9,21 +9,12 @@ export interface FollowView {
   trackTop: number;
 }
 
-/** The space kept around the track when it is moved to an edge. */
-const PAD = 8;
 /** Below this much of the track in view, the visitor looks at something else. */
 const MIN_SEEN = 120;
-/**
- * The height (share of the view, from the top) the playhead is held at: about
- * 35% from the bottom, as the page trails it by a few pixels.
- */
-const HOLD = 0.675;
 
 /**
- * How far the page is from where it should be (px, positive is down). The
- * playhead climbs the resting page until it reaches `HOLD`; from there the
- * page goes up with it and holds it at that height, until the top of the
- * track shows. It never goes past the track, so one that fits stays still.
+ * How far the page is from holding the playhead in the middle of the view
+ * (px, positive is down). Zero while the chart is out of view, unless asked.
  */
 export function followOffset(view: FollowView, force = false): number {
   const { bottom, line, top, trackBottom, trackTop } = view;
@@ -31,37 +22,44 @@ export function followOffset(view: FollowView, force = false): number {
   if (height <= 0) return 0;
   const seen = Math.min(bottom, trackBottom) - Math.max(top, trackTop);
   if (!force && seen < Math.min(MIN_SEEN, height)) return 0;
-  if (trackBottom - trackTop <= height) {
-    // The whole track fits: just bring it into view.
-    if (trackTop < top) return trackTop - top;
-    return Math.max(0, trackBottom - bottom);
-  }
-  const toTop = trackTop - top - PAD;
-  const toBottom = trackBottom - bottom + PAD;
-  const wanted = line - (top + height * HOLD);
-  return Math.min(toBottom, Math.max(toTop, wanted));
+  return line - (top + bottom) / 2;
 }
 
-/** Roughly the time (s) the page takes to catch up. */
+/** Roughly the time (s) it takes to catch up after a jump. */
 const SMOOTH_TIME = 0.22;
 
 /**
- * Moves towards a target that itself moves, without a sudden start or stop
- * (a critically damped spring).
+ * Follows a moving position exactly, and glides to it when it jumps: to the
+ * next column, after a seek or on the way back to the playhead. What is left
+ * of a jump shrinks like a critically damped spring.
  */
-export class SmoothMove {
+export class SmoothFollow {
+  private left = 0;
   private speed = 0;
+  private target: null | number = null;
 
   reset() {
+    this.left = 0;
     this.speed = 0;
+    this.target = null;
   }
 
-  /** The part of `offset` to move in the next `seconds`. */
-  step(offset: number, seconds: number): number {
+  /**
+   * Where to be now.
+   * @param target where to be in the end
+   * @param actual where it is
+   * @param seconds since the last call
+   * @param jump a change of the target larger than this is glided over
+   */
+  next(target: number, actual: number, seconds: number, jump: number): number {
+    if (this.target === null || Math.abs(target - this.target) > jump)
+      this.left = actual - target;
+    this.target = target;
     const omega = 2 / SMOOTH_TIME;
     const decay = Math.exp(-omega * seconds);
-    const pull = (this.speed - omega * offset) * seconds;
+    const pull = (this.speed + omega * this.left) * seconds;
     this.speed = (this.speed - omega * pull) * decay;
-    return offset + (pull - offset) * decay;
+    this.left = (this.left + pull) * decay;
+    return target + this.left;
   }
 }
