@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, X } from '@lucide/vue';
 
-import type { GalleryPicture } from '~/utils/member-gallery';
-
 import { gameLanguageTags } from '~/utils/locales';
+import { type GalleryPicture, viewerFiles } from '~/utils/member-gallery';
 
 /**
  * A picture in large, with where it comes from (P8MemberAssetStates 2):
@@ -15,6 +14,7 @@ const props = defineProps<{ pictures: GalleryPicture[] }>();
 const index = defineModel<null | number>({ required: true });
 const { game } = useSite();
 const m = useMemberText();
+const asset = useAssetUrl();
 const dialog = ref<HTMLDialogElement>();
 const picture = computed(() =>
   index.value === null ? null : (props.pictures[index.value] ?? null),
@@ -26,6 +26,30 @@ const lang = computed(() =>
 watch(picture, async (now) => {
   await nextTick();
   if (now && !dialog.value?.open) dialog.value?.showModal();
+});
+/** The pictures before and after, loaded ahead; held so they stay decoded. */
+let ahead: HTMLImageElement[] = [];
+watch(index, (now) => {
+  const { length } = props.pictures;
+  if (now === null || length < 2) {
+    ahead = [];
+    return;
+  }
+  ahead = [...new Set([(now + 1) % length, (now - 1 + length) % length])]
+    .map((at) => viewerFiles(props.pictures[at]!, asset))
+    .flatMap(({ item, sizes, src, srcset }) => [
+      { sizes, src, srcset },
+      { sizes: undefined, src: item, srcset: undefined },
+    ])
+    .flatMap(({ sizes, src, srcset }) => {
+      if (!src) return [];
+      const image = new Image();
+      image.fetchPriority = 'low';
+      if (sizes) image.sizes = sizes;
+      if (srcset) image.srcset = srcset;
+      image.src = src;
+      return [image];
+    });
 });
 function step(by: number) {
   const count = props.pictures.length;
@@ -180,6 +204,8 @@ function onKey(event: KeyboardEvent) {
   gap: 16px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+  /* Quick presses on a button would select the count beside it. */
+  user-select: none;
 }
 .picture-dialog__steps span {
   min-width: 56px;
