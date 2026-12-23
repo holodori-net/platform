@@ -4,13 +4,13 @@ import type {
   GatewayPlayerFull,
 } from '@holodori/server-kit';
 
-import { and, asc, eq, inArray, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 
 import {
-  changedFields,
+  applyChanges,
+  difference,
   type HistoryChanges,
   historyFields,
-  mergeChanges,
   type PlayerSnapshot,
 } from './profile.ts';
 import { playerHistory, players } from './schema.ts';
@@ -35,6 +35,26 @@ const toPlayer = (row: Row): GatewayPlayer => ({
   status: row.statusText,
   syncedAt: row.syncedAt.toISOString(),
 });
+
+/**
+ * What happened on each day, oldest first, with the new values; the first day
+ * has every field. `days` are the rows of the history, newest first.
+ */
+function forward(
+  row: Row,
+  days: (typeof playerHistory.$inferSelect)[],
+): { changes: HistoryChanges; date: string }[] {
+  if (!row.profile || !row.historyFrom) return [];
+  const result: { changes: HistoryChanges; date: string }[] = [];
+  let state = historyFields({ ...row, profile: row.profile });
+  for (const { capturedOn, previous } of days) {
+    const before = applyChanges(state, previous);
+    result.push({ changes: difference(before, state), date: capturedOn });
+    state = before;
+  }
+  result.push({ changes: state, date: row.historyFrom });
+  return result.reverse();
+}
 
 export type PlayerStore = ReturnType<typeof createPlayerStore>;
 
@@ -66,7 +86,7 @@ export function createPlayerStore(db: Database) {
             rows.map(({ id }) => id),
           ),
         )
-        .orderBy(asc(playerHistory.capturedOn));
+        .orderBy(desc(playerHistory.capturedOn));
       return rows.map((row) => ({
         ...toPlayer(row),
         data: {
@@ -81,12 +101,10 @@ export function createPlayerStore(db: Database) {
           rating: row.rating,
           statusText: row.statusText,
         },
-        history: history
-          .filter(({ playerRef }) => playerRef === row.id)
-          .map(({ capturedOn, changes }) => ({
-            changes: changes as Record<string, unknown>,
-            date: capturedOn,
-          })),
+        history: forward(
+          row,
+          history.filter(({ playerRef }) => playerRef === row.id),
+        ),
       }));
     },
 
@@ -115,45 +133,48 @@ export function createPlayerStore(db: Database) {
       return row?.playerId ?? null;
     },
 
-    /** Stores a snapshot, and in the history what it changed. */
+    /** Stores a snapshot, and in the history what it replaces. */
     save: (snapshot: PlayerSnapshot, now: Date): Promise<GatewayPlayer> =>
       db.transaction(async (tx) => {
-        const values = { ...snapshot, lastAttemptAt: now, syncedAt: now };
+        const today = taipeiDate(now);
         const [before] = await tx
           .select()
           .from(players)
           .where(eq(players.playerId, snapshot.playerId))
           .for('update');
+        const values = {
+          ...snapshot,
+          historyFrom: before?.historyFrom ?? today,
+          lastAttemptAt: now,
+          syncedAt: now,
+        };
         const [row] = await tx
           .insert(players)
           .values(values)
           .onConflictDoUpdate({ set: values, target: players.playerId })
           .returning();
-        const after = historyFields(snapshot);
-        // Players seen without their own profile have no history yet.
-        const changes: HistoryChanges = before?.profile
-          ? changedFields(
-              historyFields({ ...before, profile: before.profile }),
-              after,
-            )
-          : after;
-        if (Object.keys(changes).length > 0) {
+        // Nothing is known about the start of the first day.
+        if (before?.profile && values.historyFrom !== today) {
           const day = and(
-            eq(playerHistory.playerRef, row!.id),
-            eq(playerHistory.capturedOn, taipeiDate(now)),
+            eq(playerHistory.playerRef, before.id),
+            eq(playerHistory.capturedOn, today),
           );
-          const [today] = await tx.select().from(playerHistory).where(day);
-          if (today)
-            await tx
-              .update(playerHistory)
-              .set({ changes: mergeChanges(today.changes, changes) })
-              .where(day);
+          const [stored] = await tx.select().from(playerHistory).where(day);
+          const last = historyFields({ ...before, profile: before.profile });
+          // Several changes of one day count from its start, not one by one:
+          // a value may have come back, or a section been hidden in between.
+          const start = stored ? applyChanges(last, stored.previous) : last;
+          const previous = difference(historyFields(snapshot), start);
+          if (Object.keys(previous).length === 0)
+            await tx.delete(playerHistory).where(day);
           else
-            await tx.insert(playerHistory).values({
-              capturedOn: taipeiDate(now),
-              changes,
-              playerRef: row!.id,
-            });
+            await tx
+              .insert(playerHistory)
+              .values({ capturedOn: today, playerRef: before.id, previous })
+              .onConflictDoUpdate({
+                set: { previous },
+                target: [playerHistory.playerRef, playerHistory.capturedOn],
+              });
         }
         return toPlayer(row!);
       }),
