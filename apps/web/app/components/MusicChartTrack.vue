@@ -7,23 +7,24 @@ import {
   chartColors,
   COLUMN_GAP,
   COLUMN_INSET,
-  COLUMN_MS,
+  columnAt,
   columnSvg,
   formatBpmValue,
   formatChartTenths,
   timeAtY,
-  TRACK_HEIGHT,
   TRACK_WIDTH,
   yAt,
 } from '~/utils/chart-layout';
 import { followOffset, SmoothFollow } from '~/utils/chart-follow';
+import { pinchZoom, stepZoom, WheelSteps } from '~/utils/chart-zoom';
 import { formatClock } from '~/utils/music';
 
 /**
  * The chart columns (P2MusicDetail 7): scrolls sideways, shows the hover
  * line and tip, the playback position, and turns a click into "play from
  * here". On touch the first tap shows the tip; a second tap on the same
- * spot plays from there.
+ * spot plays from there. Ctrl or Cmd with the wheel, a pinch and the buttons
+ * make the columns taller, with more space between the notes, or shorter.
  */
 const props = defineProps<{
   label: string;
@@ -40,6 +41,8 @@ const props = defineProps<{
   playing: boolean;
   show: ChartShow;
 }>();
+/** How far the columns are stretched, 1 is the usual height. */
+const zoom = defineModel<number>('zoom', { required: true });
 const emit = defineEmits<{
   hover: [time: null | number];
   seek: [time: number];
@@ -85,8 +88,8 @@ let lastTap: null | { x: number; y: number } = null;
 
 function timeFromEvent(event: PointerEvent | MouseEvent, index: number) {
   const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  const y = Math.min(TRACK_HEIGHT, Math.max(0, event.clientY - box.top));
-  return Math.max(0, Math.round(timeAtY(index, y)));
+  const y = Math.min(box.height, Math.max(0, event.clientY - box.top));
+  return Math.max(0, Math.round(timeAtY(props.columns[index]!, y)));
 }
 function onMove(event: PointerEvent, index: number) {
   if (event.pointerType === 'touch') return;
@@ -132,26 +135,20 @@ function onUp(event: PointerEvent, index: number) {
 const line = computed(() => {
   const time = pointer.value?.time ?? props.hoverTime;
   if (time === null) return null;
-  const index = Math.min(
-    props.columns.length - 1,
-    Math.floor(time / COLUMN_MS),
-  );
+  const index = columnAt(props.columns, time);
   const at = chartAt(props.model, time);
   return {
     bpm: formatBpmValue(at.bpm),
     index,
     measure: at.measure,
     time,
-    y: yAt(index, time),
+    y: yAt(props.columns[index]!, time),
   };
 });
 const playhead = computed(() => {
   if (props.playTime === null) return null;
-  const index = Math.min(
-    props.columns.length - 1,
-    Math.floor(props.playTime / COLUMN_MS),
-  );
-  return { index, y: yAt(index, props.playTime) };
+  const index = columnAt(props.columns, props.playTime);
+  return { index, y: yAt(props.columns[index]!, props.playTime) };
 });
 
 // ——— Following the playback ———
@@ -234,19 +231,160 @@ onBeforeUnmount(() => cancelAnimationFrame(followFrame));
 
 /** Shows the column of `time` (the strip asks). */
 function scrollToTime(time: number) {
-  const index = Math.min(
-    props.columns.length - 1,
-    Math.max(0, Math.floor(time / COLUMN_MS)),
-  );
   const el = scroller.value;
-  if (el) el.scrollLeft = trackMiddle(index) - el.clientWidth / 2;
+  if (el)
+    el.scrollLeft =
+      trackMiddle(columnAt(props.columns, time)) - el.clientWidth / 2;
 }
 /** Goes back to the playhead from wherever the page is. */
 function showPlayhead() {
   returning = true;
 }
 
-defineExpose({ scrollToTime, showPlayhead });
+// ——— Stretching: how tall the columns are ———
+
+/** A spot of the chart that keeps its place on the screen. */
+interface Anchor {
+  index: number;
+  /** Height in the column, 0 at the top and 1 at the bottom. */
+  share: number;
+}
+const trackBox = () =>
+  scroller.value!.querySelector('.chart-track__hit')!.getBoundingClientRect();
+/** The spot at a point of the screen, in the column closest to it. */
+function anchorAt(clientX: number, clientY: number): Anchor {
+  const el = scroller.value!;
+  const track = trackBox();
+  const x = clientX - el.getBoundingClientRect().left + el.scrollLeft;
+  return {
+    index: Math.max(
+      0,
+      offsets.value.findLastIndex((offset) => offset <= x),
+    ),
+    share: Math.min(1, Math.max(0, (clientY - track.top) / track.height)),
+  };
+}
+const following = () => props.follow && props.playing && playhead.value;
+function playheadAnchor(): Anchor {
+  const { index, y } = playhead.value!;
+  return { index, share: y / props.columns[index]!.height };
+}
+/**
+ * For the buttons: the playhead while it is followed; the top edge while it is
+ * in view, so the buttons above stay under the pointer; else the middle.
+ */
+function defaultAnchor(): Anchor {
+  if (following()) return playheadAnchor();
+  const track = trackBox();
+  const box = scroller.value!.getBoundingClientRect();
+  const y =
+    track.top > 0 ? track.top : Math.min(viewBottom(), track.bottom) / 2;
+  return anchorAt(box.left + box.width / 2, y);
+}
+async function setZoom(next: number, { index, share }: Anchor) {
+  const el = scroller.value;
+  if (!el || next === zoom.value) return;
+  const before = trackBox();
+  const x = offsets.value[index]! - el.scrollLeft;
+  pointer.value = null;
+  lastTap = null;
+  zoom.value = next;
+  await nextTick();
+  // The tags beside a track can need more or less room.
+  el.scrollLeft = offsets.value[index]! - x;
+  const after = trackBox();
+  window.scrollBy({
+    behavior: 'instant',
+    top: after.top - before.top + share * (after.height - before.height),
+  });
+}
+/** While following, the playhead stays; else the spot under the pointer. */
+const heldAt = (clientX: number, clientY: number) =>
+  following() ? playheadAnchor() : anchorAt(clientX, clientY);
+
+/** Ctrl or Cmd with the wheel; browsers send a trackpad pinch as this too. */
+const wheelSteps = new WheelSteps();
+function onWheel(event: WheelEvent) {
+  if (!event.ctrlKey && !event.metaKey) return;
+  // Also at the limits, where the browser would zoom the whole page instead.
+  event.preventDefault();
+  const step = wheelSteps.add(event.deltaY, event.timeStamp);
+  if (step)
+    void setZoom(
+      stepZoom(zoom.value, step),
+      heldAt(event.clientX, event.clientY),
+    );
+}
+
+/** Two fingers: spreading them stretches the chart around the spot between. */
+let pinch: null | {
+  anchor: Anchor;
+  distance: number;
+  zoom: number;
+} = null;
+const fingerDistance = ({ touches: [a, b] }: TouchEvent) =>
+  Math.hypot(a!.clientX - b!.clientX, a!.clientY - b!.clientY);
+function onTouchStart(event: TouchEvent) {
+  pinch = null;
+  if (event.touches.length !== 2) return;
+  down = null; // not a tap
+  const [a, b] = event.touches;
+  pinch = {
+    anchor: anchorAt(
+      (a!.clientX + b!.clientX) / 2,
+      (a!.clientY + b!.clientY) / 2,
+    ),
+    distance: fingerDistance(event),
+    zoom: zoom.value,
+  };
+}
+function onTouchMove(event: TouchEvent) {
+  if (!pinch || event.touches.length !== 2) return;
+  if (event.cancelable) event.preventDefault();
+  if (!pinch.distance) return;
+  void setZoom(
+    pinchZoom((pinch.zoom * fingerDistance(event)) / pinch.distance),
+    following() ? playheadAnchor() : pinch.anchor,
+  );
+}
+function onTouchEnd(event: TouchEvent) {
+  if (event.touches.length < 2) pinch = null;
+}
+
+/** Safari on a Mac has its own events for a trackpad pinch. */
+let gestureZoom = 0;
+type GestureEvent = MouseEvent & { scale: number };
+function onGesture(event: Event) {
+  event.preventDefault();
+  if (pinch) return; // fingers on the screen send both
+  const { clientX, clientY, scale } = event as GestureEvent;
+  if (event.type === 'gesturestart') gestureZoom = zoom.value;
+  else if (gestureZoom && scale)
+    void setZoom(pinchZoom(gestureZoom * scale), heldAt(clientX, clientY));
+}
+
+// Added by hand: these must be able to stop the browser's own zoom.
+const stretchEvents: [string, (event: never) => void][] = [
+  ['wheel', onWheel],
+  ['touchstart', onTouchStart],
+  ['touchmove', onTouchMove],
+  ['touchend', onTouchEnd],
+  ['touchcancel', onTouchEnd],
+  ['gesturestart', onGesture],
+  ['gesturechange', onGesture],
+];
+onMounted(() => {
+  for (const [type, run] of stretchEvents)
+    scroller.value?.addEventListener(type, run as EventListener, {
+      passive: false,
+    });
+});
+
+/** The buttons: one step more or less, or back to the usual height. */
+const zoomBy = (direction: -1 | 1) =>
+  void setZoom(stepZoom(zoom.value, direction), defaultAnchor());
+const resetZoom = () => void setZoom(1, defaultAnchor());
+defineExpose({ resetZoom, scrollToTime, showPlayhead, zoomBy });
 
 function timeAtX(x: number) {
   const list = offsets.value;
@@ -254,7 +392,7 @@ function timeAtX(x: number) {
   for (let i = 0; i < list.length; i++) if (list[i]! <= x) index = i;
   const column = props.columns[index]!;
   const inside = Math.min(1, Math.max(0, (x - list[index]!) / column.width));
-  return column.start + inside * COLUMN_MS;
+  return column.start + inside * (column.end - column.start);
 }
 function reportView() {
   const el = scroller.value;
@@ -278,7 +416,8 @@ function onPageMove(event: Event) {
   if (!props.playing || !props.follow) return;
   const target = event.target instanceof Element ? event.target : null;
   if (target && props.bar?.contains(target)) return;
-  if (event instanceof WheelEvent && event.ctrlKey) return; // zoom
+  if (event.defaultPrevented || pinch) return; // stretching the chart
+  if (event instanceof WheelEvent && event.ctrlKey) return; // the browser's zoom
   if (event instanceof KeyboardEvent) {
     if (!SCROLL_KEYS.includes(event.key)) return;
     if (target?.closest('input, textarea, select, [role="slider"]')) return;
@@ -331,7 +470,7 @@ watch(
       v-for="(column, i) in columns"
       :key="column.index"
       class="chart-track__column"
-      :style="{ width: `${column.width}px` }"
+      :style="{ '--track': `${column.height}px`, width: `${column.width}px` }"
     >
       <!-- eslint-disable-next-line vue/no-v-html -- markup we draw ourselves -->
       <div class="chart-track__svg" v-html="svgs[i]" />
@@ -382,6 +521,9 @@ watch(
   display: flex;
   gap: 4px;
   overflow-x: auto;
+  overflow-anchor: none;
+  /* Two fingers stretch the chart, they do not zoom the page. */
+  touch-action: pan-x pan-y;
   padding: 4px 0 8px;
   max-width: 100%;
   min-width: 0;
@@ -391,7 +533,7 @@ watch(
 .chart-track__column {
   flex: none;
   position: relative;
-  height: 670px;
+  height: calc(var(--track) + 20px);
 }
 .chart-track__svg :deep(svg) {
   display: block;
@@ -407,7 +549,7 @@ html[data-theme$='dark']
 .chart-track__hit {
   position: absolute;
   top: 0;
-  height: 650px;
+  height: var(--track);
   cursor: pointer;
   touch-action: pan-x pan-y;
 }
@@ -445,7 +587,7 @@ html[data-theme$='dark']
 /* Beside the line, kept inside the track so the scroll box never cuts it. */
 .chart-track__tip {
   position: absolute;
-  top: clamp(17px, var(--y), 633px);
+  top: clamp(17px, var(--y), calc(var(--track) - 17px));
   left: 130px;
   z-index: 3;
   transform: translateY(-50%);

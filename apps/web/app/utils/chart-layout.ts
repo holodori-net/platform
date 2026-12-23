@@ -22,6 +22,7 @@ export interface ChartPreviewData {
   version: number;
 }
 
+/** The time one column shows. */
 export const COLUMN_MS = 10_000;
 export const TRACK_HEIGHT = 650;
 export const TRACK_WIDTH = 96;
@@ -30,7 +31,6 @@ export const LANE_WIDTH = 8;
 export const COLUMN_INSET = 28;
 /** Gap between columns. */
 export const COLUMN_GAP = 4;
-const PX_PER_MS = TRACK_HEIGHT / COLUMN_MS;
 const SPEED_X = TRACK_WIDTH + 3;
 const SPEED_WIDTH = 16;
 const TAG_WIDTH = 14;
@@ -129,7 +129,6 @@ export interface ChartTag {
 
 export interface ChartModel {
   bpm: { bpm: number; time: number }[];
-  columns: number;
   /** Fever ranges: `0C` charge and `0D` fever, start to end in ms. */
   fevers: { end: number; kind: 'fever' | 'feverCharge'; start: number }[];
   ghosts: { color: string; points: PathPoint[] }[];
@@ -251,7 +250,6 @@ export function chartModel(data: ChartPreviewData): ChartModel {
     ...notes.map((note) => note.time),
     ...holds.map((hold) => hold.points.at(-1)!.time),
   );
-  const columns = Math.max(1, Math.ceil((lastNote + 1) / COLUMN_MS));
 
   const fevers: ChartModel['fevers'] = [];
   for (const [channel, kind] of [
@@ -351,7 +349,6 @@ export function chartModel(data: ChartPreviewData): ChartModel {
 
   return {
     bpm,
-    columns,
     fevers,
     ghosts: (data.ghosts ?? []).map((ghost) => ({
       color: `#${ghost.color.slice(1, 7)}`,
@@ -420,6 +417,8 @@ export interface PlacedTag extends ChartTag {
 export interface ChartColumn {
   end: number;
   hasSpeedBar: boolean;
+  /** Of the track: the whole time of the column (px). */
+  height: number;
   index: number;
   lanes: number;
   /** Measure numbers with their line, those too close together skipped. */
@@ -430,12 +429,20 @@ export interface ChartColumn {
   width: number;
 }
 
-/** y of a time in column `index` (time runs upwards). */
-export const yAt = (index: number, time: number) =>
-  TRACK_HEIGHT - (time - index * COLUMN_MS) * PX_PER_MS;
-/** The time at a y in column `index`. */
-export const timeAtY = (index: number, y: number) =>
-  index * COLUMN_MS + (TRACK_HEIGHT - y) / PX_PER_MS;
+/** What a column shows: `start` at its bottom, `end` at its top. */
+export type ColumnTime = Pick<ChartColumn, 'end' | 'height' | 'start'>;
+/** y of a time in a column (time runs upwards). */
+export const yAt = ({ end, height, start }: ColumnTime, time: number) =>
+  height - ((time - start) / (end - start)) * height;
+/** The time at a y in a column. */
+export const timeAtY = ({ end, height, start }: ColumnTime, y: number) =>
+  start + (1 - y / height) * (end - start);
+/** The index of the column that shows a time, the nearest one outside. */
+export function columnAt(columns: ColumnTime[], time: number) {
+  const { end, start } = columns[0]!;
+  const index = Math.floor((time - start) / (end - start));
+  return Math.min(columns.length - 1, Math.max(0, index));
+}
 
 /**
  * Which toggles have something to show in this chart. The toggles above the
@@ -470,20 +477,25 @@ const tagShown = (tag: ChartTag, show: ChartShow) =>
         ? show.signature
         : show.speed;
 
-/** Lays out every column: measure labels, tags in lanes, widths. */
+/**
+ * Lays out every column: measure labels, tags in lanes, widths. Taller columns
+ * have more space between the notes.
+ */
 export function chartColumns(
   model: ChartModel,
   show: ChartShow,
+  height = TRACK_HEIGHT,
 ): ChartColumn[] {
   const hasSpeedBar = show.speed && model.speedChanges > 0;
   const tagX = hasSpeedBar ? SPEED_X + SPEED_WIDTH + 4 : TRACK_WIDTH + 4;
-  return Array.from({ length: model.columns }, (_, index) => {
+  const length = Math.max(1, Math.ceil((model.lastNote + 1) / COLUMN_MS));
+  return Array.from({ length }, (_, index) => {
     const start = index * COLUMN_MS;
     const end = start + COLUMN_MS;
     const measureLabels: ChartColumn['measureLabels'] = [];
     model.measures.forEach((time, i) => {
       if (time < start || time >= end) return;
-      const y = yAt(index, time);
+      const y = yAt({ end, height, start }, time);
       const last = measureLabels.at(-1);
       if (last && last.y - y < 14) return;
       measureLabels.push({ number: i + 1, y });
@@ -492,9 +504,9 @@ export function chartColumns(
     const laneTops: number[] = [];
     for (const tag of model.tags) {
       if (tag.time < start || tag.time >= end || !tagShown(tag, show)) continue;
-      const y = yAt(index, tag.time);
+      const y = yAt({ end, height, start }, tag.time);
       const length = tagLength(tag.text);
-      const top = Math.min(TRACK_HEIGHT - length, Math.max(0, y - length / 2));
+      const top = Math.min(height - length, Math.max(0, y - length / 2));
       let lane = laneTops.findIndex((laneTop) => top + length + 2 <= laneTop);
       if (lane < 0) lane = laneTops.length;
       laneTops[lane] = top;
@@ -509,6 +521,7 @@ export function chartColumns(
     return {
       end,
       hasSpeedBar,
+      height,
       index,
       lanes,
       measureLabels,
@@ -527,11 +540,13 @@ const ease = (kind: Ease, u: number) =>
 const STEPS = 12;
 
 /** The outline of a hold or ghost path in one column. */
-export function pathPolygon(points: PathPoint[], index: number): string {
+export function pathPolygon(points: PathPoint[], column: ColumnTime): string {
+  // A stretched curve gets more points, so it stays round.
+  const curve = Math.ceil(STEPS * Math.max(1, column.height / TRACK_HEIGHT));
   const left: string[] = [];
   const right: string[] = [];
   const add = (time: number, lane: number, width: number) => {
-    const y = r1(yAt(index, time));
+    const y = r1(yAt(column, time));
     left.push(`${r1(lane * LANE_WIDTH + 0.5)},${y}`);
     right.push(`${r1((lane + width) * LANE_WIDTH - 0.5)},${y}`);
   };
@@ -541,7 +556,7 @@ export function pathPolygon(points: PathPoint[], index: number): string {
       if (i === 0) add(from.time, from.lane, from.width);
       return;
     }
-    const steps = from.ease === 0 ? 1 : STEPS;
+    const steps = from.ease === 0 ? 1 : curve;
     for (let step = i === 0 ? 0 : 1; step <= steps; step++) {
       const u = step / steps;
       const e = ease(from.ease, u);
@@ -564,15 +579,15 @@ export function trackSvg(
   column: ChartColumn,
   show: ChartShow,
 ): string {
-  const { end, index, start } = column;
+  const { end, start } = column;
   const out: string[] = [];
   for (let x = 16; x < TRACK_WIDTH; x += 16)
     out.push(
-      `<line x1="${x}" y1="0" x2="${x}" y2="${TRACK_HEIGHT}" stroke="${chartColors.laneLine}"/>`,
+      `<line x1="${x}" y1="0" x2="${x}" y2="${column.height}" stroke="${chartColors.laneLine}"/>`,
     );
   for (const time of model.measures) {
     if (time < start || time > end) continue;
-    const y = r1(yAt(index, time));
+    const y = r1(yAt(column, time));
     out.push(
       `<line x1="0" y1="${y}" x2="${TRACK_WIDTH}" y2="${y}" stroke="${chartColors.measureLine}"/>`,
     );
@@ -586,8 +601,8 @@ export function trackSvg(
           : null;
     if (!kind || !show[kind] || !inColumn(start, end, span.start, span.end))
       continue;
-    const top = r1(yAt(index, span.end));
-    const height = r1(yAt(index, span.start) - top);
+    const top = r1(yAt(column, span.end));
+    const height = r1(yAt(column, span.start) - top);
     out.push(
       `<rect x="0" y="${top}" width="${TRACK_WIDTH}" height="${height}" fill="${chartColors.speed}" fill-opacity="${kind === 'stop' ? '.28' : '.13'}"/>`,
     );
@@ -598,7 +613,7 @@ export function trackSvg(
       const last = ghost.points.at(-1)!.time;
       if (!inColumn(start, end, first, last)) continue;
       out.push(
-        `<polygon points="${pathPolygon(ghost.points, index)}" fill="${ghost.color}" fill-opacity=".2" stroke="${ghost.color}" stroke-opacity=".5" stroke-width="1"/>`,
+        `<polygon points="${pathPolygon(ghost.points, column)}" fill="${ghost.color}" fill-opacity=".2" stroke="${ghost.color}" stroke-opacity=".5" stroke-width="1"/>`,
       );
     }
   for (const hold of model.holds) {
@@ -608,13 +623,13 @@ export function trackSvg(
     if (!inColumn(start, end, first, last)) continue;
     const color = hold.gold ? chartColors.gold : chartColors.hold;
     out.push(
-      `<polygon points="${pathPolygon(hold.points, index)}" fill="${color}" fill-opacity=".32" stroke="${color}" stroke-opacity=".55" stroke-width="1"/>`,
+      `<polygon points="${pathPolygon(hold.points, column)}" fill="${color}" fill-opacity=".32" stroke="${color}" stroke-opacity=".55" stroke-width="1"/>`,
     );
   }
   for (const note of model.notes) {
-    if (note.time < start - 100 || note.time > end + 100) continue;
+    if (note.time < start - 200 || note.time > end + 200) continue;
     if (!show[noteToggle(note)]) continue;
-    const y = yAt(index, note.time);
+    const y = yAt(column, note.time);
     const x = note.lane * LANE_WIDTH + 0.5;
     const width = note.width * LANE_WIDTH - 1;
     if (note.kind === 'holdRelay') {
@@ -644,7 +659,7 @@ export function trackSvg(
     }
   }
   const line = (time: number, color: string) => {
-    const y = r1(yAt(index, time));
+    const y = r1(yAt(column, time));
     out.push(
       `<line x1="0" y1="${y}" x2="${TRACK_WIDTH}" y2="${y}" stroke="${color}" stroke-width="1.5" stroke-opacity=".6"/>`,
     );
@@ -662,12 +677,12 @@ export function trackSvg(
 
 /** The speed bar right of the track: blue width = multiplier, 8px = ×1. */
 export function speedBarSvg(model: ChartModel, column: ChartColumn): string {
-  const { end, index, start } = column;
+  const { end, start } = column;
   const out: string[] = [];
   for (const span of model.speed) {
     if (span.end <= start || span.start >= end) continue;
-    const top = r1(Math.max(0, yAt(index, span.end)));
-    const bottom = r1(Math.min(TRACK_HEIGHT, yAt(index, span.start)));
+    const top = r1(Math.max(0, yAt(column, span.end)));
+    const bottom = r1(Math.min(column.height, yAt(column, span.start)));
     if (bottom <= top) continue;
     const fast = span.multiplier > 2;
     const width = fast ? SPEED_WIDTH : r1(span.multiplier * 8);
@@ -682,7 +697,7 @@ export function speedBarSvg(model: ChartModel, column: ChartColumn): string {
     [12, '1a'],
   ] as const)
     out.push(
-      `<line x1="${x}" y1="0" x2="${x}" y2="${TRACK_HEIGHT}" stroke="#ffffff${alpha}" stroke-width="1"/>`,
+      `<line x1="${x}" y1="0" x2="${x}" y2="${column.height}" stroke="#ffffff${alpha}" stroke-width="1"/>`,
     );
   return out.join('');
 }
@@ -711,37 +726,37 @@ export function columnSvg(
   clock: (ms: number) => string,
 ): string {
   const { end, index, start } = column;
-  const height = TRACK_HEIGHT + 20;
+  const height = column.height + 20;
   const out: string[] = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${column.width}" height="${height}" viewBox="0 0 ${column.width} ${height}" font-family="'Noto Sans','Noto Sans TC','Noto Sans JP',system-ui,sans-serif">`,
-    `<defs><clipPath id="c${index}"><rect width="${TRACK_WIDTH}" height="${TRACK_HEIGHT}" rx="6"/></clipPath></defs>`,
+    `<defs><clipPath id="c${index}"><rect width="${TRACK_WIDTH}" height="${column.height}" rx="6"/></clipPath></defs>`,
   ];
   // Fever strips left of the track.
   for (const fever of model.fevers) {
     if (!show[fever.kind] || fever.end <= start || fever.start >= end) continue;
-    const top = r1(Math.max(0, yAt(index, fever.end)));
-    const bottom = r1(Math.min(TRACK_HEIGHT, yAt(index, fever.start)));
+    const top = r1(Math.max(0, yAt(column, fever.end)));
+    const bottom = r1(Math.min(column.height, yAt(column, fever.start)));
     out.push(
       `<rect x="${COLUMN_INSET - 6}" y="${top}" width="4" height="${r1(bottom - top)}" rx="2" fill="${chartColors[fever.kind]}"/>`,
     );
   }
   out.push(
     `<g transform="translate(${COLUMN_INSET} 0)">`,
-    `<rect width="${TRACK_WIDTH}" height="${TRACK_HEIGHT}" rx="6" fill="${options.trackFill}"${options.trackBorder ? ` stroke="${options.trackBorder}"` : ''}/>`,
+    `<rect width="${TRACK_WIDTH}" height="${column.height}" rx="6" fill="${options.trackFill}"${options.trackBorder ? ` stroke="${options.trackBorder}"` : ''}/>`,
     `<g clip-path="url(#c${index})">${trackSvg(model, column, show)}</g>`,
   );
   if (options.trackBorder)
     out.push(
-      `<rect x=".5" y=".5" width="${TRACK_WIDTH - 1}" height="${TRACK_HEIGHT - 1}" rx="5.5" fill="none" stroke="${options.trackBorder}"/>`,
+      `<rect x=".5" y=".5" width="${TRACK_WIDTH - 1}" height="${column.height - 1}" rx="5.5" fill="none" stroke="${options.trackBorder}"/>`,
     );
   if (column.hasSpeedBar) {
     out.push(
-      `<svg x="${SPEED_X}" y="0" width="${SPEED_WIDTH}" height="${TRACK_HEIGHT}" overflow="hidden"><rect width="${SPEED_WIDTH}" height="${TRACK_HEIGHT}" rx="3" fill="${options.trackFill}"/>${speedBarSvg(model, column)}</svg>`,
+      `<svg x="${SPEED_X}" y="0" width="${SPEED_WIDTH}" height="${column.height}" overflow="hidden"><rect width="${SPEED_WIDTH}" height="${column.height}" rx="3" fill="${options.trackFill}"/>${speedBarSvg(model, column)}</svg>`,
     );
     for (const tag of column.tags) {
       if (!tag.range) continue;
-      const top = r1(Math.max(0, yAt(index, tag.range[1])));
-      const bottom = r1(Math.min(TRACK_HEIGHT, yAt(index, tag.range[0])));
+      const top = r1(Math.max(0, yAt(column, tag.range[1])));
+      const bottom = r1(Math.min(column.height, yAt(column, tag.range[0])));
       out.push(
         `<rect x="${SPEED_X + SPEED_WIDTH + 1}" y="${top}" width="2" height="${Math.max(1, r1(bottom - top))}" rx="1" fill="${chartColors.speed}"/>`,
       );
@@ -762,7 +777,7 @@ export function columnSvg(
       `<text x="-9" y="${r1(Math.max(11, label.y - 3))}" text-anchor="end" font-size="11" font-weight="700" fill="${options.labelColor}" style="font-variant-numeric:tabular-nums">${label.number}</text>`,
     );
   out.push(
-    `<text x="0" y="${TRACK_HEIGHT + 17}" font-size="11" fill="${options.labelColor}" style="font-variant-numeric:tabular-nums">${clock(start)}</text>`,
+    `<text x="0" y="${column.height + 17}" font-size="11" fill="${options.labelColor}" style="font-variant-numeric:tabular-nums">${clock(start)}</text>`,
     '</g></svg>',
   );
   return out.join('');

@@ -7,6 +7,7 @@ import {
   chartPresence,
   parseChartShow,
   showAll,
+  TRACK_HEIGHT,
 } from '~/utils/chart-layout';
 import { useAssetUrl } from '~/utils/game-assets';
 import {
@@ -71,8 +72,12 @@ const model = computed(() => (chart.value ? chartModel(chart.value) : null));
 const present = computed(() =>
   model.value ? chartPresence(model.value) : null,
 );
+/** Kept while the difficulty changes; a new visit starts at 100%. */
+const zoom = ref(1);
 const columns = computed(() =>
-  model.value ? chartColumns(model.value, show.value) : [],
+  model.value
+    ? chartColumns(model.value, show.value, TRACK_HEIGHT * zoom.value)
+    : [],
 );
 const level = computed(() => props.music.difficulties[difficulty.value].level);
 const total = computed(() =>
@@ -244,8 +249,10 @@ const follow = ref(true);
 const hover = ref<null | number>(null);
 const view = ref<[number, number]>([0, 0]);
 const track = ref<null | {
+  resetZoom: () => void;
   scrollToTime: (time: number) => void;
   showPlayhead: () => void;
+  zoomBy: (direction: -1 | 1) => void;
 }>(null);
 const bar = ref<null | { $el: HTMLElement }>(null);
 /** Dragging in the strip looks elsewhere, so the following ends. */
@@ -404,9 +411,15 @@ watch(difficulty, () => {
       </div>
       <span class="sk music-chart__sk-bar" aria-hidden="true" />
     </div>
-    <template v-else>
+    <div v-else class="music-chart__chart">
+      <MusicChartZoom
+        :zoom="zoom"
+        @step="track?.zoomBy($event)"
+        @reset="track?.resetZoom()"
+      />
       <MusicChartTrack
         ref="track"
+        v-model:zoom="zoom"
         :label="
           tc('chart.aria', {
             combo: music.difficulties[difficulty].notes,
@@ -428,7 +441,7 @@ watch(difficulty, () => {
         @user-scroll="follow = false"
         @view="view = $event"
       />
-    </template>
+    </div>
 
     <MusicChartPlayer
       v-if="src"
@@ -492,6 +505,12 @@ watch(difficulty, () => {
 .music-chart.is-pinned::after {
   content: '';
   height: calc(50dvh - 10px);
+}
+.music-chart__chart {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .music-chart__head {
   display: flex;
