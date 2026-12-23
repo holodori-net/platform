@@ -239,6 +239,7 @@ function playChorus(song: MusicItem) {
             v-if="row.jacket"
             :src="row.jacket"
             alt=""
+            class="pic pic--icon"
             width="52"
             height="52"
             loading="lazy"
@@ -266,16 +267,14 @@ function playChorus(song: MusicItem) {
         >
         <span v-if="row.partners" class="tracks__with" :lang="lang">
           <span class="tracks__avatars" aria-hidden="true">
-            <span
+            <MemberFace
               v-for="avatar in row.partners.avatars"
               :key="avatar.id"
               class="tracks__avatar"
-              :style="{
-                backgroundColor: avatar.color ?? undefined,
-                backgroundImage: avatar.icon
-                  ? `url(${avatar.icon})`
-                  : undefined,
-              }"
+              :color="avatar.color"
+              :icon="avatar.icon"
+              name=""
+              :size="18"
             />
           </span>
           <span class="tracks__names">{{
@@ -503,10 +502,6 @@ function playChorus(song: MusicItem) {
   flex: none;
 }
 .tracks__avatar {
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--surface-sunken) center / cover no-repeat;
   box-shadow: 0 0 0 2px var(--surface);
 }
 .tracks__avatar + .tracks__avatar {

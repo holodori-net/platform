@@ -10,6 +10,7 @@ const zhTW = {
   navLoading: '頁面載入中',
   offline: '目前離線。連線恢復後自動更新。',
   'offline.dated': '目前離線，顯示的是 {date} 的資料。連線恢復後自動更新。',
+  pictureLoading: '圖片載入中…',
   update: '有新版本',
   'update.later': '稍後',
   'update.reload': '重新整理',
@@ -27,6 +28,7 @@ const ja: Record<AppMessageKey, string> = {
   offline: 'オフラインです。接続が戻ると自動で更新します。',
   'offline.dated':
     'オフラインです。{date} 時点のデータを表示しています。接続が戻ると自動で更新します。',
+  pictureLoading: '画像を読み込み中…',
   update: '新しいバージョンがあります',
   'update.later': 'あとで',
   'update.reload': '再読み込み',
@@ -42,6 +44,7 @@ const en: Record<AppMessageKey, string> = {
   offline: 'You are offline. This updates by itself once you are back online.',
   'offline.dated':
     'You are offline and seeing the data of {date}. This updates by itself once you are back online.',
+  pictureLoading: 'Loading the image…',
   update: 'A new version is available',
   'update.later': 'Later',
   'update.reload': 'Reload',

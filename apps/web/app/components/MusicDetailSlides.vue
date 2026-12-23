@@ -301,6 +301,7 @@ function onViewerKey(event: KeyboardEvent) {
           v-if="slide.thumbnail"
           :src="slide.thumbnail"
           alt=""
+          class="pic pic--icon"
           loading="lazy"
           width="104"
           height="58"
@@ -626,6 +627,9 @@ function onViewerKey(event: KeyboardEvent) {
   border-radius: 8px;
   object-fit: cover;
   opacity: 0.78;
+}
+html[data-pictures] .slides__thumb img:not([data-loaded]) {
+  opacity: 1;
 }
 .slides__thumb[aria-current='true'] {
   box-shadow:

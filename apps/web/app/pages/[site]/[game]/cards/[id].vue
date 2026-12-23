@@ -351,7 +351,7 @@ const voices = computed(() => {
                 v-img-error="() => (attrBroken = true)"
                 :src="gameIcons.attribute(card.attributeType)!"
                 alt=""
-                class="card-detail__attr-icon"
+                class="card-detail__attr-icon pic pic--disc"
                 width="22"
                 height="22"
               />{{ t(`attr.${card.attributeType}` as MessageKey) }}</span
@@ -412,7 +412,7 @@ const voices = computed(() => {
                 v-if="costumeImage"
                 :src="costumeImage"
                 alt=""
-                class="card-detail__costume"
+                class="card-detail__costume pic pic--icon"
                 width="112"
                 height="112"
                 loading="lazy"

@@ -201,13 +201,15 @@ onBeforeUnmount(() => {
       @error="videoFailed = true"
       @click="toggle"
     />
-    <img
-      v-else-if="poster"
-      :src="poster"
-      :alt="label"
-      class="movie__poster"
-      :class="{ 'movie__poster--dim': started }"
-    />
+    <template v-else-if="poster">
+      <img
+        :src="poster"
+        :alt="label"
+        class="movie__poster pic pic--icon"
+        :class="{ 'movie__poster--dim': started }"
+      />
+      <PictureNote v-if="!started" class="movie__note" />
+    </template>
     <template v-if="!started">
       <button
         type="button"
@@ -350,6 +352,14 @@ onBeforeUnmount(() => {
 }
 .movie__poster--dim {
   opacity: 0.85;
+}
+/* The hint and the failure sign are not dimmed on the black. */
+html[data-pictures] .movie__poster:not([data-loaded]) {
+  opacity: 1;
+}
+/* Below the play button. */
+.movie .movie__note {
+  top: 110px;
 }
 .movie__big {
   position: absolute;

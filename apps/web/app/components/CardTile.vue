@@ -95,7 +95,7 @@ const format = (value: number) => value.toLocaleString('en-US');
         :loading="priority ? 'eager' : 'lazy'"
         :fetchpriority="priority === 'high' ? 'high' : undefined"
         decoding="async"
-        class="card-tile__image"
+        class="card-tile__image pic"
         width="640"
         height="360"
       />

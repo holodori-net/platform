@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ExternalLink } from '@lucide/vue';
+import { ExternalLink, ImageOff } from '@lucide/vue';
 
 import type { MusicItem } from '~/utils/music';
 import type { MusicMessageKey } from '@holodori/og/music-messages';
@@ -150,11 +150,13 @@ const rightRows = computed<Row[]>(() => [
           v-img-error="() => (jacketBroken = true)"
           :src="jacket"
           :alt="d('jacket.alt', { title: music.title })"
-          class="music-hero__jacket"
+          class="music-hero__jacket pic"
           width="640"
           height="640"
       /></a>
-      <div v-else class="music-hero__jacket music-hero__jacket--empty" />
+      <div v-else class="music-hero__jacket music-hero__jacket--empty">
+        <ImageOff :size="28" aria-hidden="true" />
+      </div>
       <MusicDetailChorus
         v-if="audio && music.chorus"
         :audio="audio"
@@ -177,13 +179,11 @@ const rightRows = computed<Row[]>(() => [
           :to="path(`/members/${singer.id}`)"
           class="music-hero__singer"
           :lang="lang"
-          ><span
-            class="music-hero__avatar"
-            aria-hidden="true"
-            :style="{
-              backgroundColor: singer.color ?? undefined,
-              backgroundImage: singer.icon ? `url(${singer.icon})` : undefined,
-            }"
+          ><MemberFace
+            :color="singer.color"
+            :icon="singer.icon"
+            :name="singer.name"
+            :size="28"
           />{{ singer.name }}</NuxtLink
         >
       </div>
@@ -269,6 +269,11 @@ const rightRows = computed<Row[]>(() => [
     0 1px 2px #0000000f,
     0 8px 24px #2a161a24;
 }
+.music-hero__jacket--empty {
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}
 .music-hero__main {
   display: flex;
   flex-direction: column;
@@ -326,13 +331,6 @@ const rightRows = computed<Row[]>(() => [
 .music-hero__singer:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-}
-.music-hero__avatar {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--surface-sunken) center / cover no-repeat;
 }
 .music-hero__tags {
   display: flex;

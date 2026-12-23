@@ -31,12 +31,13 @@ const links = computed(() => [
       <NuxtLink :to="path('/')" class="site-brand">
         <img
           v-if="!logoBroken"
+          :key="icons.logo"
           v-img-error="() => (logoBroken = true)"
           :src="icons.logo"
           alt=""
           width="32"
           height="32"
-          class="site-brand__logo"
+          class="site-brand__logo pic"
         /><span>holodori<i>-net</i></span>
       </NuxtLink>
       <nav :aria-label="t('nav.main')" class="site-nav">

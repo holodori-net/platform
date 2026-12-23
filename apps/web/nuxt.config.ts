@@ -3,6 +3,8 @@ import { readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { pictureScript } from './app/utils/picture-state';
+
 /** The site's web fonts (Google Fonts). */
 const fontStylesheet =
   'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400..700&family=Noto+Sans+JP:wght@400..700&family=Noto+Sans+TC:wght@400..700&display=swap';
@@ -48,6 +50,8 @@ export default defineNuxtConfig({
         { content: 'width=device-width, initial-scale=1', name: 'viewport' },
       ],
       script: [
+        // Before any picture of the page, for their loading hints.
+        { innerHTML: pictureScript, tagPosition: 'head' },
         {
           // A stylesheet added by a script does not block rendering. The
           // link is not a head tag of the app, so hydration leaves it alone.

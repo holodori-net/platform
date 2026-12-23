@@ -93,12 +93,6 @@ const singers = computed(() => {
     text: named ? names : (props.song.singer ?? names),
   };
 });
-const avatarStyle = (member: MusicTileMember) => {
-  const url = asset(member.icon);
-  return {
-    background: `${member.color ?? 'var(--surface-sunken)'} ${url ? `url(${url})` : ''} center / cover no-repeat`,
-  };
-};
 const bpm = computed(() => formatBpm(props.song.bpm));
 
 const effLabels: Record<EfficiencyKey, Parameters<typeof text>[0]> = {
@@ -197,6 +191,7 @@ const copyright = computed(() =>
           v-img-error="() => (broken = true)"
           :src="jacket"
           :alt="props.song.title"
+          class="pic"
           :loading="props.priority ? 'eager' : 'lazy'"
           :fetchpriority="props.priority === 'high' ? 'high' : undefined"
           width="640"
@@ -227,12 +222,14 @@ const copyright = computed(() =>
         }}</span>
         <span class="music-tile__singer">
           <span v-if="singers.avatars.length" class="music-tile__avatars">
-            <span
+            <MemberFace
               v-for="member in singers.avatars"
               :key="member.id"
               class="music-tile__avatar"
-              :style="avatarStyle(member)"
-              aria-hidden="true"
+              :color="member.color"
+              :icon="asset(member.icon)"
+              :name="member.name"
+              :size="20"
             />
           </span>
           <span class="music-tile__clamp"
@@ -454,11 +451,6 @@ html[data-theme$='dark'] .music-tile--playing .music-tile__title {
   display: inline-flex;
 }
 .music-tile__avatar {
-  flex: none;
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
   box-shadow: 0 0 0 2px var(--canvas);
 }
 .music-tile__avatar + .music-tile__avatar {

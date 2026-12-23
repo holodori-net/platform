@@ -34,7 +34,7 @@ function onBroken() {
     class="member-picture"
     :class="[
       `member-picture--${picture.shape}`,
-      { 'member-picture--full': full },
+      { 'member-picture--full': full, 'pic-group': item },
     ]"
   >
     <ImageOff v-if="broken || !src" :size="28" aria-hidden="true" />
@@ -44,6 +44,7 @@ function onBroken() {
         v-img-error="onBroken"
         :src="src"
         alt=""
+        :class="{ pic: !item }"
         :loading="full ? 'eager' : 'lazy'"
         :decoding="full ? 'sync' : 'async'"
         draggable="false"
@@ -58,6 +59,7 @@ function onBroken() {
         :decoding="full ? 'sync' : 'async'"
         draggable="false"
       />
+      <PictureNote v-if="picture.shape === 'art' || picture.shape === 'wide'" />
     </template>
   </span>
 </template>
@@ -133,12 +135,12 @@ function onBroken() {
   transform: translateY(-50%);
   object-fit: contain;
 }
-/* White on black: the black goes away on the page. */
-.member-picture--tap img {
+/* White on black: the black goes away on the page, once it is there. */
+.member-picture--tap img[data-loaded] {
   filter: invert(1);
   mix-blend-mode: multiply;
 }
-html[data-theme$='dark'] .member-picture--tap img {
+html[data-theme$='dark'] .member-picture--tap img[data-loaded] {
   filter: none;
   mix-blend-mode: screen;
 }

@@ -334,8 +334,7 @@ const memberById = computed(
 const art = (card: CardItem) => asset(card.images?.thumbnail);
 function avatar(card: CardItem) {
   const member = memberById.value.get(card.characterId);
-  const url = asset(member?.images?.icon);
-  return url ? { backgroundImage: `url(${url})` } : undefined;
+  return asset(member?.images?.icon);
 }
 const uid = useId();
 
@@ -636,6 +635,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
                     v-if="art(card)"
                     :src="art(card)!"
                     alt=""
+                    class="pic pic--icon"
                     loading="lazy"
                     decoding="async"
                     width="640"
@@ -671,11 +671,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
                   >{{ card.name }}</NuxtLink
                 >
                 <span class="compare-card__member">
-                  <span
-                    class="avatar"
-                    :style="avatar(card)"
-                    aria-hidden="true"
-                  />
+                  <MemberFace class="avatar" :icon="avatar(card)" name="" />
                   <span :lang="gameLanguageTags[game]">{{
                     card.characterName
                   }}</span>

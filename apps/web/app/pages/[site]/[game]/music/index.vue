@@ -337,11 +337,7 @@ function toggleGroup(ids: string[]) {
   else for (const id of ids) set.add(id);
   update({ chr: [...set] });
 }
-const avatar = (id: string) => {
-  const member = memberById.value.get(id);
-  const url = asset(member?.images?.icon);
-  return url ? { backgroundImage: `url(${url})` } : undefined;
-};
+const avatar = (id: string) => asset(memberById.value.get(id)?.images?.icon);
 
 // --- Chips, clearing and the empty state ---
 const filterChips = computed(() => [
@@ -512,12 +508,12 @@ const sortValue = computed(() =>
           >
             <template #prefix>
               <span v-if="filters.chr.length" class="avatar-stack">
-                <span
+                <MemberFace
                   v-for="id in filters.chr.slice(0, 3)"
                   :key="id"
                   class="avatar"
-                  :style="avatar(id)"
-                  aria-hidden="true"
+                  :icon="avatar(id)"
+                  name=""
                 />
               </span>
             </template>
@@ -534,7 +530,7 @@ const sortValue = computed(() =>
                   "
                   @click="toggle('chr', id)"
                 >
-                  <span class="avatar" :style="avatar(id)" aria-hidden="true" />
+                  <MemberFace class="avatar" :icon="avatar(id)" name="" />
                   <span :lang="gameLanguageTags[game]">{{
                     memberById.get(id)?.name
                   }}</span>
@@ -581,7 +577,7 @@ const sortValue = computed(() =>
                   :disabled="!memberCounts.get(id)"
                   @toggle="toggle('chr', id)"
                 >
-                  <span class="avatar" :style="avatar(id)" aria-hidden="true" />
+                  <MemberFace class="avatar" :icon="avatar(id)" name="" />
                   <span
                     class="filter-option__name"
                     :lang="gameLanguageTags[game]"

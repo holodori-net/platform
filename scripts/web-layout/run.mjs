@@ -507,7 +507,7 @@ const scenarios = [
         page
           .locator('.home-hero__charm')
           .evaluateAll((all) => all.map((img) => img.getAttribute('src')));
-      const shown = page.locator('.home-hero__charm.is-loaded:visible');
+      const shown = page.locator('.home-hero__charm[data-loaded]:visible');
       const settle = async (/** @type {number} */ count) => {
         await shown.nth(count - 1).waitFor();
         await page.waitForTimeout(300);
@@ -522,7 +522,9 @@ const scenarios = [
       const first = await drawn();
       if (new Set(first).size !== 6)
         throw new Error(`drew ${new Set(first).size} different charms, not 6`);
-      const loaded = await page.locator('.home-hero__charm.is-loaded').count();
+      const loaded = await page
+        .locator('.home-hero__charm[data-loaded]')
+        .count();
       if (loaded !== wanted)
         throw new Error(`${loaded} charms were downloaded, ${wanted} show`);
 
@@ -575,7 +577,7 @@ const scenarios = [
         page
           .locator('.home-hero__charm')
           .evaluateAll((all) => all.map((img) => img.getAttribute('src')));
-      await page.locator('.home-hero__charm.is-loaded').first().waitFor();
+      await page.locator('.home-hero__charm[data-loaded]').first().waitFor();
       const before = await drawn();
       if (before.length !== 6) throw new Error('the charms do not show');
       await page.unroute(homeData);
@@ -597,7 +599,10 @@ const scenarios = [
           await intercept(page, /\/api\/v1\/home\?/, 'abort');
           await clientGo(page, '/zh-TW/cht');
           await page.locator('.error-state h2').waitFor();
-          await page.locator('.home-hero__charm.is-loaded').first().waitFor();
+          await page
+            .locator('.home-hero__charm[data-loaded]')
+            .first()
+            .waitFor();
           await page.waitForTimeout(300);
         },
         expect: [
@@ -2187,6 +2192,68 @@ const partsScenarios = [
     },
     name: 'parts-images-error',
     path: '/zh-TW/cht/about',
+  },
+  {
+    // Pictures held back show their hints, which go as the pictures come.
+    act: async (page) => {
+      const held = [];
+      await page.route(/assets\.invalid/, (route) => void held.push(route));
+      await page.reload();
+      const hinted = () =>
+        page.evaluate(
+          () =>
+            [...document.querySelectorAll('.members-group__link img')].filter(
+              (img) =>
+                getComputedStyle(img).backgroundImage.includes('gradient'),
+            ).length,
+        );
+      await page.waitForTimeout(600);
+      if (!(await hinted())) throw new Error('waiting pictures show no hint');
+      await page.unroute(/assets\.invalid/);
+      await Promise.all(held.map((route) => route.fallback()));
+      await page.waitForTimeout(600);
+      const left = await hinted();
+      if (left) throw new Error(`${left} pictures kept their hint`);
+    },
+    name: 'parts-pictures-waiting',
+    path: '/zh-TW/cht/members',
+  },
+  {
+    // Pictures that are there while the page's scripts are busy, as cached
+    // ones are, never show a hint.
+    act: async (page) => {
+      await page.addInitScript(() => {
+        // The pictures that were there already as their hint first showed.
+        window.hintedPictures = [];
+        const seen = new Set();
+        const look = () => {
+          for (const img of document.querySelectorAll('img.pic')) {
+            if (
+              seen.has(img) ||
+              !getComputedStyle(img).backgroundImage.includes('gradient')
+            )
+              continue;
+            seen.add(img);
+            if (img.complete) window.hintedPictures.push(img.src);
+          }
+          requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+        addEventListener('DOMContentLoaded', () => {
+          const until = performance.now() + 1200;
+          while (performance.now() < until);
+        });
+      });
+      await page.reload();
+      await page.waitForTimeout(500);
+      const hinted = await page.evaluate(() => [
+        ...new Set(window.hintedPictures),
+      ]);
+      if (hinted.length)
+        throw new Error(`a hint flashed on ${hinted.join(', ')}`);
+    },
+    name: 'parts-pictures-cached',
+    path: '/zh-TW/cht/members',
   },
   {
     act: async (page) => {
