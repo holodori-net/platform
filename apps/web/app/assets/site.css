@@ -73,10 +73,6 @@ html {
      just the space. */
   text-autospace: normal;
 }
-/* The browser's own style turns it off inside a select. */
-select {
-  text-autospace: inherit;
-}
 html[data-theme$='dark'] {
   color-scheme: dark;
 }
