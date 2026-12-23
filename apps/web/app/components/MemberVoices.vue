@@ -108,7 +108,7 @@ const time = computed(() => ({
 
 <style scoped>
 .member-voices {
-  --voice-name: 112px;
+  --voice-name: 116px;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
