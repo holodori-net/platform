@@ -18,29 +18,30 @@ const appVersion = useRuntimeConfig().public.appVersion.slice(0, 7);
       </div>
       <div class="site-footer__links">
         <NuxtLink :to="path('/about')">{{ t('footer.about') }}</NuxtLink>
-        <NuxtLink :to="path('/changelog')">{{
-          t('footer.changelog')
-        }}</NuxtLink>
         <NuxtLink :to="path('/privacy')">{{ t('footer.privacy') }}</NuxtLink>
         <NuxtLink :to="path('/terms')">{{ t('footer.terms') }}</NuxtLink>
       </div>
       <div class="site-footer__version">
-        <template v-if="meta"
-          ><NuxtLink :to="path('/changelog')"
-            >{{ t('footer.dataVersion') }}
-            {{ meta.masterVersion.slice(0, 7) }}</NuxtLink
-          >
-          · </template
-        >App {{ appVersion }}
+        <!-- The footer's only way to the changelog: it stays without a version. -->
+        <NuxtLink :to="path('/changelog')" :title="t('footer.changelog')"
+          >{{ t('footer.dataVersion')
+          }}{{ meta ? ` ${meta.masterVersion.slice(0, 7)}` : '' }}</NuxtLink
+        >
+        · <span class="site-footer__app">App {{ appVersion }}</span>
       </div>
     </div>
   </footer>
 </template>
 
 <style scoped>
-/* The data version reads as a caption that happens to lead somewhere. */
+/* The data version reads as a caption; the underline tells it is a link. */
 .site-footer__version a {
   color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-footer__app {
+  white-space: nowrap;
 }
 @media (hover: hover) {
   .site-footer__version a:hover {

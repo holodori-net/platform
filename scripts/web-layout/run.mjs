@@ -1251,7 +1251,7 @@ const scenarios = [
     expect: [
       { selector: '.about-toc a[aria-current]', what: 'current section' },
       {
-        selector: '.site-footer a[href$="/changelog"]',
+        selector: '.site-footer__version a[href$="/changelog"]',
         what: 'footer link to the changelog',
       },
     ],
