@@ -4,6 +4,7 @@ import { LATEST_CACHE_TAG, log } from '@holodori/core';
 import {
   dataKeys,
   type GameLocale,
+  memberPageParts,
   type MemberThemeTokens,
   renderThemeCss,
 } from '@holodori/game-data';
@@ -394,6 +395,27 @@ export function createApp({ revision, store }: AppOptions) {
         nextCursor: next < versions.length ? String(next) : null,
         versions: page,
       });
+    });
+  // The parts of a playable member's page. A version of a format before 16 has
+  // none of them; `/members/:id` answers for every version.
+  for (const part of memberPageParts)
+    v1.get(`/members/:id/${part}`, async (c) => {
+      const locale = gameLocale(c);
+      const at = await version(c);
+      const id = c.req.param('id');
+      const body = /^chr-[A-Za-z0-9]+$/.test(id)
+        ? await store.file(
+            at.masterVersion,
+            dataKeys.memberPage(at.masterVersion, id, part),
+          )
+        : undefined;
+      if (!body)
+        throw new ApiError(
+          404,
+          'member_not_found',
+          `no ${part} of member: ${id}`,
+        );
+      return c.json({ ...at, ...(project(body, locale) as object) });
     });
 
   const app = new Hono();

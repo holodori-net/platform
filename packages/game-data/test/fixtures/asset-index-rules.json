@@ -21,6 +21,16 @@
       "pattern": "^img_cos_2d_thumb_(?<id>\\d{5}-[a-z0-9]+-\\d+-\\d+)$"
     },
     {
+      "name": "park-outfit",
+      "index": true,
+      "pattern": "^img_cos_sd_thumb_(?<id>\\d{5}-[a-z0-9]+-\\d+-\\d+)$"
+    },
+    {
+      "name": "sd-character",
+      "index": true,
+      "pattern": "^img_chr_icon_sd_(?<id>\\d{5})$"
+    },
+    {
       "name": "member-icon",
       "index": true,
       "pattern": "^img_chr_icon_(?<id>(normal|mini)_(\\d{5}|default))$"
@@ -33,7 +43,7 @@
     {
       "name": "member-key",
       "index": true,
-      "pattern": "^img_chr_key_(?<id>(wiring|ring|chain)_\\d{5})$"
+      "pattern": "^img_chr_key_(?<id>(band|wiring|ring|chain)_\\d{5})$"
     },
     {
       "name": "skill-icon",
@@ -117,6 +127,96 @@
       "name": "card-voice",
       "index": true,
       "pattern": "^(?<id>vo_(card_cmn|live_cmn_card|live_dial_card)_\\d{5}_\\d{5}-\\d+-[a-z0-9]+-\\d+-\\d+_(situation|potential-\\d{3}|start-card|skill-card|myself))\\.acb$"
+    },
+    {
+      "name": "member-art",
+      "index": true,
+      "pattern": "^img_chr_full_2d_(?<id>\\d{5})$"
+    },
+    {
+      "name": "member-room",
+      "index": true,
+      "pattern": "^img_chr_room_(?<id>\\d{5})$"
+    },
+    {
+      "name": "member-sticker",
+      "index": true,
+      "pattern": "^img_stamp_(?<id>chr-membership(?:-join)?-\\d{5}-\\d{2}(?:_lang-(?:chs|cht|eng|ind|kor))?)$"
+    },
+    {
+      "name": "member-emblem-small",
+      "index": true,
+      "pattern": "^img_emb_(?<id>s_chr-[a-z-]+-\\d{5}(?:-\\d+)?(?:_lang-(?:chs|cht|eng|ind|kor))?)$"
+    },
+    {
+      "name": "member-emblem-medium",
+      "index": true,
+      "pattern": "^img_emb_(?<id>m_(?:birthday-chr|chr-[a-z-]+)-\\d{5}(?:-\\d+)?(?:_lang-(?:chs|cht|eng|ind|kor))?)$"
+    },
+    {
+      "name": "member-emblem-large",
+      "index": true,
+      "pattern": "^img_emb_(?<id>l_chr-[a-z-]+-\\d{5}(?:-\\d+)?(?:_lang-(?:chs|cht|eng|ind|kor))?)$"
+    },
+    {
+      "name": "member-face",
+      "index": true,
+      "pattern": "^img_adv_wipe_2d_(?<id>\\d{5})$"
+    },
+    {
+      "name": "member-goods",
+      "index": true,
+      "pattern": "^img_(?<id>acc_shop_acc-\\d{3}-chr-\\d{5}|hair_shop_tophat-chr-\\d{5})$"
+    },
+    {
+      "name": "park-headwear-pack",
+      "index": true,
+      "pattern": "^img_hair_base_(?<id>\\d{5}-[a-z]+-\\d{4}-\\d{2})$"
+    },
+    {
+      "name": "park-headwear",
+      "index": true,
+      "pattern": "^img_hair_thumb_(?<id>\\d{5}-[a-z]+-\\d{4}-\\d{2})$"
+    },
+    {
+      "name": "live-skin-preview",
+      "index": true,
+      "pattern": "^img_live_skin_shop_thumb_(?<id>\\d{5})$"
+    },
+    {
+      "name": "live-skin-text",
+      "index": true,
+      "pattern": "^img_live_skin_(?<id>judge_\\d{5}-[a-z]+|combo_\\d{5})$"
+    },
+    {
+      "name": "live-skin-tap",
+      "index": true,
+      "pattern": "^img_live_skin_chr_(?<id>\\d{5}-\\d{2})$"
+    },
+    {
+      "name": "member-coin",
+      "index": true,
+      "pattern": "^img_item_thumb_character-coin-(?<id>\\d{5})$"
+    },
+    {
+      "name": "member-phone",
+      "index": true,
+      "pattern": "^img_chr_phone_(?<id>\\d{5})$"
+    },
+    {
+      "name": "member-birthday",
+      "index": true,
+      "pattern": "^img_(?<id>(?:banner_full|login_bg)_birthday-chr-\\d{5}-\\d{6}(?:_lang-(?:chs|cht|eng|ind|kor))?)$"
+    },
+    {
+      "name": "member-voice",
+      "index": true,
+      "pattern": "^(?<id>vo_(?:(?:sys|react|live_cmn_chr|park_call)_\\d{5}_(?!photobooth-countdown)[a-z0-9-]+|live_dial_chr_\\d{5}_(?:myself-\\d{3}|\\d{5}-to-\\d{5}(?:-\\d+)?)|live_dial_card_\\d{5}_\\d{5}-\\d+-[a-z0-9]+-\\d+-\\d+_\\d{5}-to-\\d{5}))\\.acb$"
+    },
+    {
+      "name": "member-bgm",
+      "index": true,
+      "pattern": "^(?<id>bgm_chr_profile_\\d{5})\\.acb$"
     }
   ]
 }

@@ -233,6 +233,20 @@ function silence(seconds) {
   return wav;
 }
 
+/**
+ * Answers every audio file with silence.
+ * @param {Page} page
+ * @param {number} seconds
+ */
+const playSilence = (page, seconds) =>
+  page.route(/\.(flac|m4a)$/, (route) =>
+    route.fulfill({
+      body: silence(seconds),
+      contentType: 'audio/wav',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    }),
+  );
+
 /** The growth of those cards, which the compare page reads from card details. */
 const compareGrowth = /** @type {Record<string, unknown>} */ (
   JSON.parse(await readFile(join(fixtures, 'growth-cht.json'), 'utf8'))
@@ -1172,14 +1186,8 @@ const scenarios = [
     // The long line played from its row: opened, with its progress, and the
     // button under the art in the same state. The Japanese is switched on.
     act: async (page) => {
-      await page.route('**/*.flac', (route) =>
-        route.fulfill({
-          body: silence(20),
-          contentType: 'audio/wav',
-          headers: { 'Access-Control-Allow-Origin': '*' },
-        }),
-      );
-      await page.locator('.voice-lines__switch').click();
+      await playSilence(page, 20);
+      await page.locator('.ja-switch').click();
       await page.locator('.voice-line__play').first().click();
       await page.locator('.voice-line--on .voice-line__time').waitFor();
       await page
@@ -1538,6 +1546,11 @@ const scenarios = [
       { selector: '.member-hero h1', what: 'member name' },
       { selector: '.member-palette li', what: 'official colors' },
       { selector: '.member-cards .card-tile', what: "the member's cards" },
+      { selector: '.member-profile dd', what: 'the introduction' },
+      {
+        selector: '.member-tabs a[aria-current="page"]',
+        what: 'the open tab',
+      },
     ],
     name: 'member',
     path: `/zh-TW/cht/members/${fixtureMemberId}`,
@@ -1554,6 +1567,127 @@ const scenarios = [
       await page.locator('.member-cards__head a').first().focus();
     },
     name: 'member-focus',
+    path: `/zh-TW/cht/members/${fixtureMemberId}`,
+    widths: [390, 1280],
+  },
+  {
+    // Another category while a line plays: its tab carries the mark. The
+    // long line opens as it plays, and the Japanese is switched on.
+    act: async (page) => {
+      await playSilence(page, 20);
+      const tabs = page.locator('.member-voices [role="tab"]');
+      await page.locator('.voice-line__play').first().click();
+      await page.locator('.voice-line--on').waitFor();
+      await tabs.first().focus();
+      await page.keyboard.press('End');
+      await tabs.first().locator('svg').waitFor();
+      await page.locator('.ja-switch').click();
+      await page.locator('.voice-line__play').first().click();
+      await page.locator('.voice-line--on .voice-line__time').waitFor();
+      if (await page.locator('.voice-line--on.voice-line--folded').count())
+        throw new Error('the playing line is still folded');
+      if ((await tabs.first().locator('svg').count()) !== 0)
+        throw new Error('two tabs carry the mark of the line that plays');
+      await page.locator('.member-voices').scrollIntoViewIfNeeded();
+    },
+    expect: [
+      { selector: '.member-music__play', what: 'the profile music' },
+      { selector: '.exchange', what: 'the exchanges' },
+    ],
+    name: 'member-voices',
+    path: `/zh-TW/cht/members/${fixtureMemberId}/voices`,
+  },
+  {
+    // One press plays both lines of an exchange. The partner is in the
+    // address, and the music waits where it was.
+    act: async (page) => {
+      await playSilence(page, 2);
+      const music = page.locator('.member-music__play');
+      await music.click();
+      await page.locator('.member-music__play[aria-label^="暫停"]').waitFor();
+      await page
+        .locator('.exchanges__partners [aria-checked="true"]')
+        .press('ArrowRight');
+      await page.waitForURL(/with=/);
+      await page.locator('.exchange .voice-button').first().click();
+      await page
+        .locator('.exchange p:nth-of-type(2).exchange__line--now')
+        .waitFor();
+      if (!(await music.getAttribute('aria-label'))?.startsWith('播放'))
+        throw new Error('the music plays on under a spoken line');
+      await page.locator('.exchanges').scrollIntoViewIfNeeded();
+    },
+    name: 'member-exchanges',
+    path: `/zh-TW/cht/members/${fixtureMemberId}/voices`,
+    widths: [390, 1280],
+  },
+  {
+    // The run answers no audio: each kind of sound offers to try again.
+    act: async (page) => {
+      await page.locator('.exchange .voice-button').first().click();
+      await page.locator('.exchange__failed').waitFor();
+      await page.locator('.member-music__play').click();
+      await page.locator('.member-music [role="status"]').waitFor();
+    },
+    name: 'member-voices-failed',
+    path: `/zh-TW/cht/members/${fixtureMemberId}/voices`,
+    widths: [390, 1280],
+  },
+  {
+    expect: [
+      { selector: '.gallery__jump a[aria-current]', what: 'current section' },
+      { selector: '#titles .picture-tile', what: 'titles' },
+      { selector: '#outfits a.picture-tile', what: 'outfits with a card' },
+    ],
+    name: 'member-pictures',
+    path: `/zh-TW/cht/members/${fixtureMemberId}/pictures`,
+  },
+  {
+    // The viewer: the arrow keys step through the section and past its end,
+    // and closing it returns the focus to the tile.
+    act: async (page) => {
+      const tile = page.locator('#goods .picture-tile').first();
+      const count = await page.locator('#goods .picture-tile').count();
+      await tile.click();
+      await page.locator('.picture-dialog[open]').waitFor();
+      await page.keyboard.press('ArrowLeft');
+      const steps = page.locator('.picture-dialog__steps span');
+      if ((await steps.innerText()) !== `${count} / ${count}`)
+        throw new Error(`unexpected place: ${await steps.innerText()}`);
+      await page.keyboard.press('Escape');
+      if (!(await tile.evaluate((it) => it === document.activeElement)))
+        throw new Error('the focus did not return to the tile');
+      await page.locator('#full .picture-tile').last().click();
+      await page.locator('.picture-dialog[open]').waitFor();
+    },
+    name: 'member-picture',
+    path: `/zh-TW/cht/members/${fixtureMemberId}/pictures`,
+    widths: [390, 1280],
+  },
+  {
+    // A tab opened in the browser whose data fails keeps the page around it
+    // and loads on retry; data built before these pages says there is none.
+    act: async (page) => {
+      const pictures = /\/members\/[^/]+\/pictures/;
+      await page.route(pictures, (route) => route.abort());
+      await page.locator('.member-tabs a[href$="/pictures"]').click();
+      await page.locator('.member-sections .part-error').waitFor();
+      await page.unroute(pictures);
+      await page.locator('.part-error__retry').click();
+      await page.locator('.gallery').waitFor();
+      const voices = /\/members\/[^/]+\/voices/;
+      await page.route(voices, (route) =>
+        route.fulfill({
+          body: '{"error":{"code":"member_not_found"}}',
+          contentType: 'application/json',
+          headers: { 'Access-Control-Allow-Origin': '*' },
+          status: 404,
+        }),
+      );
+      await page.locator('.member-tabs a[href$="/voices"]').click();
+      await page.locator('.member-sections__empty').waitFor();
+    },
+    name: 'member-tabs',
     path: `/zh-TW/cht/members/${fixtureMemberId}`,
     widths: [390, 1280],
   },
@@ -1642,6 +1776,7 @@ for (const loading of loadingPages) {
         await clientGo(page, loading.target);
         await page
           .locator('.loading-state:not(.loading-state--waiting)')
+          .first()
           .waitFor();
       },
       design: loading.design,
@@ -1660,10 +1795,14 @@ for (const loading of loadingPages) {
         await clientGo(page, loading.target);
         await page
           .locator('.loading-state:not(.loading-state--waiting)')
+          .first()
           .waitFor();
         const before = await boxes(page, loading.still, loading.anchor);
         await release();
-        await page.locator('.loading-state').waitFor({ state: 'detached' });
+        // A page can wait for more than one part.
+        await page.waitForFunction(
+          () => !document.querySelector('.loading-state'),
+        );
         const after = await boxes(page, loading.still, loading.anchor);
         // The screenshot waits for the pictures the data brought into view,
         // as long as they take to come (a hidden lazy one never does).
@@ -2087,7 +2226,11 @@ scenarios.push(
           .filter((scenario) => !scenario.name.endsWith('-retry'))
           .map((scenario) => scenario.name),
         'member',
+        'member-exchanges',
         'member-focus',
+        'member-picture',
+        'member-pictures',
+        'member-voices',
         'members',
         'search',
         'search-results',
@@ -2140,8 +2283,10 @@ function measure() {
       visible(el) &&
       !['fixed', 'sticky'].includes(getComputedStyle(el).position),
   );
+  // Under an open modal dialog nothing else on the page can be pressed.
+  const reachable = document.querySelector('dialog:modal') ?? document;
   const targets = [
-    ...document.querySelectorAll(
+    ...reachable.querySelectorAll(
       'button, select, [role="button"], label:has(input), .site-nav a, a.hd-btn, a.header-icon',
     ),
   ].filter(
@@ -2414,10 +2559,13 @@ async function startApi() {
         return;
       }
     }
+    const part = /^\/api\/v1\/members\/[^/]+\/(pictures|profile|voices)$/.exec(
+      url.pathname,
+    )?.[1];
     const file = cardId
       ? `card-${game}.json`
       : url.pathname.startsWith('/api/v1/members/')
-        ? `member-${game}.json`
+        ? `member-${part ? `${part}-` : ''}${game}.json`
         : {
             '/api/v1/cards': `cards-${game}.json`,
             '/api/v1/home': `home-${game}.json`,

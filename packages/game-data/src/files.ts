@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Format version of every file under `data/`; raising it rebuilds every version. */
-export const DATA_SCHEMA_VERSION = 15;
+export const DATA_SCHEMA_VERSION = 16;
 
 /**
  * The format versions a reader accepts. Later versions only add fields and
@@ -114,6 +114,10 @@ export const payloadEnvelopeSchema = z.looseObject({
   schemaVersion,
 });
 
+/** The files of a playable member's page (`model/member-pages.ts`). */
+export const memberPageParts = ['profile', 'pictures', 'voices'] as const;
+export type MemberPagePart = (typeof memberPageParts)[number];
+
 export const dataPrefix = (masterVersion: string) => `data/${masterVersion}`;
 
 export const dataKeys = {
@@ -122,6 +126,9 @@ export const dataKeys = {
   current: 'data/current.json',
   gachas: (mv: string) => `${dataPrefix(mv)}/gachas.json`,
   home: (mv: string) => `${dataPrefix(mv)}/home.json`,
+  /** One part of a playable member's page; absent before format 16. */
+  memberPage: (mv: string, id: string, part: MemberPagePart) =>
+    `${dataPrefix(mv)}/members/${id}/${part}.json`,
   members: (mv: string) => `${dataPrefix(mv)}/members.json`,
   meta: (mv: string) => `${dataPrefix(mv)}/meta.json`,
   music: (mv: string) => `${dataPrefix(mv)}/music.json`,

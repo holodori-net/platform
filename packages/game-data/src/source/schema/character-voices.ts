@@ -2,6 +2,7 @@ import { integer, primaryKey, snakeCase, text } from 'drizzle-orm/sqlite-core';
 
 export const characterVoice = snakeCase.table('CharacterVoice', {
   id: text().notNull().primaryKey(),
+  characterId: text(),
   characterVoiceCategoryId: text(),
   nameLangId: text(),
   textLangId: text(),

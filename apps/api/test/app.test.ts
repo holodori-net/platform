@@ -95,6 +95,17 @@ function data(): Record<string, unknown> {
       ],
       themes: [{ color1: '#fff', id: 'chr-1' }],
     }),
+    'data/mv2/members/chr-1/profile.json': envelope('mv2', {
+      comment: text('やあ', 'Hi'),
+      songs: [],
+    }),
+    'data/mv2/members/chr-1/voices.json': envelope('mv2', {
+      exchanges: [],
+      voices: [{ id: 'cv-1', text: text('声', 'Voice'), textJa: '声' }],
+    }),
+    'data/mv2/members/chr-1/pictures.json': envelope('mv2', {
+      stickers: { join: [{ image: text('ja.webp', 'en.webp') }] },
+    }),
     'data/mv2/meta.json': meta('mv2', 3),
     'data/mv2/music.json': envelope('mv2', {
       music: [{ id: 'm0001', title: text('曲', 'Song') }],
@@ -451,6 +462,57 @@ test('members and one member with its cards and theme', async () => {
   assert.equal(one.member.name, '一');
   assert.equal(one.theme.color1, '#fff');
   assert.equal((await app.request('/api/v1/members/chr-9')).status, 404);
+});
+
+test('the parts of a member’s page, in the locale asked for', async () => {
+  const { app } = await setup();
+  const read = async (path: string) => {
+    const res = await app.request(`/api/v1/members/chr-1/${path}`);
+    assert.equal(res.status, 200, path);
+    return (await res.json()) as {
+      comment: unknown;
+      masterVersion: string;
+      stickers: { join: { image: unknown }[] };
+      voices: { text: unknown; textJa: unknown }[];
+    };
+  };
+  const profile = await read('profile?game=eng');
+  assert.equal(profile.comment, 'Hi');
+  assert.equal(profile.masterVersion, 'mv2');
+  const voices = await read('voices?game=eng');
+  assert.deepEqual(voices.voices, [
+    { id: 'cv-1', text: 'Voice', textJa: '声' },
+  ]);
+  const pictures = await read('pictures?game=eng');
+  assert.equal(pictures.stickers.join[0]!.image, 'en.webp');
+  for (const path of [
+    '/members/chr-9/profile',
+    '/members/chr-2/voices',
+    '/members/..%2Fchr-1/pictures',
+  ]) {
+    const res = await app.request(`/api/v1${path}`);
+    assert.equal(res.status, 404, path);
+    assert.equal((await json(res)).error.code, 'member_not_found', path);
+  }
+  assert.equal(
+    (await app.request('/api/v1/members/chr-1/secrets')).status,
+    404,
+  );
+});
+
+test('data built before the member pages keeps answering for the member', async () => {
+  const objects = Object.fromEntries(
+    Object.entries(data()).filter(([key]) => !key.includes('/members/')),
+  );
+  const { app } = await setup(objects);
+  const one = await app.request('/api/v1/members/chr-1');
+  assert.equal(one.status, 200);
+  assert.deepEqual((await json(one)).cardIds, ['card-a', 'card-c']);
+  for (const part of ['profile', 'pictures', 'voices']) {
+    const res = await app.request(`/api/v1/members/chr-1/${part}`);
+    assert.equal(res.status, 404, part);
+    assert.equal((await json(res)).error.code, 'member_not_found', part);
+  }
 });
 
 test('versions are paged 20 at a time', async () => {

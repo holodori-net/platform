@@ -76,7 +76,11 @@ export function sitemapXml(origin: string, ids: SitemapIds): string {
     'privacy',
     'terms',
     ...ids.cards.map((id) => `cards/${encodeURIComponent(id)}`),
-    ...ids.members.map((id) => `members/${encodeURIComponent(id)}`),
+    ...ids.members.flatMap((id) =>
+      ['', '/pictures', '/voices'].map(
+        (page) => `members/${encodeURIComponent(id)}${page}`,
+      ),
+    ),
     ...ids.music.map((id) => `music/${encodeURIComponent(id)}`),
   ];
   const pages = tails.flatMap((tail) =>

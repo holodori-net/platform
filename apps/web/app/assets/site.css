@@ -86,7 +86,8 @@ html[data-theme$='dark']
     .compare-tray,
     .account-dialog,
     .account-menu,
-    .notification-panel
+    .notification-panel,
+    .picture-dialog
   ) {
   --surface: var(--surface-raised);
 }
@@ -100,7 +101,8 @@ html[data-theme$='dark']
       .compare-tray,
       .account-dialog,
       .account-menu,
-      .notification-panel
+      .notification-panel,
+      .picture-dialog
     )
     .hd-btn--secondary:hover {
     background: var(--brand-subtle);
@@ -1387,6 +1389,27 @@ html[data-theme$='dark'] {
   to {
     background-position: 0 0;
   }
+}
+/* The blocks of a member's 語音與音樂 and 圖片 pages, and their places. */
+.member-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.member-sections__empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+.member-sections__sk {
+  border-radius: 16px;
+}
+.member-sections__sk-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 12px;
+}
+.member-sections__sk-tiles > * {
+  aspect-ratio: 1;
 }
 /* A part's loading spinner (P1LoadingParts): a ring in the text color. */
 .spin {
