@@ -69,6 +69,12 @@ const isNotFound = (error: unknown) =>
   error.kind === 'grpc' &&
   (error.grpcStatus === 5 || /NOT_?FOUND/i.test(error.message));
 
+/** How the game answers for a player ID nobody has; other causes share it. */
+const isInvalidArgument = (error: unknown) =>
+  error instanceof HolodoriApiError &&
+  error.kind === 'grpc' &&
+  error.grpcStatus === 3;
+
 const describe = (error: unknown) =>
   error instanceof HolodoriApiError
     ? {
@@ -153,6 +159,13 @@ export function createBot(options: BotOptions): Bot {
     return session;
   }
 
+  /** Whether the game still accepts a session. */
+  const works = ({ api }: Session) =>
+    api.home.login().then(
+      () => true,
+      () => false,
+    );
+
   async function profile(playerId: string): Promise<null | PlayerSnapshot> {
     for (let attempt = 1; ; attempt += 1) {
       let used: Session | undefined;
@@ -167,6 +180,10 @@ export function createBot(options: BotOptions): Bot {
         );
       } catch (error) {
         if (used && isNotFound(error)) return null;
+        // A session that still works leaves only the player ID to refuse:
+        // a mistyped ID must not cost a new sign-in.
+        if (used && isInvalidArgument(error) && (await works(used)))
+          return null;
         log('warn', 'the game refused a call', {
           attempt,
           bot: name,

@@ -12,7 +12,7 @@ const refusal = (grpcStatus: number, message = 'refused') =>
   new HolodoriApiError(message, { grpcStatus, kind: 'grpc', rpcPath: '/x' });
 
 function setUp(answers: (Error | string)[]) {
-  const state = { signIns: 0, versionCode: 1 };
+  const state = { sessionEnded: false, signIns: 0, versionCode: 1 };
   const seen: Parameters<NonNullable<BotOptions['createApi']>>[0][] = [];
   const logs: string[] = [];
   const bot = createBot({
@@ -25,9 +25,14 @@ function setUp(answers: (Error | string)[]) {
     createApi: async (options) => {
       seen.push(options);
       state.signIns += 1;
+      const ended = () => state.sessionEnded && state.signIns === 1;
       return {
         close: () => undefined,
-        home: { login: async () => undefined },
+        home: {
+          login: async () => {
+            if (ended()) throw refusal(3);
+          },
+        },
         profile: {
           getUserProfileDetail: async () => {
             const answer = answers.shift()!;
@@ -76,8 +81,25 @@ test('unknown players are not a failure of the game', async () => {
   await bot.close();
 });
 
+test('an ID refused in a working session costs no new sign-in', async () => {
+  const { bot, state } = setUp([refusal(3), 'A']);
+  assert.equal(await bot.profile('ZZZZZZZZ'), null);
+  assert.equal((await bot.profile('A'))?.playerId, 'A');
+  assert.equal(state.signIns, 1);
+  await bot.close();
+});
+
+test('the same refusal in an ended session renews it', async () => {
+  const { bot, state } = setUp(['A', refusal(3), 'B']);
+  await bot.profile('A');
+  state.sessionEnded = true;
+  assert.equal((await bot.profile('B'))?.playerId, 'B');
+  assert.equal(state.signIns, 2);
+  await bot.close();
+});
+
 test('a refusal that new sessions do not change is about the player', async () => {
-  const { bot } = setUp([refusal(3), refusal(3)]);
+  const { bot } = setUp([refusal(9), refusal(9)]);
   assert.equal(await bot.profile('A'), null);
   await bot.close();
 });
