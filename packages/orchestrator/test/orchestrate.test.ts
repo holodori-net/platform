@@ -988,10 +988,10 @@ test('the pregen job draws the data build once it is done', async () => {
     objects: { ...contractDone, ...masterDone },
   });
   const summary = await orchestrate(deps, renderSettings);
-  assert.match(renderJob, /^render-0123456789abcdef-[0-9a-f]{8}-rnative-1$/);
+  assert.match(renderJob, /^render-0123456789abcdef-[0-9a-f]{8}-rnative-2$/);
   assert.deepEqual(summary.render, {
     job: renderJob,
-    key: `${dataKey}@render-native-1`,
+    key: `${dataKey}@render-native-2`,
     prefix: `render/${mv}`,
     status: 'created',
   });
@@ -1010,7 +1010,7 @@ test('the pregen job draws the data build once it is done', async () => {
     '--master',
     mv,
     '--key',
-    `${dataKey}@render-native-1`,
+    `${dataKey}@render-native-2`,
   ]);
   assert.equal(manifest.spec.command.at(-1), 'dist/cli.js');
   assert.equal(
@@ -1048,7 +1048,7 @@ test('a drawn data build is not drawn again', async () => {
     objects: {
       ...contractDone,
       ...masterDone,
-      [`pipeline/render/${mv}/_done.json`]: done(`${dataKey}@render-native-1`),
+      [`pipeline/render/${mv}/_done.json`]: done(`${dataKey}@render-native-2`),
     },
   });
   const summary = await orchestrate(deps, renderSettings);

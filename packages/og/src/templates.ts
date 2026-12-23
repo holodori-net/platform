@@ -1,6 +1,7 @@
 // The link preview images (P1SharePreview) as element trees for satori:
 // plain data in, layout out, so each can be tested without drawing.
 
+import { autospace, autospaceCount, autospaceGap } from './autospace.ts';
 import { defaultOgPalettes, type OgPalette, withAlpha } from './palette.ts';
 
 /** An element as satori reads it (the shape of a React element). */
@@ -28,13 +29,23 @@ const brandRed = official['text-brand'];
 const width = 1200;
 const height = 630;
 
+const spaced = (child: OgNode | string) =>
+  typeof child === 'string' ? autospace(child) : child;
+
+/** An element; its texts get the gaps between scripts here. */
 function el(
   type: string,
   style: Record<string, number | string>,
   children?: (OgNode | string)[] | OgNode | string,
 ): OgNode {
+  if (children === undefined) return { props: { style }, type };
   return {
-    props: children === undefined ? { style } : { children, style },
+    props: {
+      children: Array.isArray(children)
+        ? children.map(spaced)
+        : spaced(children),
+      style,
+    },
     type,
   };
 }
@@ -535,7 +546,7 @@ const wide = /[⺀-鿿가-힯豈-﫿︰-﹏＀-｠￠-￦]/;
 
 /** A rough width of bold text, to pick the card name's size. */
 export function ogTextWidth(text: string, size: number): number {
-  let em = 0;
+  let em = autospaceCount(text) * autospaceGap;
   for (const char of text) em += wide.test(char) ? 1 : 0.62;
   return em * size;
 }
@@ -572,7 +583,7 @@ export function ogTextPieces(text: string): string[] {
 
 /** A rough width of regular text, on the wide side. */
 function pieceWidth(text: string, size: number): number {
-  let em = 0;
+  let em = autospaceCount(text) * autospaceGap;
   for (const char of text)
     em += wide.test(char) ? 1 : /\s/.test(char) ? 0.26 : 0.58;
   return em * size;
@@ -580,6 +591,8 @@ function pieceWidth(text: string, size: number): number {
 
 interface OgTextItem {
   node: OgNode;
+  /** What it says; an icon before it counts as a character of its own. */
+  text: string;
   width: number;
 }
 
@@ -620,6 +633,7 @@ function textItems(runs: OgTextRun[], size: number): OgTextItem[] {
             run.text,
           ],
         ),
+        text: (run.attribute ? '\ufffc' : '') + run.text,
         width: (run.attribute ? icon + 3 : 0) + ogTextWidth(run.text, size),
       });
       continue;
@@ -627,8 +641,20 @@ function textItems(runs: OgTextRun[], size: number): OgTextItem[] {
     for (const piece of ogTextPieces(run.text))
       items.push({
         node: el('div', { whiteSpace: 'pre' }, piece),
+        text: piece,
         width: pieceWidth(piece, size),
       });
+  }
+  // The gap between two items belongs to the first one, so that a line never
+  // starts with it.
+  for (const [index, item] of items.entries()) {
+    const next = items[index + 1];
+    if (!next) break;
+    const pair = [...item.text].at(-1)! + [...next.text][0]!;
+    if (!autospaceCount(pair)) continue;
+    const gap = autospaceGap * size;
+    item.node.props.style = { ...item.node.props.style, marginRight: gap };
+    item.width += gap;
   }
   return items;
 }
@@ -1328,7 +1354,7 @@ const clockSvg = `data:image/svg+xml;base64,${Buffer.from(
  * song titles are mostly Latin and fit better than its estimate says.
  */
 function songTextWidth(text: string, size: number): number {
-  let em = 0;
+  let em = autospaceCount(text) * autospaceGap;
   for (const char of text) em += wide.test(char) ? 1 : 0.56;
   return em * size;
 }
