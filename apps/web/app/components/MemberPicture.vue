@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ImageOff } from '@lucide/vue';
 
-import type { GalleryPicture } from '~/utils/member-gallery';
+import { type GalleryPicture, viewerFiles } from '~/utils/member-gallery';
 
 /**
  * A picture itself, in a frame of its shape: in a tile (small copy, loaded
@@ -11,19 +11,18 @@ import type { GalleryPicture } from '~/utils/member-gallery';
 const props = defineProps<{ full?: boolean; picture: GalleryPicture }>();
 const emit = defineEmits<{ broken: [] }>();
 const asset = useAssetUrl();
-const src = computed(() =>
-  asset(
-    props.full
-      ? props.picture.image
-      : (props.picture.thumbnail ?? props.picture.image),
-  ),
-);
-const item = computed(() => {
-  const entry = props.picture.item;
-  return entry
-    ? asset(props.full ? entry.image : (entry.thumbnail ?? entry.image))
-    : null;
+const files = computed(() => {
+  const { image, item, thumbnail } = props.picture;
+  if (props.full) return viewerFiles(props.picture, asset);
+  return {
+    item: item ? asset(item.thumbnail ?? item.image) : null,
+    sizes: undefined,
+    src: asset(thumbnail ?? image),
+    srcset: undefined,
+  };
 });
+const src = computed(() => files.value.src);
+const item = computed(() => files.value.item);
 const broken = ref(false);
 watch(src, () => (broken.value = false));
 function onBroken() {
@@ -45,10 +44,12 @@ function onBroken() {
       <img
         :key="src"
         v-img-error="onBroken"
+        :sizes="files.sizes"
+        :srcset="files.srcset"
         :src="src"
         alt=""
         :loading="full ? 'eager' : 'lazy'"
-        decoding="async"
+        :decoding="full ? 'sync' : 'async'"
         draggable="false"
       />
       <img
@@ -58,7 +59,7 @@ function onBroken() {
         alt=""
         class="member-picture__item"
         :loading="full ? 'eager' : 'lazy'"
-        decoding="async"
+        :decoding="full ? 'sync' : 'async'"
         draggable="false"
       />
     </template>

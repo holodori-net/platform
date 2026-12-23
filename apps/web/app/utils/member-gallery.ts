@@ -37,6 +37,37 @@ export interface GalleryPicture {
   thumbnail: null | string;
   /** The words under the tile; none leaves the tile without. */
   tile: null | string;
+  /** Pixel widths of the small copy and the picture, where both can do for
+      the viewer: it takes the one the screen needs. */
+  widths?: readonly [small: number, large: number];
+}
+
+/** The width the viewer gives a wide picture, for the browser's choice. */
+const viewerSizes = 'min(828px, 100vw - 64px, (100dvh - 240px) * 1.777)';
+
+/**
+ * The files the viewer loads for a picture. The full art is stored as a
+ * 4096px square, mostly empty: its small copy is trimmed and larger than the
+ * viewer draws it.
+ * @param picture - The picture.
+ * @param url - Makes an address of a stored path.
+ */
+export function viewerFiles(
+  picture: GalleryPicture,
+  url: (path: null | string) => null | string,
+) {
+  const { image, item, shape, thumbnail, widths } = picture;
+  const src = url(shape === 'art' ? (thumbnail ?? image) : image);
+  const small = url(thumbnail);
+  return {
+    item: item ? url(item.image) : null,
+    sizes: widths && small ? viewerSizes : undefined,
+    src,
+    srcset:
+      widths && small
+        ? `${small} ${widths[0]}w, ${src} ${widths[1]}w`
+        : undefined,
+  };
 }
 
 export interface GalleryGroup {
@@ -158,6 +189,7 @@ export function gallerySections(
         shape: 'wide',
         source: m('pictures.full.roomSource', { member }),
         tile: null,
+        widths: [1024, 2048],
       }),
     );
 
@@ -240,6 +272,7 @@ export function gallerySections(
                 shape: 'wide',
                 source: member,
                 tile: named(key),
+                widths: [640, 2048],
               }),
             ]
           : [];
@@ -273,6 +306,7 @@ export function gallerySections(
         shape: 'wide',
         source: skinSource,
         tile: null,
+        widths: [960, 1024],
       }),
     );
   for (const entry of words)

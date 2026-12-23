@@ -1693,7 +1693,7 @@ const scenarios = [
   },
   {
     // The viewer: the arrow keys step through the section and past its end,
-    // and closing it returns the focus to the tile.
+    // quick presses select no text, and closing it returns the focus to the tile.
     act: async (page) => {
       const tile = page.locator('#goods .picture-tile').first();
       const count = await page.locator('#goods .picture-tile').count();
@@ -1703,6 +1703,10 @@ const scenarios = [
       const steps = page.locator('.picture-dialog__steps span');
       if ((await steps.innerText()) !== `${count} / ${count}`)
         throw new Error(`unexpected place: ${await steps.innerText()}`);
+      // Quick presses step on without selecting the words around the button.
+      await page.locator('.picture-dialog__steps button').last().dblclick();
+      if ((await page.evaluate(() => String(getSelection()))) !== '')
+        throw new Error('quick presses select the text beside the button');
       await page.keyboard.press('Escape');
       if (!(await tile.evaluate((it) => it === document.activeElement)))
         throw new Error('the focus did not return to the tile');
