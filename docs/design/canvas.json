@@ -1659,7 +1659,6 @@
   "p1changelog-spec-4",
   "p1changelog-spec-5",
   "p1changelog-spec-6",
-  "p1changelog-spec-7",
   "p1changelog-spec-8",
   "p1cards-spec-1",
   "p1cards-spec-2",
@@ -2455,18 +2454,10 @@
   "p1changelog-spec-6": {
    "fill": "blue",
    "page": "changelog",
-   "text": "6｜資料更新紀錄\n• /changelog，內容見下方畫面。",
+   "text": "6｜資料版本\n• 顯示目前 masterVersion 的前 7 碼與 App 版本，來自 GET /meta。\n• 版本號加底線，點擊前往資料更新紀錄，title 是「資料更新紀錄」；讀不到版本時仍顯示「資料版本」連結。頁尾只有這一個連到更新紀錄的連結。",
    "w": 520,
    "x": 3040,
    "y": 586
-  },
-  "p1changelog-spec-7": {
-   "fill": "blue",
-   "page": "changelog",
-   "text": "7｜資料版本\n• 顯示目前 masterVersion 的前 7 碼與 App 版本，來自 GET /meta。\n• 點擊前往資料更新紀錄。",
-   "w": 520,
-   "x": 3040,
-   "y": 663
   },
   "p1changelog-spec-8": {
    "fill": "blue",
