@@ -102,8 +102,13 @@ export function createDataStore(
           delete payload.schemaVersion;
           return payload;
         });
-        file.catch(() => version.files.delete(key));
         version.files.set(key, file);
+        // Only files that exist stay: the keys come from requests, so the ids
+        // that name nothing have no end. A failed read is tried again too.
+        file.then(
+          (body) => body ?? version.files.delete(key),
+          () => version.files.delete(key),
+        );
       }
       return file;
     },

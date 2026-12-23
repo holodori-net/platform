@@ -486,6 +486,23 @@ test('reload picks up a new live version; files are read once', async () => {
   assert.equal(body.masterVersion, 'mv1');
 });
 
+test('a file that does not exist is not kept in memory', async () => {
+  const { app, objects, s3 } = await setup();
+  assert.equal((await app.request('/api/v1/cards/new-card')).status, 404);
+  const gets = s3.gets;
+  assert.equal((await app.request('/api/v1/cards/new-card')).status, 404);
+  assert.equal(s3.gets, gets + 1, 'read again');
+  objects['data/mv2/cards/new-card.json'] = {
+    card: { name: { jpn: '新' } },
+    masterVersion: 'mv2',
+    schemaVersion: 1,
+  };
+  assert.equal((await app.request('/api/v1/cards/new-card')).status, 200);
+  const found = s3.gets;
+  assert.equal((await app.request('/api/v1/cards/new-card')).status, 200);
+  assert.equal(s3.gets, found, 'a file that exists is read once');
+});
+
 test('unknown paths use the shared error shape', async () => {
   const { app } = await setup();
   const res = await app.request('/nope');
