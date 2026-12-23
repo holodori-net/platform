@@ -456,7 +456,7 @@ const skeletonSections = computed(() => [
                       v-if="chip.icon"
                       :src="chip.icon"
                       alt=""
-                      class="skill-chip__icon"
+                      class="skill-chip__icon pic pic--disc"
                     />
                     <span :lang="chip.lang">{{ chip.label }}</span>
                     <span class="skill-chip__count">{{

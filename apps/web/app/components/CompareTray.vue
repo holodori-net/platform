@@ -3,8 +3,8 @@ import type { CardItem } from '~/utils/api-types';
 
 /** The bar fixed to the bottom while at least one card is ticked for comparing. */
 const props = defineProps<{
-  /** The member avatar of a card, as a background style. */
-  avatar?: (card: CardItem) => Record<string, string> | undefined;
+  /** The member avatar of a card, : its picture. */
+  avatar?: (card: CardItem) => null | string;
   cards: readonly CardItem[];
 }>();
 const { path, t } = useSite();
@@ -55,10 +55,10 @@ onBeforeUnmount(() => clearTimeout(undoTimer));
           :key="card.id"
           class="compare-tray__item"
         >
-          <span
+          <MemberFace
             class="avatar"
-            :style="props.avatar?.(card)"
-            aria-hidden="true"
+            :icon="props.avatar?.(card) ?? null"
+            name=""
           />
           <span class="compare-tray__name">{{ card.name }}</span>
         </span>

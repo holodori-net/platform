@@ -128,7 +128,7 @@ const lists = computed(() => [
         <ul class="search-members">
           <li>
             <div class="search-member">
-              <span class="sk search-member__icon" />
+              <span class="sk search-member__sk-icon" />
               <span class="search-member__text">
                 <span
                   class="sk"
@@ -168,14 +168,10 @@ const lists = computed(() => [
             :to="path(`/members/${encodeURIComponent(member.id)}`)"
             class="search-member"
           >
-            <span
-              class="search-member__icon"
-              :style="
-                member.icon
-                  ? { backgroundImage: `url(${asset(member.icon)})` }
-                  : undefined
-              "
-              aria-hidden="true"
+            <MemberFace
+              :icon="asset(member.icon)"
+              :name="member.name"
+              :size="56"
             />
             <span class="search-member__text">
               <b :lang="lang">{{ member.name }}</b>
@@ -317,12 +313,11 @@ const lists = computed(() => [
   text-decoration: none;
   color: var(--text);
 }
-.search-member__icon {
+.search-member__sk-icon {
   flex: none;
   width: 56px;
   height: 56px;
   border-radius: 999px;
-  background: var(--decor-brand) center / cover no-repeat;
 }
 .search-member__text {
   flex: 1;

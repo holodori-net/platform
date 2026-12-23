@@ -14,14 +14,25 @@ const asset = useAssetUrl();
 const base = computed(() => asset(props.artwork?.groupBase));
 const outline = computed(() => asset(props.artwork?.groupOutline));
 const color = (value: string) => (value.startsWith('#') ? value : `#${value}`);
+const fill = computed(
+  () =>
+    `linear-gradient(to right, ${color(props.group.color1)}, ${color(props.group.color2)})`,
+);
 </script>
 
 <template>
   <span class="card-group-label">
     <span
+      v-if="base"
+      class="card-group-label__wait"
+      :style="{ backgroundImage: fill }"
+      aria-hidden="true"
+      ><img :src="base" alt=""
+    /></span>
+    <span
       class="card-group-label__fill"
       :style="{
-        backgroundImage: `linear-gradient(to right, ${color(group.color1)}, ${color(group.color2)})`,
+        backgroundImage: fill,
         '--group-base': base ? `url('${base}')` : undefined,
       }"
       aria-hidden="true"
@@ -60,7 +71,8 @@ const color = (value: string) => (value.startsWith('#') ? value : `#${value}`);
     0 1px rgb(98 98 142 / 55%);
 }
 .card-group-label__fill,
-.card-group-label__outline {
+.card-group-label__outline,
+.card-group-label__wait {
   position: absolute;
   inset: 0;
 }
@@ -83,6 +95,25 @@ const color = (value: string) => (value.startsWith('#') ? value : `#${value}`);
     calc(16 * var(--label-unit)) 0,
     100% 0;
   mask-repeat: no-repeat;
+}
+/* The colours until the ribbon's shape is there. */
+.card-group-label__wait {
+  border-radius: calc(6 * var(--label-unit));
+  visibility: hidden;
+}
+.card-group-label__wait img {
+  display: none;
+}
+html[data-pictures] .card-group-label__wait:has(img:not([data-loaded])) {
+  animation: group-wait 0.2s step-end forwards;
+}
+.card-group-label__wait:has(img[data-failed]) ~ .card-group-label__fill {
+  display: none;
+}
+@keyframes group-wait {
+  to {
+    visibility: visible;
+  }
 }
 .card-group-label__outline {
   border: solid transparent;

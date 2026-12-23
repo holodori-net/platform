@@ -29,7 +29,6 @@ const title = computed(() => {
 // six. They stay while the visitor is on the home page, also when a change of
 // language rebuilds it, and are drawn anew the next time it opens.
 const charms = useState<string[]>('home-charms', () => []);
-const loaded = reactive(new Set<string>());
 onMounted(() =>
   watch(
     () => motifs,
@@ -63,9 +62,7 @@ onBeforeUnmount(() => {
       loading="lazy"
       decoding="async"
       fetchpriority="low"
-      class="home-hero__charm"
-      :class="{ 'is-loaded': loaded.has(charm) }"
-      @load="loaded.add(charm)"
+      class="home-hero__charm pic pic--disc"
     />
     <div class="home-hero__text">
       <h1 id="home-title">
@@ -118,16 +115,23 @@ onBeforeUnmount(() => {
   width: var(--size);
   height: var(--size);
   transform: rotate(var(--turn));
-  opacity: 0;
   pointer-events: none;
+  /* fixed-colour: a light disc on the band while it loads. */
+  --pic-hint: linear-gradient(
+    90deg,
+    #ffffff99 0%,
+    #ffffffe6 40%,
+    #ffffff99 80%
+  );
 }
-.home-hero__charm.is-loaded {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .home-hero__charm {
-    transition: opacity 0.2s;
-  }
+html[data-theme$='dark'] .home-hero__charm {
+  /* fixed-colour: a light disc on the band while it loads. */
+  --pic-hint: linear-gradient(
+    90deg,
+    #ffffff14 0%,
+    #ffffff29 40%,
+    #ffffff14 80%
+  );
 }
 .home-hero__charm:nth-of-type(1) {
   --x: -630px;

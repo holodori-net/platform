@@ -65,6 +65,11 @@ const rarityAnimation = computed(
 );
 /** The tag's shape; without it (older data) a plain rounded plate stands in. */
 const titleBase = computed(() => artwork('titleBase'));
+const titlePictures = computed(() =>
+  (['titleBase', 'titleGlitter', 'titleWave', 'titleGlow'] as const).flatMap(
+    (kind) => artwork(kind) ?? [],
+  ),
+);
 /**
  * The tag's height in pixels. Text has a minimum size, so a long name on a
  * phone takes more lines and the tag grows taller than the game's 164 units;
@@ -225,6 +230,11 @@ onBeforeUnmount(() => {
   <div class="card-hero" :style="color ? { '--card-color': color } : undefined">
     <div class="card-hero__artwork">
       <header ref="title" class="card-hero__title">
+        <!-- The tag's colour until its shape and patterns are there: they are
+             masks and borders, so the pictures beside it tell when. -->
+        <div v-if="titleBase" class="card-hero__title-wait" aria-hidden="true">
+          <img v-for="src in titlePictures" :key="src" :src="src" alt="" />
+        </div>
         <div
           v-if="titleBase"
           class="card-hero__title-layers"
@@ -274,14 +284,14 @@ onBeforeUnmount(() => {
             v-if="decoration('chain')"
             :src="decoration('chain')!"
             alt=""
-            class="card-hero__chain"
+            class="card-hero__chain card-hero__ornament"
             draggable="false"
           />
           <img
             v-if="decoration('motif')"
             :src="decoration('motif')!"
             alt=""
-            class="card-hero__motif"
+            class="card-hero__motif card-hero__ornament pic pic--disc"
             draggable="false"
           />
         </div>
@@ -316,15 +326,13 @@ onBeforeUnmount(() => {
                   :src="art"
                   :alt="card.name"
                   :lang="lang"
-                  class="card-hero__art"
+                  class="card-hero__art pic"
                   width="2048"
                   height="1152"
                   draggable="false"
                 />
-                <span
-                  v-else-if="artBroken"
-                  class="card-hero__fallback"
-                  :lang="lang"
+                <PictureNote v-if="art && !artBroken" />
+                <span v-if="artBroken" class="card-hero__fallback" :lang="lang"
                   ><ImageOff :size="28" aria-hidden="true" />{{
                     card.name
                   }}</span
@@ -426,7 +434,7 @@ onBeforeUnmount(() => {
           <img
             :src="decoration('wiring')!"
             alt=""
-            class="card-hero__wiring"
+            class="card-hero__wiring card-hero__ornament"
             draggable="false"
           />
         </div>
@@ -628,6 +636,29 @@ onBeforeUnmount(() => {
     calc(87.5 * var(--title-unit));
   border-image-slice: 0 53 0 87 fill;
 }
+/* As wide and high as the fallback, but starting after 0.2s. */
+.card-hero__title-wait {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(82 * var(--artwork-unit));
+}
+.card-hero__title-wait img {
+  display: none;
+}
+html[data-pictures] .card-hero__title-wait:has(img:not([data-loaded])) {
+  animation: title-wait 0.2s step-end both;
+}
+.card-hero__title-wait:has(img[data-failed]) ~ .card-hero__title-layers {
+  display: none;
+}
+@keyframes title-wait {
+  from {
+    background: transparent;
+  }
+  to {
+    background: var(--card-color);
+  }
+}
 .card-hero__title-fallback {
   position: absolute;
   inset: 0 calc(8 * var(--artwork-unit)) 0 calc(55 * var(--artwork-unit));
@@ -727,6 +758,17 @@ onBeforeUnmount(() => {
   object-fit: fill;
   pointer-events: none;
 }
+/* The key ring comes as one, or not at all. */
+html[data-pictures]
+  .card-hero__frame:has(.card-hero__ornament:not([data-loaded]))
+  .card-hero__ornament:not(.pic) {
+  visibility: hidden;
+}
+html[data-pictures]
+  .card-hero__frame:has(.card-hero__ornament[data-failed])
+  .card-hero__ornament {
+  visibility: hidden;
+}
 .card-hero__chain {
   left: calc(-47.984 * var(--artwork-unit));
   top: calc(22 * var(--artwork-unit));
@@ -788,6 +830,12 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+/* The art first: its note stands where the movie's does. */
+html[data-pictures]
+  .card-hero__screen:has(.card-hero__art:not([data-loaded], [data-failed]))
+  :deep(.card-media__loading) {
+  visibility: hidden;
 }
 .card-hero__attr {
   position: absolute;

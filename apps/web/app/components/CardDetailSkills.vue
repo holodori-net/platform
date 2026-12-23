@@ -87,7 +87,7 @@ const sections = computed(() =>
       class="card-skills__skill"
     >
       <span
-        class="card-skills__icon"
+        class="card-skills__icon pic-group"
         :class="`card-skills__icon--${section.key}`"
         aria-hidden="true"
       >
@@ -178,6 +178,7 @@ const sections = computed(() =>
   position: relative;
   width: 72px;
   height: 72px;
+  border-radius: 16px;
   /* The marks are white and reach past the tile; a thin shade keeps their
      edges on a light surface. */
   /* fixed-colour: a shadow, the same in every theme like --shadow-1. */

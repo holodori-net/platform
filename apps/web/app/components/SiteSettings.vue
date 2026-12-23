@@ -307,16 +307,11 @@ const skeletonGroups = [64, 52, 52, 52, 72, 52];
               :title="member.name"
               @click="pickMember(member)"
             >
-              <span
-                :style="{
-                  backgroundColor: member.color
-                    ? `#${member.color}`
-                    : undefined,
-                  backgroundImage: member.icon
-                    ? `url(${assetUrl(member.icon)})`
-                    : undefined,
-                }"
-                aria-hidden="true"
+              <MemberFace
+                class="settings-panel__face"
+                :color="member.color ? `#${member.color}` : null"
+                :icon="assetUrl(member.icon)"
+                name=""
               />
             </button>
           </div>
@@ -342,14 +337,10 @@ const skeletonGroups = [64, 52, 52, 52, 72, 52];
           </div>
         </LoadingState>
         <div v-if="current?.name" class="settings-panel__current">
-          <span
+          <MemberFace
             class="site-settings__avatar"
-            :style="
-              current.icon
-                ? { backgroundImage: `url(${assetUrl(current.icon)})` }
-                : undefined
-            "
-            aria-hidden="true"
+            :icon="assetUrl(current.icon)"
+            name=""
           />
           <span
             >{{ s('theme.current') }}<b :lang="lang">{{ current.name }}</b
@@ -595,21 +586,19 @@ const skeletonGroups = [64, 52, 52, 52, 72, 52];
   background: transparent;
   cursor: pointer;
 }
-.settings-panel__members span {
+.settings-panel__face {
   width: 34px;
   max-width: calc(100% - 4px);
   aspect-ratio: 1;
-  border-radius: 999px;
-  background: center / cover no-repeat;
 }
 @media (hover: hover) {
-  .settings-panel__members button:hover span {
+  .settings-panel__members button:hover .settings-panel__face {
     box-shadow:
       0 0 0 2px var(--surface),
       0 0 0 4px var(--border-control);
   }
 }
-.settings-panel__members button[aria-pressed='true'] span {
+.settings-panel__members button[aria-pressed='true'] .settings-panel__face {
   box-shadow:
     0 0 0 2px var(--surface),
     0 0 0 4px var(--action);

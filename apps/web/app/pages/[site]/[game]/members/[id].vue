@@ -291,6 +291,7 @@ useShareMeta(() => {
             v-if="banner.icon"
             :src="banner.icon"
             alt=""
+            class="pic pic--disc"
             width="32"
             height="32"
           />
@@ -345,7 +346,7 @@ useShareMeta(() => {
               v-if="motif"
               :src="motif"
               alt=""
-              class="member-hero__motif"
+              class="member-hero__motif pic pic--disc"
               draggable="false"
             />
           </div>
@@ -357,7 +358,7 @@ useShareMeta(() => {
               alt=""
               width="128"
               height="128"
-              class="member-hero__avatar"
+              class="member-hero__avatar pic pic--tint"
             />
             <span
               v-else
@@ -503,6 +504,13 @@ useShareMeta(() => {
 }
 .member-hero__motif {
   position: absolute;
+  /* fixed-colour: a light disc on the member's colour while it loads. */
+  --pic-hint: linear-gradient(
+    90deg,
+    #ffffff59 0%,
+    #ffffff99 40%,
+    #ffffff59 80%
+  );
   right: 72px;
   top: 50%;
   width: 176px;

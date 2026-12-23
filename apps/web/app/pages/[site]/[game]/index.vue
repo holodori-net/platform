@@ -231,7 +231,7 @@ const birthdays = computed(() =>
               height="48"
               loading="lazy"
               decoding="async"
-              class="home-birthdays__avatar"
+              class="home-birthdays__avatar pic pic--tint"
               :style="{ '--ring': member.color }"
             />
             <span

@@ -125,6 +125,7 @@ function onTabKey(event: KeyboardEvent, index: number) {
                 v-if="preview.src"
                 :src="preview.src"
                 alt=""
+                class="pic pic--icon"
                 loading="lazy"
                 decoding="async"
               />

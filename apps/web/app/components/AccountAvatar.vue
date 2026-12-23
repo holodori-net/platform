@@ -20,11 +20,13 @@ watch(
   >
     <img
       v-if="icon && !broken"
+      :key="icon"
       v-img-error="() => (broken = true)"
       :src="icon"
       :width="size"
       :height="size"
       alt=""
+      class="pic"
     />
     <UserRound v-else :size="Math.round(size / 2)" aria-hidden="true" />
   </span>

@@ -167,7 +167,7 @@ if (import.meta.server && error.value) {
                     height="92"
                     loading="lazy"
                     decoding="async"
-                    class="members-group__icon"
+                    class="members-group__icon pic pic--tint"
                   />
                   <span
                     v-else
@@ -184,7 +184,7 @@ if (import.meta.server && error.value) {
                     height="40"
                     loading="lazy"
                     decoding="async"
-                    class="members-group__motif"
+                    class="members-group__motif pic pic--disc"
                   />
                 </span>
                 <span class="members-group__name" :lang="lang">{{

@@ -361,14 +361,19 @@ watch(
                   :aria-selected="active === group.start + index"
                   @pointermove="onOptionMove($event, group.start + index)"
                 >
+                  <img
+                    v-if="option.image"
+                    :key="option.image"
+                    :src="option.image"
+                    alt=""
+                    draggable="false"
+                    class="search-suggest__image pic pic--icon"
+                    :class="`search-suggest__image--${option.kind}`"
+                  />
                   <span
+                    v-else
                     class="search-suggest__image"
                     :class="`search-suggest__image--${option.kind}`"
-                    :style="
-                      option.image
-                        ? { backgroundImage: `url(${option.image})` }
-                        : undefined
-                    "
                     aria-hidden="true"
                   />
                   <span class="search-suggest__text">
@@ -508,7 +513,8 @@ watch(
 .search-suggest__image {
   flex: none;
   height: 32px;
-  background: var(--surface-sunken) center / cover no-repeat;
+  background-color: var(--surface-sunken);
+  object-fit: cover;
 }
 /* The avatar and the jacket sit in the width of a card's 56px picture, so
    every name starts on one line (P2Search 1). */

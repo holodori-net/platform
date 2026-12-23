@@ -1437,6 +1437,116 @@ html[data-theme$='dark'] {
     opacity: 0.5;
   }
 }
+/* What a picture shows until it is there. The hint is the
+   <img>'s own background and shows after 0.2s, so a picture that is cached or
+   comes quickly never has one: utils/picture-state.ts marks the pictures from
+   the head, before the app. A picture is not hidden, faded in or held back.
+   - pic: the hint. On a colour of its own (a member's) use pic--tint too;
+     pic--disc makes it round for a cut-out picture.
+   - pic--icon: a failed picture leaves an icon; any other leaves nothing.
+   - <PictureNote> after a large picture says that it loads.
+   - pic-group: pictures drawn on top of each other, which come and fail as
+     one. */
+:root {
+  --pic-hint: linear-gradient(
+    90deg,
+    var(--skeleton) 0%,
+    var(--skeleton-shine) 40%,
+    var(--skeleton) 80%
+  );
+}
+html .pic--tint {
+  /* fixed-colour: a light over the member's own colour. */
+  --pic-hint: linear-gradient(90deg, #fff0 0%, #fff6 40%, #fff0 80%);
+}
+html[data-theme$='dark'] .pic--tint {
+  /* fixed-colour: a light over the member's own colour. */
+  --pic-hint: linear-gradient(90deg, #fff0 0%, #fff4 40%, #fff0 80%);
+}
+html[data-pictures] img.pic:not([data-loaded], [data-failed], [data-waiting]),
+html[data-pictures] .pic-group:not([data-waiting]) {
+  animation: pic-wait 1ms 0.15s;
+}
+@keyframes pic-wait {
+  from {
+    --pic-waited: 1;
+  }
+}
+[data-waiting] {
+  animation: pic-sweep 1.4s ease-in-out infinite;
+}
+html[data-pictures] img.pic--disc:not([data-loaded]) {
+  border-radius: 50%;
+}
+@keyframes pic-sweep {
+  from {
+    background-image: var(--pic-hint);
+    background-position: 100% 0;
+    background-size: 300% 100%;
+  }
+  to {
+    background-image: var(--pic-hint);
+    background-position: 0 0;
+    background-size: 300% 100%;
+  }
+}
+img[data-failed]:not(.pic--icon) {
+  opacity: 0;
+}
+img.pic--icon[data-failed] {
+  opacity: 1;
+  background: var(--surface-sunken);
+  content: var(--pic-failed);
+  object-fit: none;
+}
+:root {
+  /* fixed-colour: --text-muted of the light themes, inside a picture. */
+  --pic-failed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%236a6161' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 16l5-5 4 4 3-3 6 6M3 3l18 18'/%3E%3C/svg%3E");
+}
+html[data-theme$='dark'] {
+  /* fixed-colour: --text-muted of the dark themes, inside a picture. */
+  --pic-failed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23c4b7b9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 16l5-5 4 4 3-3 6 6M3 3l18 18'/%3E%3C/svg%3E");
+}
+.pic-note {
+  display: none;
+}
+img[data-waiting] ~ .pic-note {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  height: fit-content;
+  padding: 8px 14px;
+  border-radius: 999px;
+  /* fixed-colour: drawn over the pictures, the same in every theme. */
+  background: #1a1416cc;
+  color: #fdfdfd;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+html[data-pictures] .pic-group:has(> img:not([data-loaded])) > img {
+  visibility: hidden;
+}
+.pic-group:has(> img[data-failed]) {
+  background: var(--surface-sunken) var(--pic-failed) center no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-waiting] {
+    animation: pic-still 1.4s step-end infinite;
+  }
+}
+@keyframes pic-still {
+  from,
+  to {
+    background-image: var(--pic-hint);
+  }
+}
 /* A skeleton part beside the loading state's own, kept to its timing. */
 .sk.is-hidden {
   visibility: hidden;

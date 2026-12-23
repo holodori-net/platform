@@ -399,11 +399,7 @@ function toggleGroup(ids: string[]) {
   update({ chr: [...set] });
 }
 const asset = useAssetUrl();
-const avatar = (id: string) => {
-  const member = memberById.value.get(id);
-  const url = asset(member?.images?.icon);
-  return url ? { backgroundImage: `url(${url})` } : undefined;
-};
+const avatar = (id: string) => asset(memberById.value.get(id)?.images?.icon);
 
 const anyFilter = computed(
   () =>
@@ -615,7 +611,7 @@ const conditions = computed(() => {
                 v-if="gameIcons.attribute(type)"
                 :src="gameIcons.attribute(type)!"
                 alt=""
-                class="filter-icon"
+                class="filter-icon pic pic--disc"
               />{{ t(`attr.${type}` as MessageKey) }}
             </FilterOption>
           </FilterMenu>
@@ -657,12 +653,12 @@ const conditions = computed(() => {
           >
             <template #prefix>
               <span v-if="filters.chr.length" class="avatar-stack">
-                <span
+                <MemberFace
                   v-for="id in filters.chr.slice(0, 3)"
                   :key="id"
                   class="avatar"
-                  :style="avatar(id)"
-                  aria-hidden="true"
+                  :icon="avatar(id)"
+                  name=""
                 />
               </span>
             </template>
@@ -679,7 +675,7 @@ const conditions = computed(() => {
                   "
                   @click="toggle('chr', id)"
                 >
-                  <span class="avatar" :style="avatar(id)" aria-hidden="true" />
+                  <MemberFace class="avatar" :icon="avatar(id)" name="" />
                   <span :lang="gameLanguageTags[game]">{{
                     memberById.get(id)?.name
                   }}</span>
@@ -726,7 +722,7 @@ const conditions = computed(() => {
                   :disabled="!memberTotals.get(id)"
                   @toggle="toggle('chr', id)"
                 >
-                  <span class="avatar" :style="avatar(id)" aria-hidden="true" />
+                  <MemberFace class="avatar" :icon="avatar(id)" name="" />
                   <span
                     class="filter-option__name"
                     :lang="gameLanguageTags[game]"

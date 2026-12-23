@@ -25,6 +25,7 @@ const broken = ref(false);
         :key="i"
         v-img-error="() => (broken = true)"
         :src="gameIcons.rarityStar"
+        class="pic pic--disc"
         alt=""
         :width="props.size"
         :height="props.size"

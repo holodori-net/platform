@@ -87,7 +87,8 @@ const attributes = computed(() =>
 .picture-tile__name {
   overflow-wrap: anywhere;
 }
-.picture-tile--item .picture-tile__frame {
+/* On the picture, so its loading hint covers the tile. */
+.picture-tile--item :deep(.member-picture) img {
   padding: 8%;
 }
 /* Titles and packages are drawn with their own edge. */

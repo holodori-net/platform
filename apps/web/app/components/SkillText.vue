@@ -21,6 +21,7 @@ const broken = ref(false);
         v-img-error="() => (broken = true)"
         :src="gameIcons.attribute(attributeTypes[segment.attribute])!"
         alt=""
+        class="pic pic--disc"
         aria-hidden="true"
         loading="lazy"
       />{{ segment.text }}</span
