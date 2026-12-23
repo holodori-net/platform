@@ -197,6 +197,19 @@ const removed = computed(() => {
 });
 
 const others = computed<CardItem[]>(() => data.value?.others ?? []);
+
+/** What the member says on the card: around it, and by bloom stage. */
+const voices = computed(() => {
+  // Data built before the voices has none.
+  const lines = (detail.value?.voices ?? []).map((line) => ({
+    ...line,
+    foldable: line.kind === 'detail',
+  }));
+  return [
+    lines.filter(({ kind }) => kind !== 'bloom'),
+    lines.filter(({ kind }) => kind === 'bloom'),
+  ];
+});
 </script>
 
 <template>
@@ -282,6 +295,12 @@ const others = computed<CardItem[]>(() => data.value?.others ?? []);
             </div>
           </div>
         </div>
+        <VoiceLinesSkeleton
+          :groups="[
+            [92, 58, 40, 66],
+            [56, 60, 64, 86, 80],
+          ]"
+        />
         <section class="card-detail__others">
           <span class="sk" style="width: 220px; height: 24px; margin: 3px 0" />
           <div class="card-grid">
@@ -435,6 +454,7 @@ const others = computed<CardItem[]>(() => data.value?.others ?? []);
         v-if="detail?.obtain?.gachas.length"
         :gachas="detail.obtain.gachas"
       />
+      <VoiceLines :title="d('voices.title')" :groups="voices" />
       <section v-if="others.length" class="card-detail__others">
         <div class="card-detail__others-head">
           <h2 :lang="lang">

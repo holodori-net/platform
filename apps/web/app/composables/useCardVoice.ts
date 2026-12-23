@@ -1,7 +1,5 @@
 import type { Ref } from 'vue';
 
-/** The music player's owner name for a card's voice line. */
-const OWNER = 'card-voice';
 /** Remembers the fullscreen mute for this tab only. */
 const MUTED_KEY = 'holodori-card-voice-muted';
 
@@ -21,90 +19,58 @@ function rememberMuted(muted: boolean) {
 }
 
 /**
- * A card's voice line (P1DetailVoiceStates), played through the site's one
- * music player so only one sound plays at a time. The file downloads on the
- * first press. The inline button always plays with sound; fullscreen plays
- * once on entering, with a mute the tab remembers. Hiding the tab pauses it
- * (no resume), and leaving the page or the card stops it.
+ * The voice line of a card's art (P1DetailVoiceStates): the inline button
+ * always plays with sound; fullscreen plays once on entering, with a mute
+ * the tab remembers. Leaving the card stops it.
  */
 export function useCardVoice(src: Ref<null | string>) {
-  const player = useMusicPlayer();
+  const voice = useVoicePlayer();
+  const state = computed(() => voice.stateOf(src.value));
   const mine = computed(
-    () =>
-      src.value !== null &&
-      player.src.value === src.value &&
-      player.owner.value === OWNER,
+    () => src.value !== null && voice.current.value === src.value,
   );
-  const loading = computed(
-    () => mine.value && player.loading.value && !player.error.value,
-  );
-  const playing = computed(
-    () => mine.value && player.playing.value && !loading.value,
-  );
-  const failed = computed(() => mine.value && player.error.value);
   /** The fullscreen mute, as the tab remembers it. */
   const muted = ref(false);
 
-  function start(withSound: boolean) {
-    if (!src.value) return;
-    player.load(src.value, { owner: OWNER });
-    player.setMuted(!withSound);
-    if (failed.value) void player.retry();
-    else void player.play({ at: 0 });
-  }
-
-  /** The inline button: play, stop (and rewind) while busy, retry on failure. */
   function toggle() {
-    if (mine.value && (player.playing.value || player.loading.value)) stop();
-    else start(true);
+    if (src.value) voice.toggle(src.value);
   }
 
   function stop() {
-    if (!mine.value) return;
-    player.stop();
-    player.setMuted(false);
+    if (mine.value) voice.stop();
+  }
+
+  /** Plays from the start with the fullscreen mute. */
+  function replay() {
+    if (src.value) voice.start(src.value, { muted: muted.value });
   }
 
   /** Entering fullscreen: once, unless it already plays. */
   function enterFullscreen() {
     muted.value = recallMuted();
-    if (mine.value && player.playing.value) player.setMuted(muted.value);
-    else start(!muted.value);
-  }
-
-  function replay() {
-    start(!muted.value);
+    if (state.value === 'playing' || state.value === 'loading')
+      voice.setMuted(muted.value);
+    else replay();
   }
 
   function toggleMuted() {
     muted.value = !muted.value;
     rememberMuted(muted.value);
-    if (mine.value) player.setMuted(muted.value);
+    if (mine.value) voice.setMuted(muted.value);
   }
 
-  function onVisibility() {
-    if (document.hidden && mine.value) player.pause();
-  }
-  onMounted(() => {
-    muted.value = recallMuted();
-    document.addEventListener('visibilitychange', onVisibility);
-  });
-  onBeforeUnmount(() => {
-    document.removeEventListener('visibilitychange', onVisibility);
-    stop();
-  });
+  onMounted(() => (muted.value = recallMuted()));
   // Another card on the same component: the old line stops.
   watch(src, (_, before) => {
-    if (before && player.src.value === before && player.owner.value === OWNER)
-      stop();
+    if (before && voice.current.value === before) voice.stop();
   });
 
   return {
     enterFullscreen,
-    failed,
-    loading,
+    failed: computed(() => state.value === 'failed'),
+    loading: computed(() => state.value === 'loading'),
     muted: readonly(muted),
-    playing,
+    playing: computed(() => state.value === 'playing'),
     replay,
     stop,
     toggle,

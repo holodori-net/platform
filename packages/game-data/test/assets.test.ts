@@ -8,6 +8,7 @@ import {
   type CardImages,
   cardImages,
   cardMedia,
+  cardVoice,
   costumeImages,
   keepImages,
   memberImages,
@@ -139,6 +140,7 @@ test('every lookup names an index rule of the export rules', async () => {
     '00001-5-uniq-0001-00',
     'vo_card_cmn_00001_00001-5-uniq-0001-00_situation',
   );
+  cardVoice(record, 'vo_live_dial_card_00001_00001-5-uniq-0001-00_myself');
   const artwork = cardArtwork(record);
   assert.equal(Object.keys(artwork).length, 17);
   for (const [name, id] of lookups) {

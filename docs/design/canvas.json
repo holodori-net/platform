@@ -203,7 +203,7 @@
   },
   "P1Detail.dc.html": {
    "expand": "fill",
-   "h": 1860,
+   "h": 2250,
    "is_interactive": true,
    "page": "detail",
    "title": "卡片詳情",
@@ -213,7 +213,7 @@
   },
   "P1DetailDark.dc.html": {
    "expand": "fill",
-   "h": 1860,
+   "h": 2250,
    "is_interactive": true,
    "page": "detail",
    "title": "卡片詳情（深色）",
@@ -1410,6 +1410,26 @@
    "w": 1440,
    "x": 2100,
    "y": 16470
+  },
+  "P1DetailVoiceLineStates.dc.html": {
+   "expand": "fill",
+   "h": 3650,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情：卡片語音的狀態",
+   "w": 1440,
+   "x": 24200,
+   "y": 0
+  },
+  "P1DetailVoiceLineStatesDark.dc.html": {
+   "expand": "fill",
+   "h": 3650,
+   "is_interactive": true,
+   "page": "detail",
+   "title": "卡片詳情：卡片語音的狀態（深色）",
+   "w": 1440,
+   "x": 26320,
+   "y": 0
   }
  },
  "createdOnFiles": {
@@ -1472,6 +1492,7 @@
   "p1detail-spec-6",
   "p1detail-spec-7",
   "p1detail-spec-8",
+  "p1detail-spec-9",
   "p1member-spec-1",
   "p1member-spec-2",
   "p1member-spec-3",
@@ -1698,6 +1719,9 @@
   "p2searchstates-spec-1",
   "p1navpending-spec-1",
   "p1detailvoice-spec-1",
+  "p1detailvoicelines-spec-1",
+  "p1detailvoicelines-spec-2",
+  "p1detailvoicelines-spec-3",
   "p2musicbatch-spec-1",
   "p1cardsbatch-spec-1",
   "p1ogdetail-spec-2",
@@ -4274,6 +4298,38 @@
    "page": "account",
    "y": 6360,
    "text": "7｜綁定到一半（月太 12/23 同意加）\n• 用在手機切去遊戲貼驗證碼，回來時頁面重新載入：不用重拿驗證碼。\n• 綁定中的排在遊戲資料卡上面，不算進「2 / 5」。可能同時有好幾筆，一筆一列。\n• 「繼續綁定」打開綁定視窗的第 3 步，顯示同一組驗證碼和剩下的時間（見「帳號：綁定遊戲資料與狀態」第 2 段）。\n• 驗證成功就變成遊戲資料卡；驗證碼過期（產生後 30 分鐘）那一列就消失，要重新綁定。\n• 還沒有綁定任何一份時，這一列取代「還沒有綁定遊戲資料」的說明。"
+  },
+  "p1detail-spec-9": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "9｜卡片語音\n• 位置在「取得方式」和「其他卡片」之間。只有 5★ 卡有（目前 111 張，每張 9 句都齊）；3★、4★ 沒有這個區塊，也不留空位。\n• 左欄：對話、Live開始、技能、SP技能；右欄：綻放1 到綻放5，順序和遊戲內一樣。名稱用遊戲內的標籤，不重複卡名。區塊寬 760px 以下改成一欄，名稱移到台詞上面。\n• 台詞跟著網站的遊戲語言。「日文原文」開關打開時，中文下面多顯示日文（lang=\"ja\"，字小一級、顏色較淡），記在瀏覽器；遊戲語言是日文時不顯示開關。\n• SP技能那句在遊戲裡獲得卡片時也會播，這裡不重複列。\n• 卡圖下的「播放語音」留著，它和「對話」是同一段語音，共用同一個播放器：從哪邊按，兩邊都變成播放中，也都能停止。\n• 全站同時只播一段：播另一句時，前一句停止並回到開頭。全螢幕照舊自動播對話；進全螢幕時如果正在播別句，先停掉那句。",
+   "w": 520,
+   "x": 3640,
+   "y": 2488
+  },
+  "p1detailvoicelines-spec-1": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "1｜一列台詞\n• 按鈕 40px 圓鈕：播放、載入中（轉圈）、停止、重試，和「播放語音」按鈕同一套狀態。按下才下載，不預先載入。\n• 播放中：整列淡底、名稱變品牌色，下緣 3px 是進度，只顯示、不能拖。短的 4 到 8 秒，對話約 45 秒，所以不做拖曳；iPhone 也不用另外準備 AAC。\n• 播完回到待機。失敗時台詞下面顯示「語音無法載入」（role=status），按重試重新下載。離線時也是失敗。",
+   "w": 520,
+   "x": 25720,
+   "y": 0
+  },
+  "p1detailvoicelines-spec-2": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "2｜對話\n• 預設收合成兩行，換行改成空白；「展開全文」照原本的換行顯示。兩行放得下就不顯示這顆按鈕。\n• 從這一列按播放時自動展開，方便邊聽邊看；從卡圖下的按鈕播放不會展開，避免頁面跳動。\n• 只有對話顯示時間（已播／全長）。",
+   "w": 520,
+   "x": 25720,
+   "y": 300
+  },
+  "p1detailvoicelines-spec-3": {
+   "fill": "blue",
+   "page": "detail",
+   "text": "3｜日文原文、最長的台詞、載入中\n• 打開後中文和日文同時顯示，名稱不變，正在播放的語音不中斷。對話收合時兩種各兩行，「展開全文」一起展開。\n• 英文對話最長 618 字，繁中 215 字；其他句英文最長 130 字，會換成兩到三行。\n• 換頁載入時用骨架，時機照「設計規則」的載入規則。",
+   "w": 520,
+   "x": 25720,
+   "y": 560
   }
  },
  "order": [
@@ -4313,6 +4369,8 @@
   "P1ShareMenuDark.dc.html",
   "P1DetailVoiceStates.dc.html",
   "P1DetailVoiceStatesDark.dc.html",
+  "P1DetailVoiceLineStates.dc.html",
+  "P1DetailVoiceLineStatesDark.dc.html",
   "P1OgMembers.dc.html",
   "P1Members.dc.html",
   "P1MembersDark.dc.html",

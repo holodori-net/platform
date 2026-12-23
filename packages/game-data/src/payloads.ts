@@ -13,6 +13,7 @@ import type { MemberTheme } from './theme.ts';
 
 import { gameLocales } from './language.ts';
 import { cardArtworkKinds } from './model/assets.ts';
+import { cardVoiceKinds } from './model/voices.ts';
 import {
   type ThemesPayload,
   type ThemeTokenName,
@@ -309,6 +310,28 @@ export function createPayloadSchemas<Text extends z.ZodType>(text: Text) {
     skills: CardSkills,
     skillText: CardSkillText,
     voiceAssetId: nullableId,
+    voices: z
+      .array(
+        z.object({
+          audio: nullableId.describe(
+            'Path of the audio (FLAC) under the assets domain; null when the asset revision has no such file.',
+          ),
+          id,
+          kind: z
+            .enum(cardVoiceKinds)
+            .describe(
+              'Where it is heard: `detail` on the card’s detail screen, `live` in a live, `bloom` once the card has bloomed.',
+            ),
+          name: text.describe('What the game calls the line.'),
+          text: text.describe('What is said, in the game’s translation.'),
+          textJa: z
+            .string()
+            .describe('The Japanese original, whatever `game` is.'),
+        }),
+      )
+      .describe(
+        'The voice lines the card brings, in the order the page shows them. Only 5-star cards have any.',
+      ),
   });
 
   const Gacha = z.object({

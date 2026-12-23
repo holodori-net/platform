@@ -116,7 +116,7 @@
     {
       "name": "card-voice",
       "index": true,
-      "pattern": "^(?<id>vo_card_cmn_\\d{5}_\\d{5}-\\d+-[a-z0-9]+-\\d+-\\d+_situation)\\.acb$"
+      "pattern": "^(?<id>vo_(card_cmn|live_cmn_card|live_dial_card)_\\d{5}_\\d{5}-\\d+-[a-z0-9]+-\\d+-\\d+_(situation|potential-\\d{3}|start-card|skill-card|myself))\\.acb$"
     }
   ]
 }

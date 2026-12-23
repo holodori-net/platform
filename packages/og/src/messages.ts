@@ -174,6 +174,14 @@ const zhTW = {
   'sort.technique': '技巧',
   'sort.title': '排序',
   'sort.total': '三圍合計',
+  'voice.failed': '語音無法載入',
+  'voice.japanese': '日文原文',
+  'voice.less': '收合',
+  'voice.loading': '載入中：{name}',
+  'voice.more': '展開全文',
+  'voice.play': '播放：{name}',
+  'voice.retry': '重試：{name}',
+  'voice.stop': '停止：{name}',
 } as const;
 
 export type MessageKey = keyof typeof zhTW;
@@ -356,6 +364,14 @@ const ja: Record<MessageKey, string> = {
   'sort.technique': 'テクニック',
   'sort.title': '並び替え',
   'sort.total': '総合値',
+  'voice.failed': 'ボイスを読み込めません',
+  'voice.japanese': '日本語原文',
+  'voice.less': '閉じる',
+  'voice.loading': '読み込み中：{name}',
+  'voice.more': '全文を表示',
+  'voice.play': '再生：{name}',
+  'voice.retry': '再試行：{name}',
+  'voice.stop': '停止：{name}',
 };
 
 const en: Record<MessageKey, string> = {
@@ -536,6 +552,14 @@ const en: Record<MessageKey, string> = {
   'sort.technique': 'Technique',
   'sort.title': 'Sort',
   'sort.total': 'Total stats',
+  'voice.failed': 'Could not load the audio',
+  'voice.japanese': 'Japanese text',
+  'voice.less': 'Show less',
+  'voice.loading': 'Loading: {name}',
+  'voice.more': 'Show all',
+  'voice.play': 'Play: {name}',
+  'voice.retry': 'Retry: {name}',
+  'voice.stop': 'Stop: {name}',
 };
 
 export const messages: Record<SiteLocale, Record<MessageKey, string>> = {
