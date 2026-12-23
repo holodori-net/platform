@@ -6,6 +6,11 @@ import type { CardListPayload } from './model/cards/list-data.ts';
 import type { CharacterListItemData } from './model/characters.ts';
 import type { GachasPayload } from './model/gachas.ts';
 import type { HomePayload } from './model/home.ts';
+import type {
+  MemberPicturesPayload,
+  MemberProfilePayload,
+  MemberVoicesPayload,
+} from './model/member-pages.ts';
 import type { MemberGroup } from './model/member-select.ts';
 import type { MusicDetailPayload, MusicListPayload } from './model/music.ts';
 import type { SearchIndexPayload } from './search.ts';
@@ -13,6 +18,14 @@ import type { MemberTheme } from './theme.ts';
 
 import { gameLocales } from './language.ts';
 import { cardArtworkKinds } from './model/assets.ts';
+import {
+  liveSkinWords,
+  memberExpressions,
+  memberIconKinds,
+  memberTitleGroups,
+  memberTitleSizes,
+  memberVoiceCategories,
+} from './model/member-pages.ts';
 import { cardVoiceKinds } from './model/voices.ts';
 import {
   type ThemesPayload,
@@ -415,6 +428,188 @@ export function createPayloadSchemas<Text extends z.ZodType>(text: Text) {
     themes: z.array(MemberTheme),
   });
 
+  const cardName = z.object({ id, name: text });
+  const picture = z.object({
+    image: z.string().describe('Path under the assets domain.'),
+    thumbnail: nullableId.describe(
+      'Path of a small copy; null where none is stored.',
+    ),
+  });
+  const localizedPicture = z.object({
+    image: text.describe('Path of the picture in the game language asked for.'),
+    thumbnail: text.nullable(),
+  });
+  const namedPicture = localizedPicture.extend({ id, name: text });
+  const calendarDate = z.object({ day: int, month: int, year: int });
+
+  const MemberProfile = z
+    .object({
+      birthday: calendarDate.omit({ year: true }),
+      cards: int.describe('How many cards they have, removed ones included.'),
+      comment: text.nullable().describe('Their one-line greeting.'),
+      debut: calendarDate,
+      description: text.nullable(),
+      fanName: text.nullable().describe('What their fans are called.'),
+      links: z.object({ x: nullableId, youtube: nullableId }),
+      songs: z
+        .array(
+          z.object({
+            atLaunch: z.boolean(),
+            id,
+            releasedAt: z.iso.datetime().nullable(),
+          }),
+        )
+        .describe('The songs they sing, those not open yet included.'),
+    })
+    .describe('Who a playable member is.');
+  const audio = nullableId.describe(
+    'Path of the audio (FLAC) under the assets domain; null when the asset revision has no such file.',
+  );
+  const textJa = z
+    .string()
+    .describe('The Japanese original, whatever `game` is.');
+  const MemberVoices = z
+    .object({
+      exchanges: z
+        .array(
+          z.object({
+            exchanges: z.array(
+              z.object({
+                card: cardName
+                  .nullable()
+                  .describe(
+                    'The card that brings the exchange; null for those every pair has.',
+                  ),
+                id,
+                lines: z
+                  .array(z.object({ audio, characterId: id, text, textJa }))
+                  .describe('The two lines, in the order they are said.'),
+              }),
+            ),
+            icon: nullableId,
+            id: id.describe('The id of the partner.'),
+            name: text,
+          }),
+        )
+        .describe(
+          'What the member and each partner say to each other when a live starts, by partner in the order of the member list.',
+        ),
+      music: nullableId.describe(
+        'Path of the music of their profile in the game (AAC) under the assets domain.',
+      ),
+      voices: z
+        .array(
+          z.object({
+            audio,
+            category: z.enum(memberVoiceCategories),
+            id,
+            name: text.describe('What the game calls the line.'),
+            text: text.describe('What is said, in the game’s translation.'),
+            textJa,
+          }),
+        )
+        .describe(
+          'The lines of the game’s voice list that no card brings, by category and in the game’s order.',
+        ),
+    })
+    .describe('What a playable member says, and their music.');
+  const MemberPictures = z
+    .object({
+      art: picture.nullable(),
+      birthdays: z
+        .array(
+          z.object({
+            banner: localizedPicture.nullable(),
+            date: z.iso.date(),
+            login: localizedPicture.nullable(),
+            title: namedPicture.nullable(),
+          }),
+        )
+        .describe('The pictures of their birthdays in the game, newest first.'),
+      faces: z
+        .array(
+          picture.extend({
+            expression: z.enum(memberExpressions),
+            number: int,
+          }),
+        )
+        .describe('Their expressions in the stories.'),
+      goods: z
+        .array(
+          picture.extend({
+            id,
+            item: picture
+              .nullable()
+              .describe(
+                'The item to draw on the package in `image`; null where the package shows it already.',
+              ),
+            name: text,
+          }),
+        )
+        .describe('What they hold or wear in the park.'),
+      icons: z.array(picture.extend({ kind: z.enum(memberIconKinds) })),
+      liveSkin: z
+        .object({
+          combo: picture.nullable(),
+          preview: picture.nullable(),
+          tap: picture
+            .nullable()
+            .describe('White on black, to be blended with what is behind it.'),
+          words: z.array(picture.extend({ word: z.enum(liveSkinWords) })),
+        })
+        .describe('How a live looks with the member’s skin.'),
+      outfits: z.object({
+        live: z
+          .array(
+            picture.extend({
+              card: cardName
+                .nullable()
+                .describe('The card that shows the outfit.'),
+              id,
+              name: text,
+            }),
+          )
+          .describe('Outfits for lives.'),
+        park: z
+          .array(picture.extend({ id, name: text }))
+          .describe('Outfits for the park.'),
+      }),
+      room: picture.nullable(),
+      stickers: z
+        .object({
+          join: z
+            .array(namedPicture)
+            .describe(
+              'Given on joining the membership, usable while it lasts.',
+            ),
+          medal: text
+            .nullable()
+            .describe('What the membership’s medal is called.'),
+          trade: z
+            .array(namedPicture)
+            .describe('Traded for medals and kept afterwards.'),
+        })
+        .describe('The stickers of the member’s membership in the game.'),
+      titles: z
+        .array(
+          namedPicture.extend({
+            group: z
+              .enum(memberTitleGroups)
+              .describe(
+                'How it is earned: `unlock` the member, their `rank` reaching `value`, `join` the membership, trade its `medal`s, be among the first `value` of the member’s `rating`, or their rating (`score`) reaching `value`.',
+              ),
+            size: z.enum(memberTitleSizes),
+            value: nullableInt.describe(
+              'The value to reach; for `medal`, the number of the title.',
+            ),
+          }),
+        )
+        .describe('The titles about the member.'),
+    })
+    .describe(
+      'The pictures of a playable member. What the asset revision lacks is left out.',
+    );
+
   const SearchIndex = z
     .object({
       documents: z.array(
@@ -697,8 +892,11 @@ export function createPayloadSchemas<Text extends z.ZodType>(text: Text) {
     Home,
     Member,
     MemberGroup,
+    MemberPictures,
+    MemberProfile,
     Members,
     MemberTheme,
+    MemberVoices,
     MusicDetail,
     MusicList,
     MusicListItem,
@@ -723,10 +921,29 @@ export const payloadSchemasMatchTypes: [
   Same<Inferred<'Home'>, HomePayload>,
   Same<Inferred<'Member'>, CharacterListItemData>,
   Same<Inferred<'MemberGroup'>, MemberGroup>,
+  Same<Inferred<'MemberPictures'>, MemberPicturesPayload>,
+  Same<Inferred<'MemberProfile'>, MemberProfilePayload>,
+  Same<Inferred<'MemberVoices'>, MemberVoicesPayload>,
   Same<Inferred<'MemberTheme'>, MemberTheme>,
   Same<Inferred<'SearchIndex'>, SearchIndexPayload>,
   Same<Inferred<'Themes'>, ThemesPayload>,
   Same<Inferred<'MusicList'>, MusicListPayload>,
   Same<Inferred<'MusicDetail'>, MusicDetailPayload>,
   Same<Inferred<'ChartPreview'>, ChartPreview>,
-] = [true, true, true, true, true, true, true, true, true, true, true, true];
+] = [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+];

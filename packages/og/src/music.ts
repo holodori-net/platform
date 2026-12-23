@@ -43,7 +43,10 @@ const integer = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 export const formatInteger = (value: number) => integer.format(value);
 
 /** Whether a song is playable by `now`: upcoming songs stay off the list. */
-export function isReleased(song: MusicItem, now: number): boolean {
+export function isReleased(
+  song: Pick<MusicItem, 'atLaunch' | 'releasedAt'>,
+  now: number,
+): boolean {
   if (song.atLaunch || !song.releasedAt) return true;
   return Date.parse(song.releasedAt) <= now;
 }

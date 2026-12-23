@@ -13,6 +13,7 @@ import * as characterVoices from '../source/schema/character-voices.ts';
 import * as characters from '../source/schema/characters.ts';
 import * as liveSkillEffectTargets from '../source/schema/live-skill-effect-targets.ts';
 import * as liveSkills from '../source/schema/live-skills.ts';
+import * as memberPages from '../source/schema/member-pages.ts';
 import * as music from '../source/schema/music.ts';
 import * as skillTreeConnectEffects from '../source/schema/skill-tree-connect-effects.ts';
 
@@ -26,6 +27,7 @@ export const sourceTables = [
   characters,
   liveSkillEffectTargets,
   liveSkills,
+  memberPages,
   music,
   skillTreeConnectEffects,
 ]

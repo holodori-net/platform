@@ -84,6 +84,10 @@ export function reachedPages(sources, changed) {
     const file = /** @type {string} */ (queue.shift());
     if (file.startsWith('pages/')) {
       pages.add(file);
+      // A page with pages inside it shows around every one of them.
+      const inside = file.replace(/\.vue$/, '/');
+      for (const other of sources.keys())
+        if (other.startsWith(inside)) pages.add(other);
       continue;
     }
     if (!traced.test(file)) return null;

@@ -14,6 +14,8 @@ const sources = new Map([
   ['pages/[site]/[game]/index.vue', '<CardRow />'],
   ['pages/[site]/[game]/cards/index.vue', '<CardTile />'],
   ['pages/[site]/[game]/about.vue', '<main />'],
+  ['pages/[site]/[game]/members/[id].vue', '<NuxtPage />'],
+  ['pages/[site]/[game]/members/[id]/voices.vue', '<ul />'],
 ]);
 
 const scenarios = [
@@ -49,6 +51,19 @@ test('page routes match the paths they serve', () => {
     !pageRoute('pages/[site]/[game]/index.vue').test('/zh-TW/cht/cards'),
   );
   assert.ok(pageRoute('pages/index.vue').test('/'));
+});
+
+test('a page with pages inside it reaches those too', () => {
+  assert.deepEqual(
+    [
+      ...(reachedPages(sources, ['pages/[site]/[game]/members/[id].vue']) ??
+        []),
+    ].sort(),
+    [
+      'pages/[site]/[game]/members/[id].vue',
+      'pages/[site]/[game]/members/[id]/voices.vue',
+    ],
+  );
 });
 
 test('a util is followed through components to the pages using it', () => {

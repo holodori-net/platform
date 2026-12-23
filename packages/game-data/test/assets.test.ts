@@ -16,6 +16,7 @@ import {
   skillEffectIcons,
   themeImages,
 } from '../src/model/assets.ts';
+import { memberPictures } from '../src/model/member-assets.ts';
 
 /** A resolver that answers every lookup with `{rule}/{id}/{variant}`. */
 const echo: AssetResolver = (rule, id, variant = 'default') =>
@@ -141,6 +142,7 @@ test('every lookup names an index rule of the export rules', async () => {
     'vo_card_cmn_00001_00001-5-uniq-0001-00_situation',
   );
   cardVoice(record, 'vo_live_dial_card_00001_00001-5-uniq-0001-00_myself');
+  memberPictures(record, '00001', '80001');
   const artwork = cardArtwork(record);
   assert.equal(Object.keys(artwork).length, 17);
   for (const [name, id] of lookups) {

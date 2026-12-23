@@ -59,6 +59,7 @@ import { readCharacterList } from './source/character-list.ts';
 import { transformCharacters } from './source/converters/characters.ts';
 import { createGameDatabase, type GameDatabase } from './source/database.ts';
 import { readMemberGroups } from './source/member-groups.ts';
+import { readMemberPages } from './source/member-pages.ts';
 import { readMemberThemes } from './source/member-themes.ts';
 import { readMusic } from './source/music.ts';
 import { buildThemes } from './theme-tokens.ts';
@@ -367,8 +368,9 @@ export function buildFiles(
     ...envelope,
     ...checked(payloadSchemas.Themes, buildThemes(themes), 'the themes'),
   });
-  // Asset revisions exported before the music rules have none of them.
-  const musicAssets: AssetResolver = (rule, id, variant) => {
+  // Asset revisions exported before the rules of the songs and of the
+  // members' pages have none of them.
+  const optionalAssets: AssetResolver = (rule, id, variant) => {
     try {
       return resolve(rule, id, variant);
     } catch {
@@ -377,7 +379,7 @@ export function buildFiles(
   };
   const music = buildMusic(
     readMusic(database),
-    musicAssets,
+    optionalAssets,
     (id) => context.charts?.get(id) ?? null,
   );
   files.set(dataKeys.music(masterVersion), {
@@ -403,11 +405,30 @@ export function buildFiles(
       },
     );
   }
+  const characters = transformCharacters(database);
+  const memberPages = readMemberPages(database, {
+    cards: list.cards,
+    characters,
+    resolve: optionalAssets,
+    songs: music.list.music,
+  });
+  for (const [id, { pictures, profile, voices }] of memberPages) {
+    const what = `the page of member ${id}`;
+    for (const [part, payload] of [
+      ['pictures', checked(payloadSchemas.MemberPictures, pictures, what)],
+      ['profile', checked(payloadSchemas.MemberProfile, profile, what)],
+      ['voices', checked(payloadSchemas.MemberVoices, voices, what)],
+    ] as const)
+      files.set(dataKeys.memberPage(masterVersion, id, part), {
+        ...envelope,
+        ...payload,
+      });
+  }
   files.set(dataKeys.home(masterVersion), {
     ...envelope,
     ...checked(
       payloadSchemas.Home,
-      buildHome(list.cards, transformCharacters(database), resolve, {
+      buildHome(list.cards, characters, resolve, {
         now: Date.parse(context.builtAt),
         songs: music.list.music,
       }),

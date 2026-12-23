@@ -51,11 +51,14 @@ test('the sitemap lists every page once per site language', () => {
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     (match) => match[1],
   );
-  // Home, about, privacy, terms, 4 lists and 3 detail pages, in 3 site languages.
-  assert.equal(locs.length, 11 * 3);
+  // Home, about, privacy, terms, 4 lists, 3 detail pages and the member's 2
+  // other pages, in 3 site languages.
+  assert.equal(locs.length, 13 * 3);
   assert.equal(new Set(locs).size, locs.length);
   assert.ok(locs.includes(`${origin}/zh-TW/cht/music/m0001`));
   assert.ok(locs.includes(`${origin}/ja/jpn/`));
+  assert.ok(locs.includes(`${origin}/en/eng/members/chr-00001/voices`));
+  assert.ok(locs.includes(`${origin}/en/eng/members/chr-00001/pictures`));
   assert.ok(!locs.some((loc) => /search|compare|kor|ind|chs/.test(loc!)));
   assert.ok(
     xml.includes(

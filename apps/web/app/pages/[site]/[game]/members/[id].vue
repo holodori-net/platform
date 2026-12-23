@@ -1,21 +1,17 @@
 <script setup lang="ts">
-import type { HomePayload } from '@holodori/game-data/model/home';
+import type { MemberProfilePayload } from '@holodori/game-data/model/member-pages';
 
-import type {
-  CardsResponse,
-  MembersResponse,
-  Projected,
-} from '~/utils/api-types';
+import type { MembersResponse, Projected } from '~/utils/api-types';
 
-import { memberUrlId } from '~/composables/useCardFilters';
-import { formatMonthDay } from '@holodori/og/date-format';
 import { useAssetUrl } from '~/utils/game-assets';
 import { gameLanguageTags } from '~/utils/locales';
-import { isReleased, type MusicItem } from '~/utils/music';
+import { readMemberPart } from '~/utils/member-page';
+import { isReleased } from '~/utils/music';
 
 /**
- * A member's page (P1Member): who they are, their official colors and their
- * cards, drawn in the theme the site derives from those colors.
+ * A member's page (P2Member): who they are, drawn in the theme the site
+ * derives from their official colors, over three pages of their own: 資料
+ * (`[id]/index.vue`), 語音與音樂 (`voices`) and 圖片 (`pictures`).
  */
 const route = useRoute();
 const { game, path, site, t } = useSite();
@@ -24,16 +20,30 @@ const m = useMemberText();
 const id = computed(() => String(route.params.id));
 const lang = computed(() => gameLanguageTags[game.value]);
 
+/** The member is the same on every tab: the page keeps its place. */
+definePageMeta({
+  scrollToTop: (to, from) =>
+    !('id' in to.params) ||
+    !('id' in from.params) ||
+    to.params.id !== from.params.id ||
+    to.params.site !== from.params.site ||
+    to.params.game !== from.params.game,
+});
+
 const baseURL = apiBase();
 const { data, error, pending, refresh } = await useAsyncData(
   () => `member-${game.value}-${id.value}`,
   async () => {
     const query = { game: game.value };
-    const roster = await $fetch<MembersResponse>('/members', {
-      baseURL,
-      query,
-      retry: 1,
-    });
+    const [roster, profile] = await Promise.all([
+      $fetch<MembersResponse>('/members', { baseURL, query, retry: 1 }),
+      // The introduction and the counts complete the page; it stands without
+      // them, so their failure leaves those parts out.
+      readMemberPart<Projected<MemberProfilePayload>>(id.value, 'profile', {
+        baseURL,
+        query,
+      }).catch(() => null),
+    ]);
     // Members outside the playable roster have no page: no icon, charm,
     // theme or cards, and the site lists them nowhere.
     const member = roster.members.find(
@@ -41,36 +51,7 @@ const { data, error, pending, refresh } = await useAsyncData(
     );
     if (!member) throw createError({ statusCode: 404 });
     const theme = roster.themes.find((entry) => entry.id === member.id);
-    // The birthday and the cards complete the page; it stands
-    // without them, so their failures leave those parts out.
-    const [home, list, music] = await Promise.all([
-      $fetch<Projected<HomePayload>>('/home', { baseURL, query }).catch(
-        () => null,
-      ),
-      $fetch<Pick<CardsResponse, 'cards'>>('/cards', {
-        baseURL,
-        query: { ...query, fields: 'cards' },
-      }).catch(() => null),
-      $fetch<{ music: MusicItem[] }>('/music', { baseURL, query }).catch(
-        () => null,
-      ),
-    ]);
-    // The songs they sing that are open (P2Member 5), newest first.
-    const now = Date.now();
-    const releasedTime = (song: MusicItem) =>
-      song.atLaunch || !song.releasedAt ? 0 : Date.parse(song.releasedAt);
-    const songs = (music?.music ?? [])
-      .filter(
-        (song) =>
-          song.characterIds.includes(member.id) && isReleased(song, now),
-      )
-      .sort((a, b) => releasedTime(b) - releasedTime(a) || b.order - a.order);
-    const birthday = home?.birthdays.find((entry) => entry.id === member.id);
     return {
-      birthday: birthday ? { day: birthday.day, month: birthday.month } : null,
-      cards: (list?.cards ?? [])
-        .filter((card) => card.characterId === member.id)
-        .sort((a, b) => b.rarity - a.rarity || b.order - a.order),
       colors: theme
         ? [theme.color1, theme.color2, theme.color3, theme.color4]
         : null,
@@ -84,12 +65,11 @@ const { data, error, pending, refresh } = await useAsyncData(
         id: member.id,
         name: member.name,
       },
+      profile,
       // The other singers of their songs, for the "with …" line.
       singers: Object.fromEntries(
         roster.members
-          .filter((entry) =>
-            songs.some((song) => song.characterIds.includes(entry.id)),
-          )
+          .filter((entry) => entry.isPlayable !== false)
           .map((entry) => [
             entry.id,
             {
@@ -99,7 +79,6 @@ const { data, error, pending, refresh } = await useAsyncData(
             },
           ]),
       ),
-      songs,
       // The names of the members with a theme, to say whose theme the
       // visitor returns to.
       themeNames: Object.fromEntries(
@@ -128,20 +107,25 @@ if (import.meta.server && error.value) {
 }
 
 const member = computed(() => data.value?.member);
-const cards = computed(() => data.value?.cards ?? []);
 const asset = useAssetUrl();
-const songs = computed(() => data.value?.songs ?? []);
-const singers = computed(() =>
-  Object.fromEntries(
-    Object.entries(data.value?.singers ?? {}).map(([key, entry]) => [
-      key,
-      { color: entry.color, icon: asset(entry.iconPath), name: entry.name },
-    ]),
-  ),
-);
-const songsInList = computed(() => ({
-  path: path('/music'),
-  query: member.value ? { chr: memberUrlId(member.value.id) } : {},
+const comment = computed(() => data.value?.profile?.comment ?? null);
+/** Counted in the header; a song counts once it is open. */
+const counts = computed(() => {
+  const profile = data.value?.profile;
+  if (!profile) return null;
+  const now = Date.now();
+  return {
+    cards: profile.cards,
+    songs: profile.songs.filter((song) => isReleased(song, now)).length,
+  };
+});
+/** What the page under the open tab gets. */
+const tab = computed(() => ({
+  colors: data.value?.colors ?? null,
+  member: data.value ? { icon: data.value.icon, ...data.value.member } : null,
+  memberId: id.value,
+  profile: data.value?.profile ?? null,
+  singers: data.value?.singers ?? {},
 }));
 const avatar = computed(() => asset(data.value?.icon));
 /** An icon that failed to load gives way to the initial. */
@@ -150,27 +134,6 @@ watch(avatar, () => (avatarBroken.value = false));
 /** Drawn on the member's color when their icon is missing. */
 const initial = computed(() => Array.from(member.value?.name ?? '')[0] ?? '');
 const motif = computed(() => asset(data.value?.motif));
-const birthday = computed(() => {
-  const date = data.value?.birthday;
-  if (!date) return null;
-  return formatMonthDay(date.month, date.day);
-});
-const palette = computed(() => {
-  const colors = data.value?.colors;
-  if (!colors) return [];
-  const names = [
-    m('palette.main'),
-    m('palette.accent1'),
-    m('palette.accent2'),
-    m('palette.button'),
-  ];
-  return colors.map((color, index) => ({ color, name: names[index]! }));
-});
-const inList = computed(() => ({
-  path: path('/cards'),
-  query: member.value ? { chr: memberUrlId(member.value.id) } : {},
-}));
-
 // The page wears the member's theme while it is open, unless the visitor
 // turned that off; the layout applies it and returns to theirs afterwards.
 const { prefs, update } = usePrefs();
@@ -246,10 +209,17 @@ useShareMeta(() => {
       : {};
   const lead = [
     ...(data.value?.groups.slice(0, 1) ?? []),
-    preview('member.cards', { n: cards.value.length }),
+    ...(counts.value
+      ? [preview('member.cards', { n: counts.value.cards })]
+      : []),
   ].join(preview('separator'));
+  const named = { member: value.name };
+  const part = /\/(pictures|voices)\/?$/.exec(route.path)?.[1] as
+    'pictures' | 'voices' | undefined;
   return {
-    description: preview('member.description', { lead, member: value.name }),
+    description: part
+      ? m(`${part}.description`, named)
+      : preview('member.description', { lead, ...named }),
     image: {
       alt: value.name,
       image: {
@@ -259,213 +229,168 @@ useShareMeta(() => {
         site: site.value,
       },
     },
-    title: value.name,
+    title: part ? m(`tabs.${part}.title`, named) : value.name,
   };
 });
 </script>
 
 <template>
   <div class="page-stack member-page">
-    <template v-if="waiting">
-      <nav class="breadcrumb" :aria-label="d('breadcrumb.label')">
-        <NuxtLink :to="path('/')">{{ t('common.home') }}</NuxtLink> /
-        <NuxtLink :to="path('/members')">{{ t('nav.members') }}</NuxtLink> /
-        <span
-          class="sk member-page__sk-crumb"
-          :class="{ 'is-hidden': !loading.view.value.skeleton }"
-          aria-hidden="true"
-        />
-      </nav>
-      <LoadingState :shown="loading.view.value.skeleton">
+    <CardDetailState
+      v-if="failed || (!waiting && (error || !member))"
+      :kind="notFound ? 'notFound' : 'error'"
+      @retry="loading.retry(refresh)"
+    />
+    <template v-else>
+      <template v-if="waiting || !member">
+        <nav class="breadcrumb" :aria-label="d('breadcrumb.label')">
+          <NuxtLink :to="path('/')">{{ t('common.home') }}</NuxtLink> /
+          <NuxtLink :to="path('/members')">{{ t('nav.members') }}</NuxtLink> /
+          <span
+            class="sk member-page__sk-crumb"
+            :class="{ 'is-hidden': !loading.view.value.skeleton }"
+            aria-hidden="true"
+          />
+        </nav>
+        <LoadingState :shown="loading.view.value.skeleton">
+          <section class="member-hero">
+            <div class="member-hero__body">
+              <span class="sk member-page__sk-avatar" />
+              <div class="member-hero__text">
+                <span
+                  class="sk"
+                  style="width: 80px; height: 12px; margin: 6px 0"
+                />
+                <span class="sk member-page__sk-name" />
+                <span
+                  class="sk"
+                  style="width: min(260px, 100%); height: 14px; margin: 5px 0"
+                />
+                <dl>
+                  <div>
+                    <span
+                      class="sk"
+                      style="width: 72px; height: 34px; margin: 4px 0"
+                    />
+                  </div>
+                  <div>
+                    <span
+                      class="sk"
+                      style="width: 48px; height: 34px; margin: 4px 0"
+                    />
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </section>
+        </LoadingState>
+      </template>
+      <template v-else>
+        <div v-if="banner" class="member-banner">
+          <img
+            v-if="banner.icon"
+            :src="banner.icon"
+            alt=""
+            width="32"
+            height="32"
+          />
+          <p>
+            {{ m('banner.before') }}<b :lang="lang">{{ banner.name }}</b
+            >{{ m('banner.after') }}
+            <template v-if="banner.own"
+              >{{ m('banner.returnBefore')
+              }}<span :lang="lang">{{ banner.own }}</span
+              >{{ m('banner.returnAfter') }}</template
+            >
+          </p>
+          <div class="member-banner__actions">
+            <button
+              type="button"
+              class="hd-btn hd-btn--primary"
+              @click="keepTheme"
+            >
+              {{ m('banner.keep') }}
+            </button>
+            <button
+              type="button"
+              class="member-banner__quiet"
+              @click="stopAuto"
+            >
+              {{ m('banner.stop') }}
+            </button>
+          </div>
+        </div>
+        <div v-else-if="resumable" class="member-banner member-banner--quiet">
+          <p>{{ m('banner.off') }}</p>
+          <div class="member-banner__actions">
+            <button
+              type="button"
+              class="member-banner__quiet"
+              @click="resumeAuto"
+            >
+              {{ m('banner.resume') }}
+            </button>
+          </div>
+        </div>
+        <nav class="breadcrumb" :aria-label="d('breadcrumb.label')">
+          <NuxtLink :to="path('/')">{{ t('common.home') }}</NuxtLink> /
+          <NuxtLink :to="path('/members')">{{ t('nav.members') }}</NuxtLink> /
+          <span :lang="lang">{{ member.name }}</span>
+        </nav>
+
         <section class="member-hero">
+          <div class="member-hero__decor" aria-hidden="true">
+            <span class="member-hero__panel" />
+            <img
+              v-if="motif"
+              :src="motif"
+              alt=""
+              class="member-hero__motif"
+              draggable="false"
+            />
+          </div>
           <div class="member-hero__body">
-            <span class="sk member-page__sk-avatar" />
+            <img
+              v-if="avatar && !avatarBroken"
+              v-img-error="() => (avatarBroken = true)"
+              :src="avatar"
+              alt=""
+              width="128"
+              height="128"
+              class="member-hero__avatar"
+            />
+            <span
+              v-else
+              class="member-hero__avatar member-hero__avatar--blank"
+              aria-hidden="true"
+              >{{ initial }}</span
+            >
             <div class="member-hero__text">
               <span
-                class="sk"
-                style="width: 80px; height: 12px; margin: 6px 0"
-              />
-              <span class="sk member-page__sk-name" />
-              <dl>
+                v-if="data?.groups.length"
+                class="member-hero__groups"
+                :lang="lang"
+                >{{ data.groups.join(' · ') }}</span
+              >
+              <h1 :lang="lang">{{ member.name }}</h1>
+              <p v-if="comment" :lang="lang">{{ comment }}</p>
+              <dl v-if="counts">
                 <div>
-                  <span
-                    class="sk"
-                    style="width: 72px; height: 34px; margin: 4px 0"
-                  />
+                  <dt>{{ m('cards.label') }}</dt>
+                  <dd>{{ m('cards.count', { n: counts.cards }) }}</dd>
                 </div>
-                <div>
-                  <span
-                    class="sk"
-                    style="width: 48px; height: 34px; margin: 4px 0"
-                  />
+                <div v-if="counts.songs">
+                  <dt>{{ m('songs.label') }}</dt>
+                  <dd>{{ m('songs.count', { n: counts.songs }) }}</dd>
                 </div>
               </dl>
             </div>
           </div>
         </section>
-        <section class="member-cards">
-          <div class="member-cards__head">
-            <h2>
-              {{ m('cards.label') }}<span class="sk member-page__sk-count" />
-            </h2>
-          </div>
-          <div class="member-cards__grid">
-            <CardTileSkeleton v-for="n in 4" :key="n" />
-          </div>
-        </section>
-      </LoadingState>
-    </template>
-    <CardDetailState
-      v-else-if="failed || error || !member"
-      :kind="notFound ? 'notFound' : 'error'"
-      @retry="loading.retry(refresh)"
-    />
-    <template v-else>
-      <div v-if="banner" class="member-banner">
-        <img
-          v-if="banner.icon"
-          :src="banner.icon"
-          alt=""
-          width="32"
-          height="32"
-        />
-        <p>
-          {{ m('banner.before') }}<b :lang="lang">{{ banner.name }}</b
-          >{{ m('banner.after') }}
-          <template v-if="banner.own"
-            >{{ m('banner.returnBefore')
-            }}<span :lang="lang">{{ banner.own }}</span
-            >{{ m('banner.returnAfter') }}</template
-          >
-        </p>
-        <div class="member-banner__actions">
-          <button
-            type="button"
-            class="hd-btn hd-btn--primary"
-            @click="keepTheme"
-          >
-            {{ m('banner.keep') }}
-          </button>
-          <button type="button" class="member-banner__quiet" @click="stopAuto">
-            {{ m('banner.stop') }}
-          </button>
-        </div>
-      </div>
-      <div v-else-if="resumable" class="member-banner member-banner--quiet">
-        <p>{{ m('banner.off') }}</p>
-        <div class="member-banner__actions">
-          <button
-            type="button"
-            class="member-banner__quiet"
-            @click="resumeAuto"
-          >
-            {{ m('banner.resume') }}
-          </button>
-        </div>
-      </div>
-      <nav class="breadcrumb" :aria-label="d('breadcrumb.label')">
-        <NuxtLink :to="path('/')">{{ t('common.home') }}</NuxtLink> /
-        <NuxtLink :to="path('/members')">{{ t('nav.members') }}</NuxtLink> /
-        <span :lang="lang">{{ member.name }}</span>
-      </nav>
-
-      <section class="member-hero">
-        <div class="member-hero__decor" aria-hidden="true">
-          <span class="member-hero__panel" />
-          <img
-            v-if="motif"
-            :src="motif"
-            alt=""
-            class="member-hero__motif"
-            draggable="false"
-          />
-        </div>
-        <div class="member-hero__body">
-          <img
-            v-if="avatar && !avatarBroken"
-            v-img-error="() => (avatarBroken = true)"
-            :src="avatar"
-            alt=""
-            width="128"
-            height="128"
-            class="member-hero__avatar"
-          />
-          <span
-            v-else
-            class="member-hero__avatar member-hero__avatar--blank"
-            aria-hidden="true"
-            >{{ initial }}</span
-          >
-          <div class="member-hero__text">
-            <span
-              v-if="data?.groups.length"
-              class="member-hero__groups"
-              :lang="lang"
-              >{{ data.groups.join(' · ') }}</span
-            >
-            <h1 :lang="lang">{{ member.name }}</h1>
-            <dl>
-              <div v-if="birthday">
-                <dt>{{ m('birthday.label') }}</dt>
-                <dd>{{ birthday }}</dd>
-              </div>
-              <div>
-                <dt>{{ m('cards.label') }}</dt>
-                <dd>{{ m('cards.count', { n: cards.length }) }}</dd>
-              </div>
-              <div v-if="songs.length">
-                <dt>{{ m('songs.label') }}</dt>
-                <dd>{{ m('songs.count', { n: songs.length }) }}</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      <div class="member-page__columns">
-        <div class="member-page__main">
-          <section class="member-cards">
-            <div class="member-cards__head">
-              <h2>{{ m('cards.title', { n: cards.length }) }}</h2>
-              <NuxtLink v-if="cards.length" :to="inList"
-                >{{ m('cards.inList') }}<LinkArrow
-              /></NuxtLink>
-            </div>
-            <div v-if="cards.length" class="member-cards__grid">
-              <CardTile v-for="card in cards" :key="card.id" :card="card" />
-            </div>
-            <p v-else class="member-cards__empty">{{ m('cards.empty') }}</p>
-          </section>
-          <section v-if="songs.length" class="member-songs">
-            <div class="member-cards__head">
-              <h2>{{ m('songs.title', { n: songs.length }) }}</h2>
-              <NuxtLink :to="songsInList"
-                >{{ m('songs.inList') }}<LinkArrow
-              /></NuxtLink>
-            </div>
-            <MusicTrackTable
-              :highlight-character-id="member.id"
-              :members="singers"
-              :songs="songs"
-            />
-          </section>
-        </div>
-        <aside v-if="palette.length" class="member-palette">
-          <h2>{{ m('palette.title') }}</h2>
-          <ul>
-            <li v-for="entry in palette" :key="entry.name">
-              <span
-                class="member-palette__swatch"
-                :style="{ background: entry.color }"
-                aria-hidden="true"
-              />
-              <b>{{ entry.name }}</b>
-              <code>{{ entry.color.toUpperCase() }}</code>
-            </li>
-          </ul>
-          <p>{{ m('palette.note') }}</p>
-        </aside>
-      </div>
+      </template>
+      <MemberTabs :member-id="id" :name="member?.name ?? ''" />
+      <!-- Drawn while the member loads too, so both load side by side. -->
+      <NuxtPage v-bind="tab" />
     </template>
   </div>
 </template>
@@ -553,13 +478,6 @@ useShareMeta(() => {
   height: 32px;
   margin: 8px 0;
 }
-.member-page__sk-count {
-  display: inline-block;
-  width: 40px;
-  height: 18px;
-  margin-left: 10px;
-  vertical-align: -2px;
-}
 .member-hero {
   position: relative;
   padding: 32px 40px;
@@ -639,6 +557,12 @@ useShareMeta(() => {
   line-height: 48px;
   overflow-wrap: anywhere;
 }
+.member-hero p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
 .member-hero dl {
   display: flex;
   flex-wrap: wrap;
@@ -659,115 +583,6 @@ useShareMeta(() => {
   font-size: 16px;
   line-height: 24px;
   font-weight: 700;
-}
-
-.member-page__columns {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 28px;
-}
-.member-page__main {
-  flex: 999 1 640px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 36px;
-}
-.member-cards,
-.member-songs {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.member-cards__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-}
-.member-cards h2,
-.member-songs h2 {
-  margin: 0;
-  font-size: 22px;
-  line-height: 30px;
-}
-.member-cards__head a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-}
-@media (hover: hover) {
-  .member-cards__head a:hover {
-    text-decoration: underline;
-  }
-}
-.member-cards__head a:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-.member-cards__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-  column-gap: 20px;
-}
-.member-cards__empty {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.member-palette {
-  flex: 1 1 320px;
-  min-width: 0;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
-}
-.member-palette h2 {
-  margin: 0 0 12px;
-  font-size: 17px;
-  line-height: 24px;
-}
-.member-palette ul {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.member-palette li {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-.member-palette__swatch {
-  height: 56px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-.member-palette b {
-  font-size: 13px;
-  line-height: 18px;
-}
-.member-palette code {
-  font-family: 'Noto Sans Mono', ui-monospace, monospace;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--text-muted);
-}
-.member-palette p {
-  margin: 12px 0 0;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--text-muted);
 }
 
 /* Phones: the colored panel moves behind the top of the card, so the name

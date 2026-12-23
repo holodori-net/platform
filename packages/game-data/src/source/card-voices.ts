@@ -17,11 +17,11 @@ export type CardVoiceSource = Omit<CardVoiceLine, 'audio'> & {
 };
 
 /** The condition of the voices a card brings: having obtained it. */
-const OBTAINED = 'cd-obtain-';
+export const OBTAINED = 'cd-obtain-';
 const LIVE_CATEGORY = 'character_voice_category-live';
 
 /** The game names a card's line `【{card} {member}】{line}`. */
-const lineName = (name: string) => name.replace(/^【.*】/s, '').trim();
+export const lineName = (name: string) => name.replace(/^【.*】/s, '').trim();
 
 /**
  * The voice lines each card brings, by card id, as the game's voice list

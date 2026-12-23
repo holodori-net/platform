@@ -162,6 +162,9 @@ const ThemesResponse = payload.Themes.extend(version);
 const CardResponse = payload.CardDetail.extend(version);
 const GachasResponse = payload.Gachas.extend(version);
 const MembersResponse = payload.Members.extend(version);
+const MemberPicturesResponse = payload.MemberPictures.extend(version);
+const MemberProfileResponse = payload.MemberProfile.extend(version);
+const MemberVoicesResponse = payload.MemberVoices.extend(version);
 const MusicListResponse = payload.MusicList.extend(version);
 const MusicResponse = payload.MusicDetail.extend(version);
 const ChartResponse = payload.ChartPreview.extend(version);
@@ -194,8 +197,11 @@ const schemas = {
   Health,
   HomeResponse,
   LocalizedText,
+  MemberPicturesResponse,
+  MemberProfileResponse,
   MemberResponse,
   MembersResponse,
+  MemberVoicesResponse,
   MetaResponse,
   MusicListResponse,
   MusicResponse,
@@ -342,6 +348,25 @@ const versioned: Param[] = [
   { in: 'query', name: 'game', schema: gameParam },
 ];
 
+/** One part of a playable member's page. */
+const memberPart = (op: {
+  description: string;
+  response: keyof typeof schemas;
+  summary: string;
+}) =>
+  operation({
+    ...op,
+    errors: {
+      ...errors.versioned,
+      '404': error(
+        '`member_not_found`: not the id of a playable member, or the version was built before it had this; `version_not_found`: unknown `mv`.',
+      ),
+    },
+    headers: versionedCache,
+    params: [{ in: 'path', name: 'id', schema: memberIdParam }, ...versioned],
+    tag: 'Members',
+  });
+
 /** The OpenAPI 3.1 document of the public API (`/internal` is not part of it). */
 export function openApiDocument(revision: string) {
   return {
@@ -446,6 +471,24 @@ export function openApiDocument(revision: string) {
         response: 'MemberResponse',
         summary: 'Get a member',
         tag: 'Members',
+      }),
+      '/members/{id}/pictures': memberPart({
+        description:
+          'The pictures of a playable member: full art, room, outfits, park items, membership stickers, titles, birthday pictures, story expressions, Live skin and icons. Pictures with words in them come in the language of `game`.',
+        response: 'MemberPicturesResponse',
+        summary: 'Get a member’s pictures',
+      }),
+      '/members/{id}/profile': memberPart({
+        description:
+          'A playable member’s greeting, introduction, birthday, debut, fan name and channels, with how many cards they have and the songs they sing.',
+        response: 'MemberProfileResponse',
+        summary: 'Get a member’s profile',
+      }),
+      '/members/{id}/voices': memberPart({
+        description:
+          'The voice lines of a playable member, what they and each partner say to each other in a live, and the music of their profile, with the text of every line.',
+        response: 'MemberVoicesResponse',
+        summary: 'Get a member’s voices',
       }),
       '/music': operation({
         description:

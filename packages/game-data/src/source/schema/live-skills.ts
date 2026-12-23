@@ -6,6 +6,7 @@ export const costume = snakeCase.table('Costume', {
   assetId: text().notNull(),
   nameLangId: text().notNull(),
   liveLeaderSkillId: text(),
+  order: integer(),
 });
 
 export const langCostume = snakeCase.table(

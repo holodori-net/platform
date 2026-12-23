@@ -26,6 +26,8 @@ export {
   dataKey,
   dataKeys,
   dataPrefix,
+  type MemberPagePart,
+  memberPageParts,
   type Meta,
   metaSchema,
   payloadEnvelopeSchema,
