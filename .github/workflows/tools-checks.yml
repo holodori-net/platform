@@ -1,0 +1,85 @@
+name: Tools checks
+run-name: Tools checks ${{ inputs.sha }}
+
+# Runs the private tools repository's checks on one of its commits, so that
+# repository needs no Actions of its own. Its scripts/platform.sh starts this
+# for a pull request's head and reports the result there; tools-images.yml
+# calls it before it deploys a commit.
+#
+# Only people who can write to this repository can start it. It must never
+# run on pull_request or pull_request_target: it reads a deploy key. Its log
+# is public.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit of the tools repository (40 hex characters)
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      sha:
+        required: true
+        type: string
+    secrets:
+      TOOLS_REPOSITORY:
+        required: true
+      TOOLS_DEPLOY_KEY:
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Through the environment: inputs must not become shell text.
+      - env:
+          SHA: ${{ inputs.sha }}
+        run: '[[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "not a commit: $SHA" >&2; exit 1; }'
+      # The whole history, to find the commits that are not on main yet. The
+      # key is removed again before anything from the checkout runs.
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ secrets.TOOLS_REPOSITORY }}
+          ref: ${{ inputs.sha }}
+          ssh-key: ${{ secrets.TOOLS_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@holodori-net'
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit messages
+        run: |
+          if git merge-base --is-ancestor HEAD origin/main; then
+            echo "Already on main."
+          else
+            corepack pnpm exec commitlint --from origin/main --to HEAD
+          fi
+      - run: corepack pnpm check
+
+  unity-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ secrets.TOOLS_REPOSITORY }}
+          ref: ${{ inputs.sha }}
+          ssh-key: ${{ secrets.TOOLS_DEPLOY_KEY }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install --require-hashes -r packages/assets/unity/requirements.lock
+      - run: python -m unittest -v
+        working-directory: packages/assets/unity
