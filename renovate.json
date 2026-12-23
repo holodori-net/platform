@@ -1,26 +1,38 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommitsDisabled"],
+  "extends": [
+    "config:recommended",
+    "group:all",
+    ":semanticCommits",
+    ":semanticCommitTypeAll(chore)"
+  ],
   "timezone": "Asia/Taipei",
-  "schedule": ["before 6am"],
+  "schedule": ["* 0-5 * * 1"],
   "rangeStrategy": "bump",
+  "automerge": true,
+  "platformAutomerge": false,
+  "minimumReleaseAge": "3 days",
+  "osvVulnerabilityAlerts": true,
   "lockFileMaintenance": {
-    "enabled": true
+    "enabled": true,
+    "schedule": ["* 0-5 * * 1"]
   },
   "packageRules": [
     {
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "pin",
-        "digest",
-        "lockFileMaintenance"
-      ],
-      "automerge": true
+      "matchPackageNames": ["@holodori-net/**"],
+      "minimumReleaseAge": null,
+      "description": "Our own packages need no waiting time"
     },
     {
-      "matchDepTypes": ["devDependencies"],
-      "automerge": true
+      "matchPackageNames": ["node"],
+      "rangeStrategy": "replace",
+      "minimumReleaseAge": null,
+      "description": "Name only the Node major; no waiting time, because Docker tags carry no release date and .nvmrc and the images must move together"
+    },
+    {
+      "matchPackageNames": ["drizzle-kit", "drizzle-orm"],
+      "allowedVersions": "!/-[0-9a-f]{7,}$/",
+      "description": "Skip the snapshot builds Drizzle publishes between releases"
     },
     {
       "matchPackageNames": ["typescript"],
