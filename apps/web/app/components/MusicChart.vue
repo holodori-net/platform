@@ -485,9 +485,13 @@ watch(difficulty, () => {
   gap: 10px;
   margin-top: 10px;
 }
-/* Room below for the bar while it stays at the bottom of the screen. */
-.music-chart.is-pinned {
-  padding-bottom: 50dvh;
+/*
+ * Room below for the bar while it stays at the bottom of the screen. Not a
+ * padding: a sticky element stays out of its parent's padding.
+ */
+.music-chart.is-pinned::after {
+  content: '';
+  height: calc(50dvh - 10px);
 }
 .music-chart__head {
   display: flex;
