@@ -4,22 +4,15 @@ import { ImageOff } from '@lucide/vue';
 import type { GalleryPicture } from '~/utils/member-gallery';
 
 /**
- * A tile's picture, in a frame of its shape: the small copy, loaded when it
+ * A tile's picture, in a frame of its shape: the original, loaded when it
  * comes near. A shared package draws the item it holds on top. A picture that
  * cannot be loaded leaves an icon.
  */
 const props = defineProps<{ picture: GalleryPicture }>();
 const emit = defineEmits<{ broken: [] }>();
 const asset = useAssetUrl();
-const files = computed(() => {
-  const { image, item, thumbnail } = props.picture;
-  return {
-    item: item ? asset(item.thumbnail ?? item.image) : null,
-    src: asset(thumbnail ?? image),
-  };
-});
-const src = computed(() => files.value.src);
-const item = computed(() => files.value.item);
+const src = computed(() => asset(props.picture.image));
+const item = computed(() => asset(props.picture.item));
 const broken = ref(false);
 watch(src, () => (broken.value = false));
 function onBroken() {
@@ -87,6 +80,7 @@ function onBroken() {
   object-fit: cover;
 }
 .member-picture--square,
+.member-picture--outfit,
 .member-picture--item,
 .member-picture--tap,
 .member-picture--title-small {

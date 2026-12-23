@@ -87,8 +87,11 @@ const attributes = computed(() =>
 .picture-tile__name {
   overflow-wrap: anywhere;
 }
-/* On the picture, so its loading hint covers the tile. */
-.picture-tile--item :deep(.member-picture) img {
+/* A cut-out figure or thing never touches the edge. On the picture, so its
+   loading hint covers the tile. */
+.picture-tile--art :deep(.member-picture) img,
+.picture-tile--item :deep(.member-picture) img,
+.picture-tile--outfit :deep(.member-picture) img {
   padding: 8%;
 }
 /* Titles and packages are drawn with their own edge. */

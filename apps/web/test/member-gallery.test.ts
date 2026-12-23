@@ -78,6 +78,6 @@ test('the viewer loads the original of every picture', () => {
       for (const picture of shown) {
         const { image, item } = viewerPicture(picture, url);
         assert.equal(image, picture.image);
-        assert.equal(item?.image, picture.item?.image);
+        assert.equal(item?.image, picture.item);
       }
 });
