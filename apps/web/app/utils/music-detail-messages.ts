@@ -82,8 +82,9 @@ const zhTW = {
   'error.title': '資料暫時讀不到',
   'info.mvNone': '無',
   'info.youtube': '官方 MV（YouTube）',
+  jacket: '歌曲封面',
   'jacket.alt': '{title} 封面',
-  'jacket.open': '開啟原尺寸封面',
+  'jacket.open': '放大檢視封面',
   'list.title': '音樂',
   'meta.description':
     '{title}（{singer}）｜{obtain}。四難度、音符數、得分效率與 MV。',
@@ -116,12 +117,10 @@ const zhTW = {
   'share.label': '分享',
   'slides.alt': '{title} 圖片輪播 第 {n} 張',
   'slides.autoplay': '自動播放中',
-  'slides.close': '關閉',
   'slides.every': '每 4 秒換一張',
   'slides.everyShort': '每 4 秒',
   'slides.failed': '圖片載入失敗',
   'slides.fullscreen': '全螢幕',
-  'slides.label': '{title} 圖片輪播',
   'slides.loading': '圖片載入中…',
   'slides.next': '下一張',
   'slides.nth': '第 {n} 張',
@@ -129,6 +128,7 @@ const zhTW = {
   'slides.paused': '自動播放已暫停',
   'slides.prev': '上一張',
   'slides.resume': '繼續自動播放',
+  'slides.source': 'MV 圖片輪播',
 };
 
 export type MusicDetailMessageKey = keyof typeof zhTW;
@@ -213,8 +213,9 @@ const ja: Record<MusicDetailMessageKey, string> = {
   'error.title': 'データを読み込めません',
   'info.mvNone': 'なし',
   'info.youtube': '公式 MV（YouTube）',
+  jacket: 'ジャケット',
   'jacket.alt': '{title} のジャケット',
-  'jacket.open': 'ジャケットを原寸で開く',
+  'jacket.open': 'ジャケットを拡大',
   'list.title': '楽曲',
   'meta.description':
     '{title}（{singer}）｜{obtain}。難易度・ノーツ数・スコア効率・MV。',
@@ -248,12 +249,10 @@ const ja: Record<MusicDetailMessageKey, string> = {
   'share.label': '共有',
   'slides.alt': '{title} スライドショー {n} 枚目',
   'slides.autoplay': '自動再生中',
-  'slides.close': '閉じる',
   'slides.every': '4 秒ごとに切り替え',
   'slides.everyShort': '4 秒ごと',
   'slides.failed': '画像を読み込めません',
   'slides.fullscreen': '全画面',
-  'slides.label': '{title} スライドショー',
   'slides.loading': '画像を読み込み中…',
   'slides.next': '次へ',
   'slides.nth': '{n} 枚目',
@@ -261,6 +260,7 @@ const ja: Record<MusicDetailMessageKey, string> = {
   'slides.paused': '自動再生を停止中',
   'slides.prev': '前へ',
   'slides.resume': '自動再生を再開',
+  'slides.source': 'MV スライドショー',
 };
 
 const en: Record<MusicDetailMessageKey, string> = {
@@ -344,8 +344,9 @@ const en: Record<MusicDetailMessageKey, string> = {
   'error.title': "Can't load the data right now",
   'info.mvNone': 'None',
   'info.youtube': 'Official MV (YouTube)',
+  jacket: 'Jacket',
   'jacket.alt': '{title} jacket',
-  'jacket.open': 'Open the full-size jacket',
+  'jacket.open': 'Enlarge the jacket',
   'list.title': 'Music',
   'meta.description':
     '{title} ({singer}) | {obtain}. Difficulties, note counts, score efficiency and MV.',
@@ -379,12 +380,10 @@ const en: Record<MusicDetailMessageKey, string> = {
   'share.label': 'Share',
   'slides.alt': '{title} slideshow, image {n}',
   'slides.autoplay': 'Playing',
-  'slides.close': 'Close',
   'slides.every': 'Every 4 s',
   'slides.everyShort': 'Every 4 s',
   'slides.failed': "Can't load the image",
   'slides.fullscreen': 'Full screen',
-  'slides.label': '{title} slideshow',
   'slides.loading': 'Loading the image…',
   'slides.next': 'Next',
   'slides.nth': 'Image {n}',
@@ -392,6 +391,7 @@ const en: Record<MusicDetailMessageKey, string> = {
   'slides.paused': 'Paused',
   'slides.prev': 'Previous',
   'slides.resume': 'Play the slideshow',
+  'slides.source': 'MV slideshow',
 };
 
 const messages: Record<SiteLocale, Record<MusicDetailMessageKey, string>> = {

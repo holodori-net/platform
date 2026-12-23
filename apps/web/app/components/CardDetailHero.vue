@@ -2,7 +2,6 @@
 import {
   ImageOff,
   LoaderCircle,
-  X,
   Maximize,
   RotateCcw,
   Square,
@@ -98,15 +97,7 @@ const motion = ref(true);
 const signature = ref(true);
 /** Movies start in the browser only, once the stored choices are known. */
 const ready = ref(false);
-const canFullscreen = ref(false);
-/**
- * iPhone Safari has no Fullscreen API for elements: there the art opens in
- * a viewer that covers the page instead (the old site's fullscreen dialog).
- */
-const nativeFullscreen = ref(false);
-const pseudoFullscreen = ref(false);
 const calm = ref(false);
-const screen = useTemplateRef<HTMLElement>('screen');
 const stored = {
   motion: 'holodori-card-motion',
   signature: 'holodori-card-signature',
@@ -132,9 +123,6 @@ onMounted(() => {
   const quiet = calm.value || connection?.saveData === true;
   motion.value = (recall('motion') ?? (quiet ? '0' : '1')) === '1';
   signature.value = (recall('signature') ?? '1') === '1';
-  nativeFullscreen.value =
-    typeof screen.value?.requestFullscreen === 'function';
-  canFullscreen.value = true;
   ready.value = true;
 });
 // A movie that fails to play switches itself off; only choices are stored.
@@ -146,57 +134,93 @@ function setSignature(event: Event) {
   signature.value = (event.target as HTMLInputElement).checked;
   remember('signature', signature.value);
 }
+// --- The site's viewer (P8ViewCard): the card moves into it as it is, so its
+// movie and signature go on, larger ---
+const viewing = ref(false);
+const viewer = useTemplateRef<{ enterFullscreen: () => Promise<void> }>(
+  'viewer',
+);
+const viewerPlace = useTemplateRef<HTMLElement>('viewerPlace');
+const place = useTemplateRef<HTMLElement>('place');
+const artworkBox = useTemplateRef<HTMLElement>('artworkBox');
 const fullscreenButton = useTemplateRef<HTMLButtonElement>('fullscreenButton');
-const closeButton = useTemplateRef<HTMLButtonElement>('closeButton');
-function toggleFullscreen() {
-  if (!nativeFullscreen.value) return setPseudoFullscreen(true);
-  if (document.fullscreenElement) void document.exitFullscreen();
-  else void screen.value?.requestFullscreen();
+/** The card is in the viewer. */
+const lifted = ref(false);
+/** The page keeps the card's height meanwhile, so it does not move. */
+const heldHeight = ref(0);
+async function openViewer(wholeScreen = false) {
+  heldHeight.value = place.value?.offsetHeight ?? 0;
+  viewing.value = true;
+  await nextTick();
+  // The element itself moves, so its movie plays on.
+  if (!viewerPlace.value || !artworkBox.value) return;
+  viewerPlace.value.append(artworkBox.value);
+  lifted.value = true;
+  if (wholeScreen) await viewer.value?.enterFullscreen();
 }
-function setPseudoFullscreen(on: boolean) {
-  if (on === pseudoFullscreen.value) return;
-  pseudoFullscreen.value = on;
-  document.documentElement.classList.toggle('card-hero-viewer-open', on);
-  setFullscreen(on);
-  if (on) void nextTick(() => closeButton.value?.focus());
-  else fullscreenButton.value?.focus();
+/** Pressing the art opens the viewer, except its retry button. */
+const opens = computed(() => ready.value && !artBroken.value && !lifted.value);
+function onArt(event: MouseEvent) {
+  if (opens.value && !(event.target as Element).closest('button'))
+    void openViewer();
 }
-function onViewerKey(event: KeyboardEvent) {
-  if (!pseudoFullscreen.value) return;
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    setPseudoFullscreen(false);
-  } else if (event.key === 'Tab' && screen.value) {
-    // Focus stays inside the viewer, as in a dialog.
-    const stops = [
-      ...screen.value.querySelectorAll<HTMLElement>('button:not([disabled])'),
-    ];
-    const first = stops[0];
-    const last = stops.at(-1);
-    const inside = screen.value.contains(document.activeElement);
-    if (!first || !last) return;
-    if (event.shiftKey && (document.activeElement === first || !inside)) {
-      event.preventDefault();
-      last.focus();
-    } else if (
-      !event.shiftKey &&
-      (document.activeElement === last || !inside)
-    ) {
-      event.preventDefault();
-      first.focus();
-    }
+/** Card units: the frame hangs over to the left by this much with its key ring. */
+const HANG = 128 / 1024;
+/** Its height over its width, while the title has one line. */
+const TALL = 760 / 1024;
+const viewerWidth = ref(0);
+const viewerBare = ref(false);
+/** As large as the viewer has room for; a title of more lines makes it taller. */
+async function fitViewer() {
+  const { clientHeight: height = 0, clientWidth: width = 0 } =
+    viewerPlace.value ?? {};
+  if (!width || !height) return;
+  // Without the key ring where there is no room for it, as on phones.
+  viewerBare.value = width <= 640 || height <= 500;
+  viewerWidth.value = Math.min(
+    viewerBare.value ? width - 8 : width / (1 + HANG),
+    height / TALL,
+  );
+  for (let round = 0; round < 3; round++) {
+    await nextTick();
+    const tall = artworkBox.value?.offsetHeight ?? 0;
+    if (tall <= height + 1) return;
+    viewerWidth.value *= height / tall;
   }
 }
+let viewerObserver: ResizeObserver | undefined;
+watch(lifted, async (now) => {
+  viewerObserver?.disconnect();
+  if (now) {
+    await fitViewer();
+    viewerObserver = new ResizeObserver(() => void fitViewer());
+    if (viewerPlace.value) viewerObserver.observe(viewerPlace.value);
+    return;
+  }
+  // From the art too: that is where the keyboard finds it.
+  await nextTick();
+  fullscreenButton.value?.focus({ preventScroll: true });
+});
+// Back in its place before the viewer goes, which would take it along.
+watch(
+  viewing,
+  (now) => {
+    if (now || !lifted.value) return;
+    place.value?.append(artworkBox.value!);
+    lifted.value = false;
+  },
+  { flush: 'sync' },
+);
+onBeforeUnmount(() => viewerObserver?.disconnect());
 
 // --- Voice line: 5★ cards only; others have no path (P1DetailVoiceStates) ---
 const voiceSrc = computed(() => asset(props.media?.voice) ?? null);
 const voice = useCardVoice(voiceSrc);
-const fullscreen = ref(false);
-/** The fullscreen failure note fades after a while; replay brings it back. */
+/** The viewer's failure note fades after a while; replay brings it back. */
 const voiceNote = ref(false);
 let voiceNoteTimer: ReturnType<typeof setTimeout> | undefined;
 watch(
-  () => voice.failed.value && fullscreen.value,
+  () => voice.failed.value && viewing.value,
   (show) => {
     clearTimeout(voiceNoteTimer);
     voiceNote.value = show;
@@ -204,121 +228,122 @@ watch(
       voiceNoteTimer = setTimeout(() => (voiceNote.value = false), 3000);
   },
 );
-function setFullscreen(now: boolean) {
-  if (now === fullscreen.value) return;
-  fullscreen.value = now;
+watch(viewing, (now) => {
   if (!voiceSrc.value) return;
   if (now) voice.enterFullscreen();
   else voice.stop();
-}
-function onFullscreenChange() {
-  setFullscreen(document.fullscreenElement === screen.value);
-}
-onMounted(() => {
-  document.addEventListener('fullscreenchange', onFullscreenChange);
-  document.addEventListener('keydown', onViewerKey);
 });
-onBeforeUnmount(() => {
-  document.removeEventListener('fullscreenchange', onFullscreenChange);
-  document.removeEventListener('keydown', onViewerKey);
-  document.documentElement.classList.remove('card-hero-viewer-open');
-  clearTimeout(voiceNoteTimer);
-});
+onBeforeUnmount(() => clearTimeout(voiceNoteTimer));
 </script>
 
 <template>
   <div class="card-hero" :style="color ? { '--card-color': color } : undefined">
-    <div class="card-hero__artwork">
-      <header ref="title" class="card-hero__title">
-        <!-- The tag's colour until its shape and patterns are there: they are
+    <div
+      ref="place"
+      :style="lifted ? { height: `${heldHeight}px` } : undefined"
+    >
+      <div
+        ref="artworkBox"
+        class="card-hero__artwork"
+        :class="{ 'card-hero__artwork--bare': lifted && viewerBare }"
+        :style="{
+          '--card-color': color ?? undefined,
+          marginLeft:
+            lifted && !viewerBare ? `${viewerWidth * HANG}px` : undefined,
+          width: lifted ? `${viewerWidth}px` : undefined,
+        }"
+      >
+        <header ref="title" class="card-hero__title">
+          <!-- The tag's colour until its shape and patterns are there: they are
              masks and borders, so the pictures beside it tell when. -->
-        <div v-if="titleBase" class="card-hero__title-wait" aria-hidden="true">
-          <img v-for="src in titlePictures" :key="src" :src="src" alt="" />
-        </div>
-        <div
-          v-if="titleBase"
-          class="card-hero__title-layers"
-          :style="{ '--title-base': `url('${titleBase}')` }"
-          aria-hidden="true"
-        >
           <div
-            class="card-hero__glitter"
-            :style="{ backgroundImage: `url('${artwork('titleGlitter')}')` }"
-          />
+            v-if="titleBase"
+            class="card-hero__title-wait"
+            aria-hidden="true"
+          >
+            <img v-for="src in titlePictures" :key="src" :src="src" alt="" />
+          </div>
           <div
-            class="card-hero__wave"
-            :style="{ backgroundImage: `url('${artwork('titleWave')}')` }"
-          />
-          <div
-            class="card-hero__glow"
-            :style="{ borderImageSource: `url('${artwork('titleGlow')}')` }"
-          />
-        </div>
-        <div v-else class="card-hero__title-fallback" aria-hidden="true" />
-        <div
-          v-if="titleBase"
-          class="card-hero__title-outline"
-          :style="{ borderImageSource: `url('${artwork('titleOutline')}')` }"
-          aria-hidden="true"
-        />
-        <div class="card-hero__title-content">
-          <h1 :lang="lang">{{ card.name }}</h1>
-          <div class="card-hero__member">
-            <NuxtLink :to="memberLink" :lang="lang"
-              >{{ card.characterName }}<LinkArrow :stroke-width="2.5"
-            /></NuxtLink>
-            <CardGroupLabel
-              v-for="group in groups"
-              :key="group.id"
-              :group="group"
-              :artwork="props.artwork"
-              :lang="lang"
+            v-if="titleBase"
+            class="card-hero__title-layers"
+            :style="{ '--title-base': `url('${titleBase}')` }"
+            aria-hidden="true"
+          >
+            <div
+              class="card-hero__glitter"
+              :style="{
+                backgroundImage: `url('${artwork('titleGlitter')}')`,
+              }"
+            />
+            <div
+              class="card-hero__wave"
+              :style="{ backgroundImage: `url('${artwork('titleWave')}')` }"
+            />
+            <div
+              class="card-hero__glow"
+              :style="{ borderImageSource: `url('${artwork('titleGlow')}')` }"
             />
           </div>
-        </div>
-      </header>
+          <div v-else class="card-hero__title-fallback" aria-hidden="true" />
+          <div
+            v-if="titleBase"
+            class="card-hero__title-outline"
+            :style="{
+              borderImageSource: `url('${artwork('titleOutline')}')`,
+            }"
+            aria-hidden="true"
+          />
+          <div class="card-hero__title-content">
+            <h1 :lang="lang">{{ card.name }}</h1>
+            <div class="card-hero__member">
+              <NuxtLink :to="memberLink" :lang="lang"
+                >{{ card.characterName }}<LinkArrow :stroke-width="2.5"
+              /></NuxtLink>
+              <CardGroupLabel
+                v-for="group in groups"
+                :key="group.id"
+                :group="group"
+                :artwork="props.artwork"
+                :lang="lang"
+              />
+            </div>
+          </div>
+        </header>
 
-      <div class="card-hero__frame">
-        <div class="card-hero__ornaments" aria-hidden="true">
-          <img
-            v-if="decoration('chain')"
-            :src="decoration('chain')!"
-            alt=""
-            class="card-hero__chain card-hero__ornament"
-            draggable="false"
+        <div class="card-hero__frame">
+          <div class="card-hero__ornaments" aria-hidden="true">
+            <img
+              v-if="decoration('chain')"
+              :src="decoration('chain')!"
+              alt=""
+              class="card-hero__chain card-hero__ornament"
+              draggable="false"
+            />
+            <img
+              v-if="decoration('motif')"
+              :src="decoration('motif')!"
+              alt=""
+              class="card-hero__motif card-hero__ornament pic pic--disc"
+              draggable="false"
+            />
+          </div>
+          <div
+            class="card-hero__frame-base"
+            :style="{ borderImageSource: `url('${artwork('cardBase')}')` }"
+            aria-hidden="true"
           />
-          <img
-            v-if="decoration('motif')"
-            :src="decoration('motif')!"
-            alt=""
-            class="card-hero__motif card-hero__ornament pic pic--disc"
-            draggable="false"
+          <div
+            class="card-hero__frame-outline"
+            :style="{ borderImageSource: `url('${artwork('cardOutline')}')` }"
+            aria-hidden="true"
           />
-        </div>
-        <div
-          class="card-hero__frame-base"
-          :style="{ borderImageSource: `url('${artwork('cardBase')}')` }"
-          aria-hidden="true"
-        />
-        <div
-          class="card-hero__frame-outline"
-          :style="{ borderImageSource: `url('${artwork('cardOutline')}')` }"
-          aria-hidden="true"
-        />
-        <div class="card-hero__card">
-          <div class="card-hero__stage">
-            <Teleport to="body" :disabled="!pseudoFullscreen">
+          <div class="card-hero__card">
+            <div class="card-hero__stage">
+              <!-- For the keyboard, the button below does the same. -->
               <div
-                ref="screen"
                 class="card-hero__screen"
-                :class="{ 'card-hero__screen--viewer': pseudoFullscreen }"
-                :role="pseudoFullscreen ? 'dialog' : undefined"
-                :aria-modal="pseudoFullscreen ? 'true' : undefined"
-                :aria-label="
-                  pseudoFullscreen
-                    ? d('art.viewerLabel', { name: card.name })
-                    : undefined
-                "
+                :class="{ 'card-hero__screen--opens': opens }"
+                @click="onArt"
               >
                 <img
                   v-if="art && !artBroken"
@@ -346,112 +371,103 @@ onBeforeUnmount(() => {
                   :media="props.media"
                   :variant="bloomed ? 'full_1' : 'full_0'"
                 />
-                <div
-                  v-if="fullscreen && voiceSrc"
-                  class="card-hero__voice-overlay"
-                >
-                  <button
-                    type="button"
-                    class="card-hero__voice-round"
-                    :aria-label="d('art.voiceReplay')"
-                    :title="d('art.voiceReplay')"
-                    :aria-busy="voice.loading.value || undefined"
-                    @click="voice.replay"
-                  >
-                    <LoaderCircle
-                      v-if="voice.loading.value"
-                      :size="20"
-                      class="card-hero__spin"
-                      aria-hidden="true"
-                    />
-                    <RotateCcw v-else :size="20" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    class="card-hero__voice-round"
-                    :aria-label="d('art.voiceMute')"
-                    :title="d('art.voiceMute')"
-                    :aria-pressed="voice.muted.value"
-                    @click="voice.toggleMuted"
-                  >
-                    <VolumeX
-                      v-if="voice.muted.value"
-                      :size="20"
-                      aria-hidden="true"
-                    />
-                    <Volume2 v-else :size="20" aria-hidden="true" />
-                  </button>
-                  <span
-                    v-if="voiceNote"
-                    role="status"
-                    class="card-hero__voice-pill"
-                    >{{ d('art.voiceFailed') }}</span
-                  >
-                </div>
-                <button
-                  v-if="pseudoFullscreen"
-                  ref="closeButton"
-                  type="button"
-                  class="card-hero__voice-round card-hero__viewer-close"
-                  :aria-label="d('art.closeFullscreen')"
-                  :title="d('art.closeFullscreen')"
-                  @click="setPseudoFullscreen(false)"
-                >
-                  <X :size="20" aria-hidden="true" />
-                </button>
               </div>
-            </Teleport>
-            <img
-              v-if="attribute"
-              :src="attribute"
-              :alt="t(`attr.${card.attributeType}` as MessageKey)"
-              :title="t(`attr.${card.attributeType}` as MessageKey)"
-              class="card-hero__attr"
-              draggable="false"
-            />
-            <span
-              class="card-hero__stars"
-              role="img"
-              :aria-label="t('rarity.stars', { n: card.rarity })"
-              :title="t('rarity.stars', { n: card.rarity })"
-            >
               <img
-                v-for="n in card.rarity"
-                :key="n"
-                :src="calm ? gameIcons.rarityStar : rarityAnimation"
-                alt=""
+                v-if="attribute"
+                :src="attribute"
+                :alt="t(`attr.${card.attributeType}` as MessageKey)"
+                :title="t(`attr.${card.attributeType}` as MessageKey)"
+                class="card-hero__attr"
                 draggable="false"
               />
-            </span>
+              <span
+                class="card-hero__stars"
+                role="img"
+                :aria-label="t('rarity.stars', { n: card.rarity })"
+                :title="t('rarity.stars', { n: card.rarity })"
+              >
+                <img
+                  v-for="n in card.rarity"
+                  :key="n"
+                  :src="calm ? gameIcons.rarityStar : rarityAnimation"
+                  alt=""
+                  draggable="false"
+                />
+              </span>
+            </div>
           </div>
-        </div>
-        <div
-          v-if="decoration('wiring')"
-          class="card-hero__wiring-mask"
-          :style="{ maskImage: `url('${artwork('ringMask')}')` }"
-          aria-hidden="true"
-        >
-          <img
-            :src="decoration('wiring')!"
-            alt=""
-            class="card-hero__wiring card-hero__ornament"
-            draggable="false"
-          />
+          <div
+            v-if="decoration('wiring')"
+            class="card-hero__wiring-mask"
+            :style="{ maskImage: `url('${artwork('ringMask')}')` }"
+            aria-hidden="true"
+          >
+            <img
+              :src="decoration('wiring')!"
+              alt=""
+              class="card-hero__wiring card-hero__ornament"
+              draggable="false"
+            />
+          </div>
         </div>
       </div>
     </div>
+    <PictureViewer
+      ref="viewer"
+      v-model:open="viewing"
+      :name="card.name"
+      :source="card.characterName"
+    >
+      <div
+        ref="viewerPlace"
+        class="card-hero__viewer"
+        @click.self="viewing = false"
+      />
+      <template v-if="voiceSrc" #actions>
+        <span v-if="voiceNote" role="status" class="card-hero__voice-pill">{{
+          d('art.voiceFailed')
+        }}</span>
+        <button
+          type="button"
+          class="viewer__button"
+          :aria-label="d('art.voiceReplay')"
+          :title="d('art.voiceReplay')"
+          :aria-busy="voice.loading.value || undefined"
+          @click="voice.replay"
+        >
+          <LoaderCircle
+            v-if="voice.loading.value"
+            :size="20"
+            class="card-hero__spin"
+            aria-hidden="true"
+          />
+          <RotateCcw v-else :size="20" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          class="viewer__button"
+          :aria-label="d('art.voiceMute')"
+          :title="d('art.voiceMute')"
+          :aria-pressed="voice.muted.value"
+          @click="voice.toggleMuted"
+        >
+          <VolumeX v-if="voice.muted.value" :size="20" aria-hidden="true" />
+          <Volume2 v-else :size="20" aria-hidden="true" />
+        </button>
+      </template>
+    </PictureViewer>
     <div
-      v-if="canFullscreen || animated || voiceSrc"
+      v-if="ready || animated || voiceSrc"
       class="card-hero__controls"
       role="group"
       :aria-label="d('art.controls')"
     >
       <button
-        v-if="canFullscreen"
+        v-if="ready"
         ref="fullscreenButton"
         type="button"
         class="card-hero__fullscreen"
-        @click="toggleFullscreen"
+        @click="openViewer(true)"
       >
         <Maximize :size="18" aria-hidden="true" /><span>{{
           d('art.fullscreen')
@@ -865,29 +881,23 @@ html[data-pictures]
 .card-hero__stars img:first-child {
   margin-top: 0;
 }
-.card-hero__screen:fullscreen {
-  border-radius: 0;
-  /* fixed-colour: drawn over the card art, the same in every theme. */
-  background: #000000;
+.card-hero__screen--opens {
+  cursor: zoom-in;
 }
-/* The viewer standing in for fullscreen where the API is missing (iPhone). */
-.card-hero__screen--viewer {
-  position: fixed;
-  z-index: 1000;
-  border-radius: 0;
-  /* fixed-colour: drawn over the card art, the same in every theme. */
-  background: #000000;
+/* In the viewer: in the middle, with room for the key ring on the left. */
+.card-hero__viewer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
 }
-.card-hero__viewer-close {
-  position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 10px);
-  right: calc(env(safe-area-inset-right, 0px) + 10px);
-  z-index: 2;
+.card-hero__viewer .card-hero__artwork {
+  flex: none;
 }
-/* Clear of the notch and the home indicator (P1DetailVoiceStates 3). */
-.card-hero__screen--viewer .card-hero__voice-overlay {
-  top: calc(env(safe-area-inset-top, 0px) + 10px);
-  left: calc(env(safe-area-inset-left, 0px) + 10px);
+.card-hero__artwork--bare .card-hero__ornaments,
+.card-hero__artwork--bare .card-hero__wiring-mask {
+  display: none;
 }
 
 .card-hero__controls {
@@ -985,35 +995,6 @@ html[data-pictures]
     animation: none;
   }
 }
-/* Inside the fullscreen art: replay and mute in the top left corner. */
-.card-hero__voice-overlay {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  z-index: 2;
-  display: flex;
-  gap: 8px;
-}
-.card-hero__voice-round {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 99px;
-  /* fixed-colour: drawn over the card art, the same in every theme. */
-  background: #0000008c;
-  color: #ffffff;
-  cursor: pointer;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-.card-hero__voice-round:focus-visible {
-  /* fixed-colour: drawn over the card art, the same in every theme. */
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
 .card-hero__voice-pill {
   align-self: center;
   padding: 6px 12px;
@@ -1109,15 +1090,6 @@ html[data-pictures]
   .card-hero__switches {
     gap: 4px 16px;
   }
-  .card-hero__voice-overlay {
-    top: 10px;
-    left: 10px;
-    gap: 6px;
-  }
-  .card-hero__voice-round {
-    width: 40px;
-    height: 40px;
-  }
   .card-hero__fullscreen {
     justify-content: center;
     width: 40px;
@@ -1141,12 +1113,5 @@ html[data-pictures]
     clip-path: inset(50%);
     white-space: nowrap;
   }
-}
-</style>
-
-<style>
-/* The page behind the fullscreen viewer does not scroll. */
-html.card-hero-viewer-open {
-  overflow: hidden;
 }
 </style>
