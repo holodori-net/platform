@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 import type { Projected } from '../app/utils/api-types.ts';
 
-import { gallerySections, viewerFiles } from '../app/utils/member-gallery.ts';
+import { gallerySections, viewerPicture } from '../app/utils/member-gallery.ts';
 
 const pictures = JSON.parse(
   await readFile(
@@ -75,9 +75,9 @@ test('the viewer loads the original of every picture', () => {
   const url = (path: null | string) => path;
   for (const { groups } of sections)
     for (const { pictures: shown } of groups)
-      for (const picture of shown)
-        assert.deepEqual(viewerFiles(picture, url), {
-          item: picture.item?.image ?? null,
-          src: picture.image,
-        });
+      for (const picture of shown) {
+        const { image, item } = viewerPicture(picture, url);
+        assert.equal(image, picture.image);
+        assert.equal(item?.image, picture.item?.image);
+      }
 });

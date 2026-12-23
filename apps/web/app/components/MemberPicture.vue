@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { ImageOff } from '@lucide/vue';
 
-import { type GalleryPicture, viewerFiles } from '~/utils/member-gallery';
+import type { GalleryPicture } from '~/utils/member-gallery';
 
 /**
- * A picture itself, in a frame of its shape: in a tile (small copy, loaded
- * when it comes near) and in the viewer (`full`). A shared package draws the
- * item it holds on top. A picture that cannot be loaded leaves an icon.
+ * A tile's picture, in a frame of its shape: the small copy, loaded when it
+ * comes near. A shared package draws the item it holds on top. A picture that
+ * cannot be loaded leaves an icon.
  */
-const props = defineProps<{ full?: boolean; picture: GalleryPicture }>();
+const props = defineProps<{ picture: GalleryPicture }>();
 const emit = defineEmits<{ broken: [] }>();
 const asset = useAssetUrl();
 const files = computed(() => {
   const { image, item, thumbnail } = props.picture;
-  if (props.full) return viewerFiles(props.picture, asset);
   return {
     item: item ? asset(item.thumbnail ?? item.image) : null,
     src: asset(thumbnail ?? image),
@@ -32,10 +31,7 @@ function onBroken() {
 <template>
   <span
     class="member-picture"
-    :class="[
-      `member-picture--${picture.shape}`,
-      { 'member-picture--full': full, 'pic-group': item },
-    ]"
+    :class="[`member-picture--${picture.shape}`, { 'pic-group': item }]"
   >
     <ImageOff v-if="broken || !src" :size="28" aria-hidden="true" />
     <template v-else>
@@ -45,8 +41,8 @@ function onBroken() {
         :src="src"
         alt=""
         :class="{ pic: !item }"
-        :loading="full ? 'eager' : 'lazy'"
-        :decoding="full ? 'sync' : 'async'"
+        loading="lazy"
+        decoding="async"
         draggable="false"
       />
       <img
@@ -55,8 +51,8 @@ function onBroken() {
         :src="item"
         alt=""
         class="member-picture__item"
-        :loading="full ? 'eager' : 'lazy'"
-        :decoding="full ? 'sync' : 'async'"
+        loading="lazy"
+        decoding="async"
         draggable="false"
       />
       <PictureNote v-if="picture.shape === 'art' || picture.shape === 'wide'" />
@@ -100,9 +96,6 @@ function onBroken() {
    member's hair or ears reach above the part a tile shows. */
 .member-picture--face {
   aspect-ratio: 12 / 13;
-}
-.member-picture--face.member-picture--full {
-  aspect-ratio: 256 / 307;
 }
 .member-picture--face img {
   object-fit: cover;

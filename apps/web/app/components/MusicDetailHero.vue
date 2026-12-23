@@ -2,6 +2,7 @@
 import { ExternalLink, ImageOff } from '@lucide/vue';
 
 import type { MusicItem } from '~/utils/music';
+import type { ViewerPicture } from '~/utils/picture-viewer';
 import type { MusicMessageKey } from '@holodori/og/music-messages';
 
 import { gameLanguageTags } from '~/utils/locales';
@@ -9,7 +10,7 @@ import { formatBpm } from '~/utils/music';
 
 /**
  * The top of the song page (P2MusicDetail 1–4): the jacket (640 thumbnail,
- * opens the full 2048 image) and the chorus preview on the left; reading,
+ * opens the 2048 original in the viewer) and the chorus preview on the left; reading,
  * title, singers, tags with the share menu, the credits and unlock table
  * and the official MV link on the right. On a phone everything stacks.
  */
@@ -31,6 +32,18 @@ const lang = computed(() => gameLanguageTags[game.value]);
 const jacket = computed(() => asset(props.music.images.jacketThumbnail));
 const jacketFull = computed(() => asset(props.music.images.jacket));
 const jacketBroken = ref(false);
+const jacketOpen = ref(false);
+const jacketPictures = computed<ViewerPicture[]>(() => [
+  {
+    image: jacketFull.value ?? jacket.value,
+    key: props.music.id,
+    lang: lang.value,
+    name: props.music.title,
+    preview: jacket.value,
+    size: [2048, 2048],
+    source: d('jacket'),
+  },
+]);
 watch(
   () => props.music.id,
   () => (jacketBroken.value = false),
@@ -139,24 +152,27 @@ const rightRows = computed<Row[]>(() => [
 <template>
   <div class="music-hero">
     <div class="music-hero__media">
-      <a
+      <button
         v-if="jacket && !jacketBroken"
-        :href="jacketFull ?? jacket"
-        target="_blank"
-        rel="noopener"
-        class="music-hero__jacket-link"
+        type="button"
+        class="music-hero__jacket-open"
+        aria-haspopup="dialog"
         :aria-label="d('jacket.open')"
-        ><img
+        @click="jacketOpen = true"
+      >
+        <img
           v-img-error="() => (jacketBroken = true)"
           :src="jacket"
           :alt="d('jacket.alt', { title: music.title })"
           class="music-hero__jacket pic"
           width="640"
           height="640"
-      /></a>
+        />
+      </button>
       <div v-else class="music-hero__jacket music-hero__jacket--empty">
         <ImageOff :size="28" aria-hidden="true" />
       </div>
+      <PictureViewer v-model:open="jacketOpen" :pictures="jacketPictures" />
       <MusicDetailChorus
         v-if="audio && music.chorus"
         :audio="audio"
@@ -248,11 +264,16 @@ const rightRows = computed<Row[]>(() => [
   gap: 14px;
   min-width: 0;
 }
-.music-hero__jacket-link {
+.music-hero__jacket-open {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
   border-radius: 16px;
+  background: none;
+  cursor: zoom-in;
 }
-.music-hero__jacket-link:focus-visible {
+.music-hero__jacket-open:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
