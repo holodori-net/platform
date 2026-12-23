@@ -40,8 +40,12 @@ jobs:
     strategy:
       matrix:
         include:
+          - service: account
+            dockerfile: apps/account/Dockerfile
           - service: api
             dockerfile: apps/api/Dockerfile
+          - service: game-gateway
+            dockerfile: apps/game-gateway/Dockerfile
           - service: web
             dockerfile: apps/web/Dockerfile
           - service: render
