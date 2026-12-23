@@ -74,6 +74,7 @@ const zhTW = {
   'skills.title': '技能',
   'spec.label': '{stat}特化',
   'total.label': '三圍合計（Lv.{level} · 綻放 {bloom}）',
+  'voices.title': '卡片語音',
 } as const;
 
 export type CardDetailMessageKey = keyof typeof zhTW;
@@ -152,6 +153,7 @@ const ja: Record<CardDetailMessageKey, string> = {
   'skills.title': 'スキル',
   'spec.label': '{stat}特化',
   'total.label': '総合値（Lv.{level} · 開花 {bloom}）',
+  'voices.title': 'カードボイス',
 };
 
 const en: Record<CardDetailMessageKey, string> = {
@@ -228,6 +230,7 @@ const en: Record<CardDetailMessageKey, string> = {
   'skills.title': 'Skills',
   'spec.label': '{stat} specialty',
   'total.label': 'Total stats (Lv.{level} · Bloom {bloom})',
+  'voices.title': 'Card voices',
 };
 
 const messages: Record<SiteLocale, Record<CardDetailMessageKey, string>> = {

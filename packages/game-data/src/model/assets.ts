@@ -191,7 +191,7 @@ export interface CardMedia {
   movieFull1: null | string;
   /** The member's signature being written. */
   movieSign: null | string;
-  /** The voice line of the card's story. */
+  /** The voice line of the card's detail screen. */
   voice: null | string;
 }
 
@@ -206,9 +206,16 @@ export function cardMedia(
     movieFull0: movie('full_0'),
     movieFull1: movie('full_1'),
     movieSign: movie('sign'),
-    voice: voiceAssetId === null ? null : resolve('card-voice', voiceAssetId),
+    voice: cardVoice(resolve, voiceAssetId),
   };
 }
+
+/** The stored path of a card's voice line, by the id of its sound bank. */
+export const cardVoice = (
+  resolve: AssetResolver,
+  voiceAssetId: null | string,
+): null | string =>
+  voiceAssetId === null ? null : resolve('card-voice', voiceAssetId);
 
 /** Each image by its rule and object name. */
 const cardArtworkNames = {

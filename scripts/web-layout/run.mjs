@@ -210,6 +210,29 @@ const compareIds = /** @type {{ cards: { id: string, rarity: number }[] }} */ (
   .slice(0, 5)
   .map((card) => card.id);
 const comparePath = `/zh-TW/cht/cards/compare?ids=${compareIds.join(',')}`;
+/**
+ * A silent WAV file of so many seconds (8 kHz, 8 bit), for the audio a
+ * scenario plays.
+ * @param {number} seconds
+ */
+function silence(seconds) {
+  const size = seconds * 8000;
+  const wav = Buffer.alloc(44 + size, 128);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + size, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(8000, 24);
+  wav.writeUInt32LE(8000, 28);
+  wav.writeUInt16LE(1, 32);
+  wav.writeUInt16LE(8, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(size, 40);
+  return wav;
+}
+
 /** The growth of those cards, which the compare page reads from card details. */
 const compareGrowth = /** @type {Record<string, unknown>} */ (
   JSON.parse(await readFile(join(fixtures, 'growth-cht.json'), 'utf8'))
@@ -1146,6 +1169,47 @@ const scenarios = [
     widths: [390, 1280],
   },
   {
+    // The long line played from its row: opened, with its progress, and the
+    // button under the art in the same state. The Japanese is switched on.
+    act: async (page) => {
+      await page.route('**/*.flac', (route) =>
+        route.fulfill({
+          body: silence(20),
+          contentType: 'audio/wav',
+          headers: { 'Access-Control-Allow-Origin': '*' },
+        }),
+      );
+      await page.locator('.voice-lines__switch').click();
+      await page.locator('.voice-line__play').first().click();
+      await page.locator('.voice-line--on .voice-line__time').waitFor();
+      await page
+        .locator('.card-hero__text-button--on[aria-pressed="true"]')
+        .waitFor();
+      if (await page.locator('.voice-line--folded').count())
+        throw new Error('the playing line is still folded');
+      const [rows, originals] = await Promise.all([
+        page.locator('.voice-line').count(),
+        page.locator('.voice-line__text--ja').count(),
+      ]);
+      if (rows !== 9 || originals !== rows)
+        throw new Error(`${rows} voice lines with ${originals} originals`);
+      await page.locator('.voice-lines').scrollIntoViewIfNeeded();
+    },
+    name: 'detail-voices',
+    path: `/zh-TW/cht/cards/${fixtureCard}`,
+    widths: [390, 1280],
+  },
+  {
+    // The run answers no audio, so a line fails: its button retries.
+    act: async (page) => {
+      await page.locator('.voice-line__play').nth(3).click();
+      await page.locator('.voice-line [role="status"]').waitFor();
+    },
+    name: 'detail-voices-failed',
+    path: `/zh-TW/cht/cards/${fixtureCard}`,
+    widths: [390, 1280],
+  },
+  {
     design: 'P1About',
     expect: [
       { selector: '.about-toc a[aria-current]', what: 'current section' },
@@ -2004,6 +2068,8 @@ scenarios.push(
         'detail',
         'detail-focus',
         'detail-growth',
+        'detail-voices',
+        'detail-voices-failed',
         'display',
         'empty',
         'error',

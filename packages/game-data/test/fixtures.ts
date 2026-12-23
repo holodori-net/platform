@@ -110,5 +110,6 @@ export function cardDetail(card: CardListItemData): CardDetailPayload {
     skills: emptySkills(),
     skillText: { active: [], leader: null, passive: [], special: [] },
     voiceAssetId: null,
+    voices: [],
   };
 }

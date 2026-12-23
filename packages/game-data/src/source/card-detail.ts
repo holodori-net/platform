@@ -17,6 +17,7 @@ import {
   projectCardListSkills,
 } from './card-list-skills.ts';
 import { calculateCardListStats } from './card-list-stats.ts';
+import { type CardVoiceSource, readCardVoices } from './card-voices.ts';
 import { transformCardGrowth } from './converters/card-growth.ts';
 import { transformCardSkillData } from './converters/card-skills.ts';
 import { transformCards } from './converters/cards.ts';
@@ -60,6 +61,7 @@ interface DetailSources {
       voiceId: string | null;
     }
   >;
+  voicesByCardId: ReturnType<typeof readCardVoices>;
 }
 
 const sourcesCaches = new WeakMap<GameDatabase, DetailSources>();
@@ -68,6 +70,16 @@ function getSources(database: GameDatabase): DetailSources {
   if (cached) return cached;
   const sourcesCache: DetailSources = {
     cards: transformCards(database),
+    voicesByCardId: readCardVoices(
+      database,
+      new Set(
+        database
+          .select({ id: card.cardDetailCharacterVoiceId })
+          .from(card)
+          .all()
+          .flatMap(({ id }) => id ?? []),
+      ),
+    ),
     voiceAssetsByCardId: new Map(
       database
         .select({
@@ -101,10 +113,17 @@ function getSources(database: GameDatabase): DetailSources {
 export function readCardDetail(
   database: GameDatabase,
   id: string,
-): null | Omit<
-  CardDetailPayload,
-  'artwork' | 'characterImages' | 'media' | 'obtain' | 'skillIcons'
-> {
+):
+  | null
+  | (Omit<
+      CardDetailPayload,
+      | 'artwork'
+      | 'characterImages'
+      | 'media'
+      | 'obtain'
+      | 'skillIcons'
+      | 'voices'
+    > & { voices: CardVoiceSource[] }) {
   if (!readCardDetailIndex(database).cardIds.includes(id)) return null;
   const sources = getSources(database);
   const card = sources.cards.find((item) => item.id === id);
@@ -290,6 +309,7 @@ export function readCardDetail(
     );
   return {
     voiceAssetId: voice.voiceAssetId,
+    voices: sources.voicesByCardId.get(id) ?? [],
     card: listCard,
     characterGroups,
     ...projected,

@@ -8,6 +8,7 @@ import type {
 import type { CardData } from '../cards.ts';
 import type { CharacterGroupData } from '../character-groups.ts';
 import type { CardObtain } from '../gachas.ts';
+import type { CardVoiceLine } from '../voices.ts';
 import type {
   CardListCostumeData,
   CardListItemData,
@@ -54,6 +55,8 @@ export interface CardDetailPayload extends Omit<
   skillIcons: SkillEffectIcons;
   skillText: CardSkillText;
   voiceAssetId: string | null;
+  /** What the member says on the card; empty for a card without voices. */
+  voices: CardVoiceLine[];
 }
 
 export interface CardDetailIndex {

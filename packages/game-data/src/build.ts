@@ -35,6 +35,7 @@ import {
   cardArtwork,
   cardImages,
   cardMedia,
+  cardVoice,
   costumeImages,
   keepImages,
   memberImages,
@@ -254,6 +255,7 @@ export function carriedDetail(
     obtain: null,
     skillIcons: { active: {}, passive: {} },
     skillText: list.skillTexts[id],
+    voices: [],
     ...body,
     card: {
       ...z.looseObject({}).parse(body.card),
@@ -328,6 +330,10 @@ export function buildFiles(
         ]),
       ),
       media: cardMedia(resolve, read.card.assetId, read.voiceAssetId),
+      voices: read.voices.map(({ voiceAssetId, ...line }) => ({
+        ...line,
+        audio: cardVoice(resolve, voiceAssetId),
+      })),
       skillIcons,
       obtain: context.gachas && cardObtain(context.gachas, id),
     };
