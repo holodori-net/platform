@@ -86,8 +86,7 @@ html[data-theme$='dark']
     .compare-tray,
     .account-dialog,
     .account-menu,
-    .notification-panel,
-    .picture-dialog
+    .notification-panel
   ) {
   --surface: var(--surface-raised);
 }
@@ -101,8 +100,7 @@ html[data-theme$='dark']
       .compare-tray,
       .account-dialog,
       .account-menu,
-      .notification-panel,
-      .picture-dialog
+      .notification-panel
     )
     .hd-btn--secondary:hover {
     background: var(--brand-subtle);

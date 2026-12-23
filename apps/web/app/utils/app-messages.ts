@@ -14,6 +14,19 @@ const zhTW = {
   update: '有新版本',
   'update.later': '稍後',
   'update.reload': '重新整理',
+  'viewer.close': '關閉',
+  'viewer.failed': '圖片無法載入',
+  'viewer.fit': '符合畫面',
+  'viewer.next': '下一張',
+  'viewer.nth': '第 {n} 張',
+  'viewer.original': '原尺寸',
+  'viewer.pause': '暫停自動播放',
+  'viewer.play': '繼續自動播放',
+  'viewer.prev': '上一張',
+  'viewer.retry': '再試一次',
+  'viewer.run': '同一組的圖片',
+  'viewer.screen': '全螢幕',
+  'viewer.window': '離開全螢幕',
 };
 
 export type AppMessageKey = keyof typeof zhTW;
@@ -32,6 +45,19 @@ const ja: Record<AppMessageKey, string> = {
   update: '新しいバージョンがあります',
   'update.later': 'あとで',
   'update.reload': '再読み込み',
+  'viewer.close': '閉じる',
+  'viewer.failed': '画像を読み込めません',
+  'viewer.fit': '画面に合わせる',
+  'viewer.next': '次へ',
+  'viewer.nth': '{n} 枚目',
+  'viewer.original': '原寸',
+  'viewer.pause': '自動再生を一時停止',
+  'viewer.play': '自動再生を再開',
+  'viewer.prev': '前へ',
+  'viewer.retry': '再試行',
+  'viewer.run': '同じグループの画像',
+  'viewer.screen': '全画面',
+  'viewer.window': '全画面を終了',
 };
 
 const en: Record<AppMessageKey, string> = {
@@ -48,6 +74,19 @@ const en: Record<AppMessageKey, string> = {
   update: 'A new version is available',
   'update.later': 'Later',
   'update.reload': 'Reload',
+  'viewer.close': 'Close',
+  'viewer.failed': "Can't load the image",
+  'viewer.fit': 'Fit to screen',
+  'viewer.next': 'Next',
+  'viewer.nth': 'Image {n}',
+  'viewer.original': 'Original size',
+  'viewer.pause': 'Pause the slideshow',
+  'viewer.play': 'Play the slideshow',
+  'viewer.prev': 'Previous',
+  'viewer.retry': 'Try again',
+  'viewer.run': 'Images of this group',
+  'viewer.screen': 'Full screen',
+  'viewer.window': 'Leave full screen',
 };
 
 const messages: Record<SiteLocale, Record<AppMessageKey, string>> = {

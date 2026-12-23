@@ -1188,6 +1188,30 @@ const scenarios = [
     widths: [390, 1280],
   },
   {
+    // Pressing the art moves the card into the viewer; closing it puts the
+    // card back and returns the focus, and nothing on the page moves.
+    act: async (page) => {
+      const art = page.locator('.card-hero__screen');
+      const place = () =>
+        page.locator('.card-hero__controls').evaluate((it) => it.offsetTop);
+      await art.click();
+      await page.locator('.viewer .card-hero__artwork').waitFor();
+      const before = await place();
+      await page.keyboard.press('Escape');
+      await page.locator('.viewer').waitFor({ state: 'detached' });
+      if ((await place()) !== before)
+        throw new Error('the page moved as the viewer closed');
+      const button = page.locator('.card-hero__fullscreen');
+      if (!(await button.evaluate((it) => it === document.activeElement)))
+        throw new Error('the focus did not return to the button');
+      await art.click();
+      await page.locator('.viewer .card-hero__artwork').waitFor();
+    },
+    name: 'detail-viewer',
+    path: `/zh-TW/cht/cards/${fixtureCard}`,
+    widths: [390, 1280],
+  },
+  {
     // The long line played from its row: opened, with its progress, and the
     // button under the art in the same state. The Japanese is switched on.
     act: async (page) => {
@@ -1713,20 +1737,20 @@ const scenarios = [
       const tile = page.locator('#goods .picture-tile').first();
       const count = await page.locator('#goods .picture-tile').count();
       await tile.click();
-      await page.locator('.picture-dialog[open]').waitFor();
+      await page.locator('.viewer-dialog[open]').waitFor();
       await page.keyboard.press('ArrowLeft');
-      const steps = page.locator('.picture-dialog__steps span');
+      const steps = page.locator('.viewer__source b');
       if ((await steps.innerText()) !== `${count} / ${count}`)
         throw new Error(`unexpected place: ${await steps.innerText()}`);
       // Quick presses step on without selecting the words around the button.
-      await page.locator('.picture-dialog__steps button').last().dblclick();
+      await page.locator('.viewer__arrow--next').dblclick();
       if ((await page.evaluate(() => String(getSelection()))) !== '')
         throw new Error('quick presses select the text beside the button');
       await page.keyboard.press('Escape');
       if (!(await tile.evaluate((it) => it === document.activeElement)))
         throw new Error('the focus did not return to the tile');
       await page.locator('#full .picture-tile').last().click();
-      await page.locator('.picture-dialog[open]').waitFor();
+      await page.locator('.viewer-dialog[open]').waitFor();
     },
     name: 'member-picture',
     path: `/zh-TW/cht/members/${fixtureMemberId}/pictures`,

@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import type { GalleryPicture, GallerySection } from '~/utils/member-gallery';
+import {
+  type GalleryPicture,
+  type GallerySection,
+  viewerPicture,
+} from '~/utils/member-gallery';
+import { gameLanguageTags } from '~/utils/locales';
 
 /**
  * The sections of a member's pictures (P8MemberGallery), all of them or one
  * category, and the viewer their tiles open.
  */
 const props = defineProps<{ sections: GallerySection[] }>();
+const { game } = useSite();
 const m = useMemberText();
+const asset = useAssetUrl();
 
 const countOf = (section: GallerySection) =>
   section.groups.reduce((sum, { pictures }) => sum + pictures.length, 0);
@@ -21,14 +28,21 @@ const categories = computed(() =>
 );
 
 // --- The viewer: steps through the pictures of the section it was opened in ---
-const pictures = ref<GalleryPicture[]>([]);
-const index = ref<null | number>(null);
+const opened = ref(false);
+const index = ref(0);
+const run = ref<GalleryPicture[]>([]);
+const pictures = computed(() =>
+  run.value.map((picture) =>
+    viewerPicture(picture, asset, gameLanguageTags[game.value]),
+  ),
+);
 function open(section: GallerySection, picture: GalleryPicture) {
   // The outfits that lead to a card are not part of the run.
-  pictures.value = section.groups
+  run.value = section.groups
     .flatMap((group) => group.pictures)
     .filter((entry) => !entry.cardId);
-  index.value = pictures.value.findIndex(({ key }) => key === picture.key);
+  index.value = run.value.findIndex(({ key }) => key === picture.key);
+  opened.value = true;
 }
 
 /** Columns of a section's grid on wide screens. */
@@ -101,7 +115,11 @@ const columnsOf = (section: GallerySection) =>
         </div>
       </div>
     </section>
-    <MemberPictureDialog v-model="index" :pictures="pictures" />
+    <PictureViewer
+      v-model:open="opened"
+      v-model:index="index"
+      :pictures="pictures"
+    />
   </div>
 </template>
 

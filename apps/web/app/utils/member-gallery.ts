@@ -2,6 +2,7 @@ import type { MemberPicturesPayload } from '@holodori/game-data/model/member-pag
 
 import type { Projected } from './api-types.ts';
 import type { SiteLocale } from './locales.ts';
+import type { ViewerPicture } from './picture-viewer.ts';
 
 import { type MemberMessageKey, translateMember } from './member-messages.ts';
 
@@ -39,18 +40,48 @@ export interface GalleryPicture {
   tile: null | string;
 }
 
+/** The originals' usual size, and proportions the files are not stored in. */
+const originals: Partial<
+  Record<PictureShape, Pick<ViewerPicture, 'ratio' | 'size'>>
+> = {
+  face: { size: [512, 614] },
+  package: { ratio: 11 / 15, size: [512, 698] },
+  square: { size: [512, 512] },
+  tap: { size: [256, 256] },
+  'title-large': { size: [1024, 316] },
+  'title-medium': { size: [1024, 482] },
+  'title-small': { size: [512, 512] },
+  wide: { size: [2048, 1152] },
+  word: { size: [1024, 512] },
+};
+
 /**
- * The files the viewer loads for a picture: always the originals, never the
- * small copies of the tiles.
+ * What the viewer shows for a picture: always the originals, with the small
+ * copies of the tiles only to stand in until they are there.
  * @param picture - The picture.
  * @param url - Makes an address of a stored path.
+ * @param gameLang - The language of the game's words.
  */
-export function viewerFiles(
+export function viewerPicture(
   picture: GalleryPicture,
   url: (path: null | string) => null | string,
-) {
-  const { image, item } = picture;
-  return { item: item ? url(item.image) : null, src: url(image) };
+  gameLang?: string,
+): ViewerPicture {
+  const { image, item, key, name, shape, source, thumbnail } = picture;
+  return {
+    ...originals[shape],
+    cutout: shape !== 'wide' && shape !== 'tap',
+    image: url(image),
+    item: item && {
+      image: url(item.image),
+      preview: url(item.thumbnail ?? item.image),
+    },
+    key,
+    lang: picture.gameText ? gameLang : undefined,
+    name,
+    preview: url(thumbnail ?? image),
+    source,
+  };
 }
 
 export interface GalleryGroup {

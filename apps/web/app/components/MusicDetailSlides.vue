@@ -1,17 +1,12 @@
 <script setup lang="ts">
-import {
-  ChevronLeft,
-  ChevronRight,
-  Maximize,
-  Pause,
-  Play,
-  X,
-} from '@lucide/vue';
+import { ChevronLeft, ChevronRight, Maximize, Pause, Play } from '@lucide/vue';
+
+import type { ViewerPicture } from '~/utils/picture-viewer';
 
 /**
  * The MV slideshow (P2MusicDetailStates 7): a 16:9 stage with arrows and
- * "n / N", turning every 4 s while nothing holds it, a thumbnail strip, and
- * a full-screen viewer. The stage shows the blurred thumbnail until the
+ * "n / N", turning every 4 s while nothing holds it, and a thumbnail strip.
+ * Pressing it opens the viewer, which goes on from the same slide. The stage shows the blurred thumbnail until the
  * full image arrives.
  */
 const props = defineProps<{
@@ -84,7 +79,9 @@ const autoplay = computed(
     playing.value &&
     !reduced.value &&
     pageVisible.value &&
-    (viewerOpen.value || (visible.value && !hovered.value && !focused.value)),
+    (viewerOpen.value
+      ? !viewerHeld.value
+      : visible.value && !hovered.value && !focused.value),
 );
 let timer: ReturnType<typeof setTimeout> | undefined;
 watch(
@@ -126,9 +123,8 @@ function onFocusOut(event: FocusEvent) {
   if (!to || !root.value?.contains(to)) focused.value = false;
 }
 
-// --- The thumbnail strips keep the current one in view, sideways only ---
+// --- The thumbnail strip keeps the current one in view, sideways only ---
 const strip = ref<HTMLElement>();
-const viewerStrip = ref<HTMLElement>();
 function reveal(container: HTMLElement | undefined) {
   const item = container?.children[index.value] as HTMLElement | undefined;
   if (!container || !item) return;
@@ -145,7 +141,6 @@ function reveal(container: HTMLElement | undefined) {
 watch(index, () =>
   nextTick(() => {
     reveal(strip.value);
-    reveal(viewerStrip.value);
   }),
 );
 
@@ -165,25 +160,18 @@ function onPointerUp(event: PointerEvent) {
     else prev();
 }
 
-// --- The full-screen viewer, a modal dialog ---
-const viewer = ref<HTMLDialogElement>();
-function openViewer() {
-  viewer.value?.showModal();
-  viewerOpen.value = true;
-  nextTick(() => reveal(viewerStrip.value));
-}
-function closeViewer() {
-  viewer.value?.close();
-}
-function onViewerKey(event: KeyboardEvent) {
-  if (event.key === 'ArrowLeft') {
-    event.preventDefault();
-    prev();
-  } else if (event.key === 'ArrowRight') {
-    event.preventDefault();
-    next();
-  }
-}
+// --- The site's viewer, at the same slide and playing or not like the page ---
+const viewerHeld = ref(false);
+const pictures = computed<ViewerPicture[]>(() =>
+  props.slides.map((slide, n) => ({
+    image: slide.image,
+    key: String(n),
+    name: props.title,
+    preview: slide.thumbnail,
+    size: [2048, 1152],
+    source: d('slides.source'),
+  })),
+);
 </script>
 
 <template>
@@ -208,7 +196,7 @@ function onViewerKey(event: KeyboardEvent) {
         type="button"
         class="slides__open"
         :aria-label="d('slides.fullscreen')"
-        @click="openViewer"
+        @click="viewerOpen = true"
       >
         <img
           :src="shownImage!"
@@ -281,7 +269,7 @@ function onViewerKey(event: KeyboardEvent) {
         type="button"
         class="slides__btn slides__btn--end"
         :aria-label="d('slides.fullscreen')"
-        @click="openViewer"
+        @click="viewerOpen = true"
       >
         <Maximize :size="16" aria-hidden="true" />
         <span class="slides__btn-text">{{ d('slides.fullscreen') }}</span>
@@ -308,117 +296,13 @@ function onViewerKey(event: KeyboardEvent) {
         />
       </button>
     </div>
-    <dialog
-      ref="viewer"
-      class="slides-viewer"
-      :aria-label="d('slides.label', { title })"
-      @close="viewerOpen = false"
-      @keydown="onViewerKey"
-      @click.self="closeViewer"
-    >
-      <div v-if="viewerOpen" class="slides-viewer__body">
-        <div class="slides-viewer__head">
-          <span class="slides-viewer__title">{{ title }}</span>
-          <span class="slides-viewer__count"
-            >{{ index + 1 }} / {{ count }}</span
-          >
-          <span class="slides-viewer__tools">
-            <button
-              type="button"
-              class="slides-viewer__round"
-              :aria-pressed="playing"
-              :aria-label="playing ? d('slides.pause') : d('slides.resume')"
-              @click="playing = !playing"
-            >
-              <Pause
-                v-if="playing"
-                :size="16"
-                aria-hidden="true"
-                fill="currentColor"
-              />
-              <Play v-else :size="16" aria-hidden="true" fill="currentColor" />
-            </button>
-            <button
-              type="button"
-              class="slides-viewer__round"
-              :aria-label="d('slides.close')"
-              @click="closeViewer"
-            >
-              <X :size="18" aria-hidden="true" />
-            </button>
-          </span>
-        </div>
-        <div
-          class="slides-viewer__stage"
-          @pointerdown="onPointerDown"
-          @pointerup="onPointerUp"
-          @pointercancel="swipe = null"
-        >
-          <img
-            v-if="imageState === 'loaded'"
-            :src="shownImage!"
-            :alt="d('slides.alt', { n: index + 1, title })"
-            class="slides-viewer__image"
-          />
-          <img
-            v-else-if="current?.thumbnail"
-            :src="current.thumbnail"
-            alt=""
-            class="slides-viewer__image slides-viewer__image--blur"
-          />
-          <span
-            v-if="imageState === 'loading'"
-            role="status"
-            class="slides__pill slides__pill--center"
-            ><span class="slides__spin" />{{ d('slides.loading') }}</span
-          >
-          <span
-            v-else-if="imageState === 'failed'"
-            role="alert"
-            class="slides__pill slides__pill--center"
-            >{{ d('slides.failed')
-            }}<button type="button" class="slides__retry" @click="retry">
-              {{ d('retry') }}
-            </button></span
-          >
-          <button
-            type="button"
-            class="slides-viewer__arrow slides-viewer__arrow--prev"
-            :aria-label="d('slides.prev')"
-            @click="prev"
-          >
-            <ChevronLeft :size="24" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="slides-viewer__arrow slides-viewer__arrow--next"
-            :aria-label="d('slides.next')"
-            @click="next"
-          >
-            <ChevronRight :size="24" aria-hidden="true" />
-          </button>
-        </div>
-        <div ref="viewerStrip" class="slides-viewer__strip">
-          <button
-            v-for="(slide, n) in slides"
-            :key="n"
-            type="button"
-            class="slides-viewer__thumb"
-            :aria-label="d('slides.nth', { n: n + 1 })"
-            :aria-current="n === index ? 'true' : undefined"
-            @click="index = n"
-          >
-            <img
-              v-if="slide.thumbnail"
-              :src="slide.thumbnail"
-              alt=""
-              width="96"
-              height="54"
-            />
-          </button>
-        </div>
-      </div>
-    </dialog>
+    <PictureViewer
+      v-model:open="viewerOpen"
+      v-model:index="index"
+      v-model:playing="playing"
+      v-model:held="viewerHeld"
+      :pictures="pictures"
+    />
   </div>
 </template>
 
@@ -655,164 +539,6 @@ html[data-pictures] .slides__thumb img:not([data-loaded]) {
   }
   .slides__every-short {
     display: inline;
-  }
-}
-
-/* The full-screen viewer. */
-.slides-viewer {
-  width: 100vw;
-  max-width: 100vw;
-  height: 100dvh;
-  max-height: 100dvh;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  /* fixed-colour: drawn over the pictures, the same in every theme. */
-  background: #0b0809f2;
-  color: #fff;
-}
-.slides-viewer::backdrop {
-  /* fixed-colour: drawn over the pictures, the same in every theme. */
-  background: #0b0809cc;
-}
-.slides-viewer__body {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  height: 100%;
-  padding: 14px 16px 16px;
-}
-.slides-viewer__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.slides-viewer__title {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.slides-viewer__count {
-  flex: none;
-  font-size: 13px;
-  /* fixed-colour: drawn over the pictures, the same in every theme. */
-  color: #ffffffb3;
-  font-variant-numeric: tabular-nums;
-}
-.slides-viewer__tools {
-  display: inline-flex;
-  gap: 8px;
-  margin-left: auto;
-}
-.slides-viewer__round {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 999px;
-  /* fixed-colour: drawn over the pictures, the same in every theme. */
-  background: #ffffff1f;
-  color: #fff;
-  cursor: pointer;
-}
-.slides-viewer__stage {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  touch-action: pan-y pinch-zoom;
-}
-/* As large as fits, but never past the image's own 2048×1152. */
-.slides-viewer__image {
-  display: block;
-  max-width: min(100%, 2048px);
-  max-height: min(100%, 1152px);
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
-  border-radius: 6px;
-}
-.slides-viewer__image--blur {
-  width: min(100%, 960px);
-  filter: blur(6px);
-  opacity: 0.6;
-}
-.slides-viewer__arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border: 0;
-  border-radius: 999px;
-  /* fixed-colour: drawn over the pictures, the same in every theme. */
-  background: #ffffff1f;
-  color: #fff;
-  cursor: pointer;
-}
-.slides-viewer__arrow--prev {
-  left: 16px;
-}
-.slides-viewer__arrow--next {
-  right: 16px;
-}
-.slides-viewer__strip {
-  display: flex;
-  gap: 10px;
-  justify-content: safe center;
-  overflow-x: auto;
-  padding: 4px 4px 6px;
-}
-.slides-viewer__thumb {
-  flex: none;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  cursor: pointer;
-}
-.slides-viewer__thumb img {
-  display: block;
-  width: 96px;
-  height: 54px;
-  border-radius: 6px;
-  object-fit: cover;
-  opacity: 0.55;
-}
-.slides-viewer__thumb[aria-current='true'] img {
-  opacity: 1;
-  /* fixed-colour: a shadow, the same in every theme like --shadow-1. */
-  box-shadow:
-    0 0 0 2px #0b0809,
-    0 0 0 4px #fff;
-}
-.slides-viewer button:focus-visible {
-  /* fixed-colour: drawn over the pictures, the same in every theme. */
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-@media (max-width: 640px) {
-  .slides-viewer__body {
-    padding: 10px 8px 12px;
-  }
-  .slides-viewer__arrow {
-    width: 40px;
-    height: 40px;
-  }
-  .slides-viewer__arrow--prev {
-    left: 4px;
-  }
-  .slides-viewer__arrow--next {
-    right: 4px;
   }
 }
 </style>
