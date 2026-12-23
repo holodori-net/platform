@@ -11,6 +11,7 @@ export type PictureShape =
   | 'art'
   | 'face'
   | 'item'
+  | 'outfit'
   | 'package'
   | 'square'
   | 'tap'
@@ -28,14 +29,13 @@ export interface GalleryPicture {
   gameText?: boolean;
   image: string;
   /** Drawn on the picture: what a package holds. */
-  item?: { image: string; thumbnail: null | string };
+  item?: string;
   key: string;
   /** What it is called, in the viewer and for screen readers. */
   name: string;
   shape: PictureShape;
   /** What it is or how it is obtained: a line under it in the viewer. */
   source: string;
-  thumbnail: null | string;
   /** The words under the tile; none leaves the tile without. */
   tile: null | string;
 }
@@ -46,7 +46,7 @@ const originals: Partial<
 > = {
   face: { size: [512, 614] },
   package: { ratio: 11 / 15, size: [512, 698] },
-  square: { size: [512, 512] },
+  outfit: { size: [512, 512] },
   tap: { size: [256, 256] },
   'title-large': { size: [1024, 316] },
   'title-medium': { size: [1024, 482] },
@@ -56,8 +56,7 @@ const originals: Partial<
 };
 
 /**
- * What the viewer shows for a picture: always the originals, with the small
- * copies of the tiles only to stand in until they are there.
+ * What the viewer shows for a picture: the original, as on the page.
  * @param picture - The picture.
  * @param url - Makes an address of a stored path.
  * @param gameLang - The language of the game's words.
@@ -67,19 +66,17 @@ export function viewerPicture(
   url: (path: null | string) => null | string,
   gameLang?: string,
 ): ViewerPicture {
-  const { image, item, key, name, shape, source, thumbnail } = picture;
+  const { item, key, name, shape, source } = picture;
+  const image = url(picture.image);
   return {
     ...originals[shape],
     cutout: shape !== 'wide' && shape !== 'tap',
-    image: url(image),
-    item: item && {
-      image: url(item.image),
-      preview: url(item.thumbnail ?? item.image),
-    },
+    image,
+    item: item ? { image: url(item), preview: url(item) } : undefined,
     key,
     lang: picture.gameText ? gameLang : undefined,
     name,
-    preview: url(thumbnail ?? image),
+    preview: image,
     source,
   };
 }
@@ -176,12 +173,11 @@ export function gallerySections(
     ...extra,
   });
   const picture = (
-    from: { image: string; thumbnail: null | string },
-    rest: Omit<GalleryPicture, 'image' | 'thumbnail'>,
+    from: { image: string },
+    rest: Omit<GalleryPicture, 'image'>,
   ): GalleryPicture => ({
     ...rest,
     image: from.image,
-    thumbnail: from.thumbnail,
   });
 
   const full: GalleryPicture[] = [];
@@ -209,17 +205,18 @@ export function gallerySections(
   const outfit = (
     entry: Pictures['outfits']['park'][number],
     source: MemberMessageKey,
+    shape: PictureShape,
   ) =>
     picture(entry, {
       gameText: true,
       key: entry.id,
       name: entry.name,
-      shape: 'square',
+      shape,
       source: m(source),
       tile: entry.name,
     });
   const live = pictures.outfits.live.map((entry) => ({
-    ...outfit(entry, 'pictures.outfits.live'),
+    ...outfit(entry, 'pictures.outfits.live', 'square'),
     cardId: entry.card?.id,
   }));
 
@@ -273,10 +270,7 @@ export function gallerySections(
     ({ banner, date, login, title }) => {
       const named = (key: MemberMessageKey) =>
         years ? `${m(key)} ${date.slice(0, 4)}` : m(key);
-      const wide = (
-        entry: { image: string; thumbnail: null | string } | null,
-        key: MemberMessageKey,
-      ) =>
+      const wide = (entry: { image: string } | null, key: MemberMessageKey) =>
         entry
           ? [
               picture(entry, {
@@ -368,7 +362,7 @@ export function gallerySections(
         }),
         one(
           pictures.outfits.park.map((entry) =>
-            outfit(entry, 'pictures.outfits.park'),
+            outfit(entry, 'pictures.outfits.park', 'outfit'),
           ),
           { key: 'park', title: m('pictures.outfits.park') },
         ),
@@ -389,7 +383,7 @@ export function gallerySections(
               source: m('pictures.goods'),
               tile: entry.name,
             }),
-            item: entry.item ?? undefined,
+            item: entry.item?.image,
           })),
         ),
       ],
