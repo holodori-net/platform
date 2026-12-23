@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>成員頁：圖片載入中</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#b7113a}a:hover{color:#8f0d2d}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button,input,select{font:inherit}
+
+@media (max-width:640px){.site-ft{grid-template-columns:minmax(0,1fr)!important;gap:16px!important;padding:24px 16px!important}.site-ft>div{justify-self:start!important;text-align:left!important;justify-content:flex-start!important}}.hscroll{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;max-width:100%;min-width:0}.clamp1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:28px 20px;align-items:stretch}.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.cgrid a span[role=group] span{min-width:22px!important}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:28px 20px;align-items:stretch}@media (max-width:640px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.cgrid a span[role=group] span{min-width:22px!important}.dcat{display:none!important}}.mcar::-webkit-scrollbar{height:6px}@media (max-width:640px){.mcar{grid-auto-columns:58%!important;gap:12px!important}.mnav{display:none!important}.mrow{grid-template-columns:72px minmax(0,1fr)!important;gap:12px!important;padding:10px!important}.mrow>img{width:72px!important;height:72px!important}.mb-tracks .tr{grid-template-columns:20px 52px repeat(4,minmax(0,1fr))!important;row-gap:6px!important;padding:10px 12px!important}.mb-tracks .c-cat,.mb-tracks .c-len,.mb-tracks .c-bpm,.mb-tracks .th>.c-n,.mb-tracks .th>.c-t{display:none!important}.mb-tracks .th{padding:4px 12px!important}.mb-tracks .th>.c-d:nth-of-type(n){grid-row:1}.mb-tracks .c-t{grid-column:3/7}.mb-tracks .c-d:nth-of-type(n){grid-row:2}.mb-tracks .tr>.c-d:nth-child(7){grid-column:3}.mb-tracks .tr>.c-d:nth-child(8){grid-column:4}.mb-tracks .tr>.c-d:nth-child(9){grid-column:5}.mb-tracks .tr>.c-d:nth-child(10){grid-column:6}}.pj .pjo{opacity:0;transition:opacity .15s}@media (hover:hover){.pj:hover .pjo{opacity:1}}.pj:focus-visible .pjo,.pj.on .pjo{opacity:1}.pj:focus-visible{outline:2px solid #d6324f;outline-offset:2px}.rl::after{content:"";position:absolute;inset:0}.rl:focus-visible{outline:none}.tr:has(.rl:focus-visible){box-shadow:inset 0 0 0 2px #d6324f}</style>
+<style>
+.cv{container-type:inline-size;display:flex;flex-direction:column;gap:16px}
+.cv-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.cv-c{list-style:none;margin:0;padding:0;border:1px solid #e2d8d8;border-radius:16px;background:#ffffff;overflow:hidden}
+.cv-r{position:relative;display:grid;grid-template-columns:40px 80px minmax(0,1fr);gap:0 12px;align-items:start;padding:8px 16px 8px 12px;border-bottom:1px solid #efe5e5}
+.cv-c>.cv-r:last-child{border-bottom:0}
+.cv-r:has(.cl2){min-height:114px}
+.cv.wide{container-type:normal}
+.cv-r.on{background:#fff4f4}
+.cv-b{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:99px;background:#ffe6e7;color:#b7113a;cursor:pointer}
+.cv-b:hover,.cv-b.hov{background:#ffd3d8}.cv-b:focus-visible,.cv-b.foc{outline:2px solid #d6324f;outline-offset:2px}
+.on .cv-b{background:#d6324f;color:#fff}
+.cv-l{padding:9px 0;font-size:13px;line-height:22px;font-weight:700;color:#6a6161}
+.on .cv-l{color:#b7113a}
+.cv-t{min-width:0;padding:9px 0;font-size:14px;line-height:22px;color:#3e3536;overflow-wrap:anywhere}
+.cv-t p{margin:0;white-space:pre-line}
+.cv-t p.cl2{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cv-t p.jt{margin-top:2px;font-size:13px;line-height:21px;color:#6a6161}.cv-t p.jt:not(.cl2){white-space:pre-line}.cv-t p.op+p.jt{margin-top:12px}
+.cv-m{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:22px;margin-top:4px;font-size:13px;line-height:22px;color:#6a6161}
+.cv-x{position:relative;padding:0;border:0;background:transparent;color:#b7113a;font-size:13px;line-height:22px;font-weight:500;cursor:pointer}
+.cv-x::after{content:"";position:absolute;inset:-9px -8px}
+.cv-p{position:absolute;left:0;bottom:0;height:3px;background:#d6324f;border-radius:0 3px 3px 0}
+.cv-sw{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:14px;color:#3e3536;cursor:pointer}
+.cv-k{display:block;height:14px;margin:4px 0;border-radius:6px;background:#efe3e4}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:cvs .8s linear infinite}@keyframes cvs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@container (max-width:760px){.cv-r:has(.cl2){min-height:0}.cv-g{grid-template-columns:minmax(0,1fr);gap:0}.cv-g>.cv-c+.cv-c{border-top:0;border-radius:0 0 16px 16px}.cv-g>.cv-c:first-child:not(:last-child){border-radius:16px 16px 0 0}.cv-g>.cv-c:first-child:not(:last-child){border-bottom-color:#efe5e5}.cv-r{grid-template-columns:40px minmax(0,1fr);padding:10px 12px}.cv-l{grid-column:2;padding:0;line-height:20px}.cv-t{grid-column:2;padding:0}.cv-b{grid-row:1/3}}
+
+.cv.mv .cv-r{grid-template-columns:40px 116px minmax(0,1fr)}
+.mv .cv-r:has(.cl2){min-height:0}
+.mv-c{border:1px solid #e2d8d8;border-radius:16px;background:#ffffff;overflow:hidden}
+.mv-d+.mv-d{border-top:1px solid #e2d8d8}
+.mv-h{margin:0;font-size:15px;line-height:24px}
+.mv-h button{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:0 16px;border:0;background:transparent;color:#3e3536;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+.mv-h button:hover,.mv-h button.hov{background:#fff4f4}.mv-h button:focus-visible,.mv-h button.foc{outline:2px solid #d6324f;outline-offset:-2px;border-radius:15px}
+.mv-n{font-size:13px;font-weight:500;color:#6a6161;font-variant-numeric:tabular-nums}
+.mv-a{display:inline-flex;margin-left:auto;color:#6a6161}[aria-expanded=true]>.mv-a{transform:rotate(180deg)}
+.mv-o{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;background:#ffe6e7;color:#b7113a;font-size:12px;font-weight:700}
+.mv-g{margin:0;padding:8px 16px;background:#fff4f4;border-bottom:1px solid #efe5e5;font-size:14px;line-height:24px;color:#3e3536}.mv-p+.mv-g{border-top:1px solid #e2d8d8}
+.mv-p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vt{display:flex;gap:8px}.vt button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid #e2d8d8;border-radius:99px;background:#ffffff;color:#3e3536;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.vt i{font-style:normal;font-size:12px;color:#6a6161;font-variant-numeric:tabular-nums}.vt span{display:inline-flex;color:#b7113a}
+.vt button:hover,.vt button.hov{background:#fff4f4;border-color:#b7113a}.vt button:focus-visible,.vt button.foc{outline:2px solid #d6324f;outline-offset:2px}.vt button[aria-pressed=true]{background:#ffe6e7;border-color:#d6324f;color:#b7113a;font-weight:700}
+.vf{margin:0;font-size:13px;line-height:20px;color:#6a6161}.vf a{color:#b7113a}
+.mv-p.s1{grid-template-columns:minmax(0,1fr)}
+.mv-p ul{list-style:none;margin:0;padding:0}.mv-p ul+ul{border-left:1px solid #efe5e5}
+.mv-p .cv-r{border-bottom:0}.mv-p .cv-r+.cv-r{border-top:1px solid #efe5e5}
+.sk{container-type:inline-size}.sk ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.sk-g{display:grid;grid-template-columns:calc((100% - 84px)/7*2 + 12px) minmax(0,1fr);gap:20px 24px;align-items:end}
+.sk-g h3{margin:0;font-size:14px;line-height:22px;color:#3e3536}.sk-g h3+p{margin:0 0 8px;font-size:13px;line-height:20px;color:#6a6161}
+.sk-b{display:block;width:100%;aspect-ratio:1;padding:6%;border:1px solid #e2d8d8;border-radius:16px;background:#ffffff;cursor:pointer}
+.sk-b img{display:block;width:100%;height:100%;object-fit:contain}
+.sk-b:hover,.sk-b.hov{border-color:#b7113a;background:#fff4f4}.sk-b:focus-visible,.sk-b.foc{outline:2px solid #d6324f;outline-offset:2px}
+@container (max-width:760px){.vt{gap:6px}.vt button{flex:1 1 auto;padding:0 8px;gap:4px}.sk-g{grid-template-columns:minmax(0,1fr)}.sk ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cv.mv .cv-r{grid-template-columns:40px minmax(0,1fr)}.mv-p{grid-template-columns:minmax(0,1fr)}.mv-p ul+ul{border-left:0;border-top:1px solid #efe5e5}}
+.pf-l{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid #e2d8d8;border-radius:10px;background:#ffffff;color:#b7113a;font-size:14px;font-weight:500;text-decoration:none}.pf-l:hover{background:#fff4f4}
+@media (max-width:1050px){.m-aside{display:contents!important}.m-pf{order:-1;flex:1 1 100%}.m-pal{flex:1 1 100%}}
+</style><style>@media (max-width:640px){
+header>div{padding:0 8px 0 16px!important;gap:0 24px!important}header>div>nav{order:9;flex:1 1 100%}header>div>nav a{min-height:36px!important}
+header>div>a:first-child{min-height:55px;font-size:18px!important}
+header label{width:44px!important;min-height:44px!important;padding:0!important;justify-content:center;border-color:transparent!important;background:transparent!important}header label input{display:none}
+header>div>div:last-child{gap:4px!important}
+main{padding:16px 16px 32px!important}
+.m-hero{padding:20px!important}
+.m-hero>div:first-child>span{left:0;right:0!important;bottom:auto!important;width:auto!important;height:88px;clip-path:none!important}
+.m-hero>div:first-child>img{right:24px!important;top:8px!important;width:88px!important;height:88px!important;transform:rotate(8deg)!important}
+.m-hero>div:last-child{gap:24px!important}.m-hero>div:last-child>img{width:96px!important;height:96px!important}
+.m-hero h1{font-size:30px!important;line-height:38px!important}.m-hero p [data-spec-pin]{left:-24px!important;top:-20px!important}
+}</style><style>
+.mt{display:flex;gap:8px;border-bottom:1px solid #e2d8d8}
+.mt a{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;color:#6a6161;font-size:15px;text-decoration:none;white-space:nowrap}
+.mt a:hover,.mt a.hov{color:#b7113a;background:#fff4f4;border-radius:10px 10px 0 0}.mt a:focus-visible,.mt a.foc{outline:2px solid #d6324f;outline-offset:-2px;border-radius:10px}
+.mt a[aria-current]{color:#b7113a;font-weight:700;box-shadow:inset 0 -3px 0 #d6324f}
+.vt.jp{flex-wrap:wrap}.vt.jp button{flex:none;padding:0 16px;gap:6px}
+.gs{container-type:inline-size;position:relative;display:flex;flex-direction:column;gap:12px}
+.gg{display:grid;grid-template-columns:repeat(var(--c,8),minmax(0,1fr));gap:20px 12px}
+.gg.x7{--c:7}.gg.g14{--c:14}.gr{grid-column:span var(--s,8);display:grid;grid-template-columns:subgrid;gap:12px;align-content:start;align-items:start}
+.gr>div:first-child{grid-column:1/-1}
+.gr h3{margin:0;font-size:14px;line-height:22px;color:#3e3536}.gr h3 span{font-weight:500;color:#6a6161}.gr h3+p{margin:0;font-size:13px;line-height:20px;color:#6a6161}
+.gt{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:transparent;color:#3e3536;font:inherit;font-size:13px;line-height:18px;text-align:center;text-decoration:none;cursor:pointer}
+.gt>span:first-child{display:flex;align-items:center;justify-content:center;border:1px solid #e2d8d8;border-radius:16px;background:#ffffff;overflow:hidden}
+.gt img{display:block;width:100%;height:100%;object-fit:contain}
+.gt:hover>span:first-child,.gt.hov>span:first-child{border-color:#b7113a;background:#fff4f4}.gt:focus-visible,.gt.foc{outline:2px solid #d6324f;outline-offset:2px;border-radius:16px}
+.gt small{font-size:12px;line-height:18px;color:#b7113a}
+.gt b{font-weight:500;overflow-wrap:anywhere}
+.sq>span:first-child{aspect-ratio:1}.pd>span:first-child{padding:8%}
+.fg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 12px}.fg .gt{cursor:default}.fg .gt>span:first-child{position:relative;aspect-ratio:363/556}.fg .gt img{position:absolute;inset:0;padding:8%}
+.em{gap:4px}.em>span:first-child{border:0;border-radius:8px;background:transparent}.em:hover>span:first-child{background:transparent;filter:brightness(1.05)}
+.em1{grid-column:span 1}.em2{grid-column:span 2}.em3{grid-column:span 3}
+.em1>span:first-child{aspect-ratio:1}.em2>span:first-child{aspect-ratio:17/8}.em3>span:first-child{aspect-ratio:120/37}
+.em img{object-fit:contain}
+.ar{display:grid;grid-template-columns:minmax(0,1fr) min(72%,1024px);gap:20px}
+.ar .gt:not(.rm){position:relative}.ar .gt:not(.rm)>span:first-child{position:absolute;inset:0;height:auto}.ar .rm>span:first-child{aspect-ratio:16/9;height:auto}
+.lv{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:stretch}
+.lv .pv>span:first-child{aspect-ratio:16/9}.lv .pv img{object-fit:cover}
+.lj .gt.tp img{width:auto;height:64px;filter:invert(1)}.gd .gt>span:first-child{aspect-ratio:11/15;border:0;border-radius:9%/6.6%;background:transparent}.gd .gt:hover>span:first-child,.gd .gt.hov>span:first-child{background:transparent;box-shadow:0 0 0 2px #b7113a}.gt.fx>span:first-child{aspect-ratio:12/13}.fx img{object-fit:cover;object-position:bottom}.lj{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;grid-auto-rows:1fr}.lj .gt>span:first-child{flex:1;min-height:88px}.lj .gt img{height:auto;max-width:176px}
+.bg{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #e2d8d8;border-radius:16px;background:#ffffff;color:#3e3536}
+.bg-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:0;border-radius:99px;background:#d6324f;color:#fff;cursor:pointer}
+.bg-b:focus-visible,.bg-b.foc{outline:2px solid #d6324f;outline-offset:2px}
+.bg-t{flex:none;font-size:13px;color:#6a6161;font-variant-numeric:tabular-nums}.bg-t b{color:#3e3536}
+.bg-s{position:relative;flex:1;min-width:0;height:6px;border-radius:3px;background:#efe3e4;cursor:pointer}
+.bg-s i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:#d6324f}.bg-s b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:99px;background:#ffffff;box-shadow:0 0 0 2px #d6324f}
+.dl{display:grid;grid-template-columns:minmax(0,432px) minmax(0,1fr);gap:20px;align-items:start}
+.dp{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;padding:12px;border:1px solid #e2d8d8;border-radius:16px;background:#ffffff;margin:0}
+.dp button{display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:2px;margin:auto;border:2px solid transparent;border-radius:99px;background:transparent;cursor:pointer}
+.dp img{display:block;width:40px;height:40px;border-radius:99px}.dp button:hover,.dp button.hov{border-color:#e2d8d8}.dp button[aria-checked=true]{border-color:#d6324f}.dp button:focus-visible,.dp button.foc{outline:2px solid #d6324f;outline-offset:1px}
+.dc{border:1px solid #e2d8d8;border-radius:16px;background:#ffffff;color:#3e3536;overflow:hidden}
+.dc h3{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;font-size:15px;line-height:24px;border-bottom:1px solid #e2d8d8}
+.dr{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 16px;align-items:start}.dr+.dr{border-top:1px solid #efe5e5}
+.dr.on{background:#fff4f4}.dr.on .cv-b{background:#d6324f;color:#fff}
+.dr p{margin:0;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;font-size:14px;line-height:22px}.dr p+p{margin-top:6px}.dr p img{width:22px;height:22px;border-radius:99px}
+.dr.on p.now{color:#b7113a;font-weight:700}.dr p .jt{display:block;font-size:13px;line-height:20px;color:#6a6161;font-weight:400}
+.dr .fr{display:block;margin-bottom:6px;font-size:12px;line-height:18px;color:#6a6161}.dr .fr a{color:#b7113a}
+@container (max-width:760px){.gg{--c:3;gap:20px 8px}.gr{grid-column:1/-1;gap:12px 8px}.gg.g4{--c:4}.gg.g14{--c:4}
+.ar{grid-template-columns:minmax(0,1fr)}.ar .gt:not(.rm)>span:first-child{position:static;aspect-ratio:1}.ar .rm>span:first-child{aspect-ratio:16/9}
+.lv,.dl{grid-template-columns:minmax(0,1fr)}.lj{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dp{grid-template-columns:none;grid-template-rows:repeat(3,48px);grid-auto-flow:column;grid-auto-columns:48px;justify-content:start;overflow-x:auto;scrollbar-width:thin}.bg{flex-wrap:wrap;gap:12px 14px}.bg-s{order:3;flex:1 1 100%;margin:4px 7px 8px}}
+@media (max-width:640px){.mt{gap:0}.mt a{flex:1;justify-content:center;padding:0 8px;font-size:14px}.vt.jp{flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px -16px -4px 0;padding:4px 16px 4px 0}}
+</style><style>
+.ld{background:linear-gradient(90deg,#efe3e4 0,#f8eff0 40%,#efe3e4 80%) 0 0/300% 100%!important;animation:ldsk 1.4s ease-in-out infinite}
+@keyframes ldsk{0%{background-position:100% 0}100%{background-position:0 0}}
+.ldc{background:linear-gradient(90deg,#ffffff00 0,#ffffff66 40%,#ffffff00 80%) 0 0/300% 100%,var(--c)!important;animation:ldsk 1.4s ease-in-out infinite}
+.ldp{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:#1a1416cc;color:#fdfdfd;font-size:13px;line-height:18px;font-weight:500;white-space:nowrap}
+.ldp i{width:16px;height:16px;border:2px solid #fdfdfd55;border-top-color:#fdfdfd;border-radius:99px;animation:ldr .9s linear infinite}
+@keyframes ldr{to{transform:rotate(1turn)}}
+.gt>span.ld:first-child{border-color:#e2d8d8}.em>span.ld:first-child{border-radius:12px}
+.ldx{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;color:#6a6161;font-size:12px;line-height:16px;text-align:center}
+@media (prefers-reduced-motion:reduce){.ld,.ldc,.ldp i{animation:none}}
+</style><style>*{text-autospace:normal}</style></helmet>
+<div style="min-height:100vh;background:#fff8f9;color:#3e3536;font-family:'Noto Sans','Noto Sans TC','Noto Sans JP',system-ui,sans-serif;font-size:15px;line-height:24px">
+<header style="background:#ffeaec;border-bottom:1px solid #e2d8d8">
+<div style="max-width:1600px;margin:0 auto;min-height:55px;padding:0 32px;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px">
+<a href="P1Home.dc.html" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#3e3536;font-size:24px;line-height:32px;letter-spacing:-0.01em"><img src="assets/thumb/thumb_00015-4-cmmn-0000-00.webp" alt="" aria-hidden="true" width="32" height="32" style="display:block;flex:none;width:32px;height:32px;border-radius:12px;object-fit:cover"><span>holodori<i style="color:#b7113a;font-style:italic;font-weight:600;padding-left:1px">-net</i></span></a>
+<nav aria-label="主要導覽" style="align-self:stretch;display:flex;gap:24px"><a href="P1Members.dc.html" style="display:inline-flex;align-items:center;min-height:55px;text-decoration:none;font-size:14px;color:#b7113a;box-shadow:inset 0 -2px 0 #b7113a" aria-current="page">成員</a><a href="P1Cards.dc.html" style="display:inline-flex;align-items:center;min-height:55px;text-decoration:none;font-size:14px;color:#6a6161">卡片</a><a href="P2Music.dc.html" style="display:inline-flex;align-items:center;min-height:55px;text-decoration:none;font-size:14px;color:#6a6161">音樂</a></nav>
+<div style="flex:1 1 0"></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<label style="display:flex;align-items:center;gap:8px;min-height:40px;width:240px;padding:0 12px;border:1px solid #817878;border-radius:10px;background:#ffffff;color:#6a6161"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="sr">搜尋</span><input type="search" placeholder="搜尋成員、卡片、歌曲" style="border:0;outline:0;background:transparent;color:#3e3536;font-size:14px;width:100%"></label>
+<button type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="顯示設定" title="顯示設定" style="display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:44px;padding:0;border:1px solid #e2d8d8;border-radius:999px;background:#ffffff;color:#3e3536;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button><a href="P6Login.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:#d6324f;color:#fff;text-decoration:none;font-size:14px;font-weight:700">登入</a>
+
+</div>
+</div>
+</header>
+<main style="max-width:1600px;margin:0 auto;padding:24px 32px 32px;display:flex;flex-direction:column;gap:28px">
+<nav aria-label="麵包屑" style="font-size:13px;color:#6a6161"><a href="P1Home.dc.html">首頁</a> / <a href="P1Members.dc.html">成員</a> / 櫻巫女</nav>
+<section class="m-hero" style="position:relative;padding:32px 40px;border:1px solid #e2d8d8;border-radius:24px;background:#ffffff">
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;border-radius:24px">
+<span style="position:absolute;right:0;top:0;bottom:0;width:38%;background:#ff909e;clip-path:polygon(22% 0,100% 0,100% 100%,0 100%)"></span>
+<img class="ldc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" style="--c:#ffffff59;border-radius:99px;position:absolute;right:72px;top:50%;width:176px;height:176px;transform:translateY(-50%) rotate(8deg);object-fit:contain">
+</div>
+<div style="position:relative;display:flex;flex-wrap:wrap;gap:28px;align-items:center">
+<img class="ldc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="128" height="128" style="--c:#FF909E;flex:none;display:block;width:128px;height:128px;border-radius:999px;background:#ff909e;object-fit:cover;box-shadow:0 0 0 4px #ffffff,0 0 0 5px #e2d8d8">
+<div style="flex:1 1 320px;min-width:0;max-width:560px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;color:#6a6161">0期生</span>
+<h1 style="margin:0;font-size:40px;line-height:48px">櫻巫女</h1>
+<p style="position:relative;margin:0;font-size:16px;line-height:24px">喵哈囉～！我是菁英巫女偶像，櫻巫女！</p>
+<dl style="margin:4px 0 0;display:flex;flex-wrap:wrap;gap:24px"><div style="display:flex;flex-direction:column"><dt style="font-size:12px;line-height:18px;color:#6a6161">卡片</dt><dd style="margin:0;font-size:16px;line-height:24px;font-weight:700">5 張</dd></div><div style="display:flex;flex-direction:column"><dt style="font-size:12px;line-height:18px;color:#6a6161">歌曲</dt><dd style="margin:0;font-size:16px;line-height:24px;font-weight:700">10 首</dd></div></dl>
+</div></div></section>
+<nav aria-label="櫻巫女的頁面" class="mt"><a href="P2Member.dc.html" class="">資料</a><a href="P2MemberVoices.dc.html" class="">語音與音樂</a><a href="P2MemberPictures.dc.html" aria-current=page class="">圖片</a></nav><div role="group" aria-label="只看一類圖片" class="vt jp"><button type="button" aria-pressed="false" class="">立繪與房間</button><button type="button" aria-pressed="false" class="">服裝 <i>12</i></button><button type="button" aria-pressed="false" class="">樂園配件 <i>13</i></button><button type="button" aria-pressed="false" class="">會員貼圖 <i>7</i></button><button type="button" aria-pressed="false" class="">稱號 <i>13</i></button><button type="button" aria-pressed="false" class="">劇情表情 <i>14</i></button><button type="button" aria-pressed="false" class="">Live外觀</button><button type="button" aria-pressed="false" class="">圖示與小物 <i>8</i></button></div><div style="display:flex;flex-direction:column;gap:36px"><section id="art" aria-label="立繪與房間" class="gs"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap"><h2 style="position:relative;margin:0;font-size:22px;line-height:30px;color:#3e3536">立繪與房間</h2></div><div class="ar"><button type="button" aria-haspopup="dialog" class="gt ta pd" aria-label="放大：立繪"><span class="ld"><span class="ldp" role="status"><i aria-hidden="true"></i>圖片載入中…</span></span></button><button type="button" aria-haspopup="dialog" class="gt rm" aria-label="放大：房間"><span class="ld"><span class="ldp" role="status"><i aria-hidden="true"></i>圖片載入中…</span></span></button></div></section><section id="costume" aria-label="服裝" class="gs"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap"><h2 style="position:relative;margin:0;font-size:22px;line-height:30px;color:#3e3536">服裝（12）</h2></div><div class="gg"><div class="gr" style="--s:8"><div><h3>Live服裝 <span>5</span></h3><p>按下前往有這套服裝的卡片</p></div><a href="P1Detail.dc.html" class="gt sq"><span class="ld"></span><b>預設</b></a><a href="P1Detail.dc.html" class="gt sq"><span class="ld"></span><b>夢幻水果糖</b></a><a href="P1Detail.dc.html" class="gt sq"><span class="ld"></span><b>櫻花爛漫</b></a><a href="P1Detail.dc.html" class="gt sq"><span class="ld"></span><b>南國笑容</b></a><a href="P1Detail.dc.html" class="gt sq"><span class="ld"></span><b>星光方格</b></a></div><div class="gr" style="--s:8"><div><h3>樂園服裝 <span>7</span></h3></div><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：預設"><span class="ld"></span><b>預設</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：夢幻水果糖"><span class="ld"></span><b>夢幻水果糖</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：樂園官方制服"><span class="ld"></span><b>樂園官方制服</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：夢幻團隊T恤"><span class="ld"></span><b>夢幻團隊T恤</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：櫻花爛漫"><span class="ld"></span><b>櫻花爛漫</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：南國笑容"><span class="ld"></span><b>南國笑容</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：星光方格"><span class="ld"></span><b>星光方格</b></button></div></div></section><section id="goods" aria-label="樂園配件" class="gs"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap"><h2 style="position:relative;margin:0;font-size:22px;line-height:30px;color:#3e3536">樂園配件（13）</h2></div><div class="gg gd"><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：應援棒"><span class="ld"></span><b>應援棒</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：糖果"><span class="ld"></span><b>糖果</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：氣球"><span class="ld"></span><b>氣球</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：水槍"><span class="ld"></span><b>水槍</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：兔耳高帽"><span class="ld"></span><b>兔耳高帽</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：聖誕帽"><span class="ld"></span><b>聖誕帽</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：魔女帽子"><span class="ld"></span><b>魔女帽子</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：魚魚皇冠"><span class="ld"></span><b>魚魚皇冠</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：海星"><span class="ld"></span><b>海星</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：圓框眼鏡"><span class="ld"></span><b>圓框眼鏡</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：奶嘴"><span class="ld"></span><b>奶嘴</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：像素太陽眼鏡"><span class="ld"></span><b>像素太陽眼鏡</b></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：可愛髮夾"><span class="ld"></span><b>可愛髮夾</b></button></div></section><section id="sticker" aria-label="會員貼圖" class="gs"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap"><h2 style="position:relative;margin:0;font-size:22px;line-height:30px;color:#3e3536">會員貼圖（7）</h2></div><div class="gg"><div class="gr" style="--s:2"><div><h3>加入特典 <span>2</span></h3><p>會員資格有效期間內可使用</p></div><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：櫻巫女 會員資格加入貼圖 No.1"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：櫻巫女 會員資格加入貼圖 No.2"><span class="ld"></span></button></div><div class="gr" style="--s:6"><div><h3>會員獎牌兌換 <span>5</span></h3><p>用會員獎牌（巫女）在會員專區兌換，取消會員資格後仍可使用</p></div><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：櫻巫女 會員資格貼圖 No.1"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：櫻巫女 會員資格貼圖 No.2"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：櫻巫女 會員資格貼圖 No.3"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：櫻巫女 會員資格貼圖 No.4"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：櫻巫女 會員資格貼圖 No.5"><span class="ld"></span></button></div></div></section><section id="title" aria-label="稱號" class="gs"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap"><h2 style="position:relative;margin:0;font-size:22px;line-height:30px;color:#3e3536">稱號（13）</h2></div><div class="gg g14"><div class="gr" style="--s:7"><div><h3>成員任務 <span>3</span></h3><p>解鎖成員、提升Holo成員Rank</p></div><button type="button" aria-haspopup="dialog" class="gt em em3" aria-label="放大：解鎖holo成員"><span class="ld"></span><b>解鎖holo成員</b></button><button type="button" aria-haspopup="dialog" class="gt em em1" aria-label="放大：Rank10"><span class="ld"></span><b>Rank10</b></button><button type="button" aria-haspopup="dialog" class="gt em em3" aria-label="放大：Rank30"><span class="ld"></span><b>Rank30</b></button></div><div class="gr" style="--s:7"><div><h3>會員資格 <span>3</span></h3><p>加入特典、會員獎牌兌換</p></div><button type="button" aria-haspopup="dialog" class="gt em em1" aria-label="放大：加入特典"><span class="ld"></span><b>加入特典</b></button><button type="button" aria-haspopup="dialog" class="gt em em2" aria-label="放大：會員資格稱號 No.1"><span class="ld"></span><b>會員資格稱號 No.1</b></button><button type="button" aria-haspopup="dialog" class="gt em em2" aria-label="放大：會員資格稱號 No.2"><span class="ld"></span><b>會員資格稱號 No.2</b></button></div><div class="gr" style="--s:8"><div><h3>高評級 <span>4</span></h3><p>Holo成員評級排名</p></div><button type="button" aria-haspopup="dialog" class="gt em em2" aria-label="放大：TOP1"><span class="ld"></span><b>TOP1</b></button><button type="button" aria-haspopup="dialog" class="gt em em2" aria-label="放大：TOP10"><span class="ld"></span><b>TOP10</b></button><button type="button" aria-haspopup="dialog" class="gt em em2" aria-label="放大：TOP100"><span class="ld"></span><b>TOP100</b></button><button type="button" aria-haspopup="dialog" class="gt em em2" aria-label="放大：TOP1000"><span class="ld"></span><b>TOP1000</b></button></div><div class="gr" style="--s:6"><div><h3>最佳分數 <span>3</span></h3><p>達成Holo成員評級</p></div><button type="button" aria-haspopup="dialog" class="gt em em2" aria-label="放大：500"><span class="ld"></span><b>500</b></button><button type="button" aria-haspopup="dialog" class="gt em em2" aria-label="放大：1000"><span class="ld"></span><b>1000</b></button><button type="button" aria-haspopup="dialog" class="gt em em2" aria-label="放大：1500"><span class="ld"></span><b>1500</b></button></div></div></section><section id="face" aria-label="劇情表情" class="gs"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap"><h2 style="position:relative;margin:0;font-size:22px;line-height:30px;color:#3e3536">劇情表情（14）</h2></div><div class="gg g4 x7"><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：平常 1"><span class="ld"></span><b>平常 1</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：平常 2"><span class="ld"></span><b>平常 2</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：微笑 1"><span class="ld"></span><b>微笑 1</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：微笑 2"><span class="ld"></span><b>微笑 2</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：開心 1"><span class="ld"></span><b>開心 1</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：開心 2"><span class="ld"></span><b>開心 2</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：得意 1"><span class="ld"></span><b>得意 1</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：得意 2"><span class="ld"></span><b>得意 2</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：生氣 1"><span class="ld"></span><b>生氣 1</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：生氣 2"><span class="ld"></span><b>生氣 2</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：難過 1"><span class="ld"></span><b>難過 1</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：難過 2"><span class="ld"></span><b>難過 2</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：驚訝 1"><span class="ld"></span><b>驚訝 1</b></button><button type="button" aria-haspopup="dialog" class="gt sq fx" aria-label="放大：驚訝 2"><span class="ld"></span><b>驚訝 2</b></button></div></section><section id="live" aria-label="Live外觀" class="gs"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap"><h2 style="position:relative;margin:0;font-size:22px;line-height:30px;color:#3e3536">Live外觀</h2></div><div class="lv"><button type="button" aria-haspopup="dialog" class="gt pv" aria-label="放大：整體預覽"><span class="ld"><span class="ldp" role="status"><i aria-hidden="true"></i>圖片載入中…</span></span></button><div class="lj"><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：PERFECT"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：GREAT"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：GOOD"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：BAD"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：MISS"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt " aria-label="放大：AUTO"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt cb" aria-label="放大：COMBO"><span class="ld"></span></button><button type="button" aria-haspopup="dialog" class="gt tp" aria-label="放大：點擊特效"><span class="ld"></span></button></div></div></section><section id="icon" aria-label="圖示與小物" class="gs"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap"><h2 style="position:relative;margin:0;font-size:22px;line-height:30px;color:#3e3536">圖示與小物（8）</h2></div><div class="gg g4"><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：頭像"><span class="ld"></span><b>頭像</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：Q版頭像"><span class="ld"></span><b>Q版頭像</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：代表圖案 1"><span class="ld"></span><b>代表圖案 1</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：代表圖案 2"><span class="ld"></span><b>代表圖案 2</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：吊飾鏈"><span class="ld"></span><b>吊飾鏈</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：吊飾帶"><span class="ld"></span><b>吊飾帶</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：會員獎牌"><span class="ld"></span><b>會員獎牌</b></button><button type="button" aria-haspopup="dialog" class="gt sq pd" aria-label="放大：手機外框"><span class="ld"></span><b>手機外框</b></button></div></section></div></main>
+<footer style="margin-top:64px;border-top:1px solid #e2d8d8;background:#f5eaea">
+<div class="site-ft" style="max-width:1600px;margin:0 auto;padding:32px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:24px 48px;font-size:13px;line-height:20px;color:#6a6161">
+<div style="max-width:560px"><div style="font-size:17px;line-height:24px;color:#3e3536">holodori<i style="color:#b7113a;font-style:italic;font-weight:600;padding-left:1px">-net</i></div>
+<p style="margin:8px 0 0">非官方 hololive Dreams 資料庫。遊戲內容與素材的著作權歸其權利人所有。</p></div>
+<div style="display:flex;gap:32px;flex-wrap:wrap;justify-content:center"><a href="#">關於本站</a><a href="P6Privacy.dc.html">隱私權政策</a><a href="P6Terms.dc.html">服務條款</a></div>
+<div style="justify-self:end;text-align:right"><a href="#" title="資料更新紀錄" style="color:inherit;text-decoration:underline;text-underline-offset:3px">資料版本 f3183eb</a> · App 015051b</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1965}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
