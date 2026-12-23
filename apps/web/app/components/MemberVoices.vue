@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { MemberVoicesPayload } from '@holodori/game-data/model/member-pages';
 import { memberVoiceCategories } from '@holodori/game-data/model/member-pages';
-import { Volume2 } from '@lucide/vue';
 
 import type { Projected } from '~/utils/api-types';
 
@@ -24,8 +23,6 @@ const { game, path } = useSite();
 const m = useMemberText();
 const lang = computed(() => gameLanguageTags[game.value]);
 const asset = useAssetUrl();
-const route = useRoute();
-const router = useRouter();
 const voice = useVoicePlayer();
 
 const categories = computed(() =>
@@ -53,18 +50,7 @@ const categories = computed(() =>
 const total = computed(() =>
   categories.value.reduce((sum, { count }) => sum + count, 0),
 );
-const chosen = computed(() =>
-  categories.value.find(({ id }) => id === route.query.voice),
-);
-const shown = computed(() =>
-  chosen.value ? [chosen.value] : categories.value,
-);
-function toggle(id: string) {
-  const { voice: now, ...query } = route.query;
-  void router.replace({
-    query: now === id ? query : { ...query, voice: id },
-  });
-}
+const { chosen, shown, toggle } = useCategory('voice', categories);
 const time = computed(() => ({
   current: voice.currentTime.value,
   duration: voice.duration.value,
@@ -81,27 +67,12 @@ const time = computed(() => ({
       <h2>{{ m('voices.title', { n: total }) }}</h2>
       <slot name="switch" />
     </div>
-    <div
-      class="member-voices__categories"
-      role="group"
-      :aria-label="m('voices.categories')"
-    >
-      <button
-        v-for="category in categories"
-        :key="category.id"
-        type="button"
-        :aria-pressed="category.id === chosen?.id"
-        @click="toggle(category.id)"
-      >
-        {{ category.name }} <i>{{ category.count }}</i>
-        <Volume2
-          v-if="category.playing"
-          :size="16"
-          role="img"
-          :aria-label="m('voices.playing')"
-        />
-      </button>
-    </div>
+    <CategoryButtons
+      :categories="categories"
+      :chosen="chosen?.id"
+      :label="m('voices.categories')"
+      @toggle="toggle"
+    />
     <div class="member-voices__panel">
       <template v-for="category in shown" :key="category.id">
         <h3>{{ category.name }}</h3>
@@ -155,53 +126,6 @@ const time = computed(() => ({
   font-size: 22px;
   line-height: 30px;
 }
-.member-voices__categories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.member-voices__categories button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.member-voices__categories i {
-  font-style: normal;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.member-voices__categories svg {
-  color: var(--text-brand);
-}
-@media (hover: hover) {
-  .member-voices__categories button:hover {
-    border-color: var(--text-brand);
-    background: var(--surface-raised);
-  }
-}
-.member-voices__categories button[aria-pressed='true'] {
-  border-color: var(--action);
-  background: var(--brand-subtle);
-  color: var(--text-brand);
-  font-weight: 700;
-}
-.member-voices__categories button:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
 .member-voices__panel {
   --line: color-mix(in srgb, var(--border) 60%, var(--surface));
   border: 1px solid var(--border);
@@ -242,14 +166,6 @@ const time = computed(() => ({
   color: var(--text-muted);
 }
 @container (max-width: 760px) {
-  .member-voices__categories {
-    gap: 6px;
-  }
-  .member-voices__categories button {
-    flex: 1 1 auto;
-    gap: 4px;
-    padding: 0 8px;
-  }
   .member-voices__lines {
     grid-template-columns: minmax(0, 1fr);
   }

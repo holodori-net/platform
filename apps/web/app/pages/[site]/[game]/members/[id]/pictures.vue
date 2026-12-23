@@ -46,7 +46,7 @@ const sections = computed(() =>
       :shown="loading.view.value.skeleton"
     >
       <div class="member-sections">
-        <span class="sk member-sections__sk" style="height: 40px" />
+        <span class="sk member-sections__sk" style="height: 44px" />
         <span class="sk member-sections__sk" style="height: 480px" />
         <div class="member-sections__sk-tiles">
           <span v-for="n in 8" :key="n" class="sk member-sections__sk" />
