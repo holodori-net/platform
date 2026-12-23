@@ -2,26 +2,14 @@
 import type { GalleryPicture, GallerySection } from '~/utils/member-gallery';
 
 /**
- * The sections of a member's pictures (P8MemberGallery) under a row of links
- * that stays at the top and marks the section being read, and the viewer
- * their tiles open.
+ * The sections of a member's pictures (P8MemberGallery) and the viewer their
+ * tiles open.
  */
-const props = defineProps<{ sections: GallerySection[] }>();
+defineProps<{ sections: GallerySection[] }>();
 const m = useMemberText();
-const current = useCurrentSection(() => props.sections.map(({ id }) => id));
 
 const countOf = (section: GallerySection) =>
   section.groups.reduce((sum, { pictures }) => sum + pictures.length, 0);
-
-const jump = ref<HTMLElement>();
-watch(current, () => {
-  const box = jump.value;
-  const link = box?.querySelector<HTMLElement>(`[href="#${current.value}"]`);
-  if (!box || !link || box.scrollWidth <= box.clientWidth) return;
-  const left = link.offsetLeft - (box.clientWidth - link.offsetWidth) / 2;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  box.scrollTo({ behavior: still ? 'auto' : 'smooth', left });
-});
 
 // --- The viewer: steps through the pictures of the section it was opened in ---
 const pictures = ref<GalleryPicture[]>([]);
@@ -41,16 +29,6 @@ const columnsOf = (section: GallerySection) =>
 
 <template>
   <div class="gallery">
-    <nav ref="jump" class="gallery__jump" :aria-label="m('pictures.jump')">
-      <a
-        v-for="section in sections"
-        :key="section.id"
-        :href="`#${section.id}`"
-        :aria-current="current === section.id ? 'true' : undefined"
-        >{{ section.title
-        }}<i v-if="section.counted">{{ countOf(section) }}</i></a
-      >
-    </nav>
     <section
       v-for="section in sections"
       :id="section.id"
@@ -116,65 +94,11 @@ const columnsOf = (section: GallerySection) =>
   flex-direction: column;
   gap: 36px;
 }
-.gallery__jump {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: -16px 0 -20px;
-  padding: 12px 0;
-  background: var(--canvas);
-}
-.gallery__jump::-webkit-scrollbar {
-  display: none;
-}
-.gallery__jump a {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-@media (hover: hover) {
-  .gallery__jump a:hover {
-    background: var(--surface-raised);
-  }
-}
-.gallery__jump a:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-.gallery__jump a[aria-current] {
-  border-color: var(--action);
-  background: var(--brand-subtle);
-  color: var(--text-brand);
-  font-weight: 700;
-}
-.gallery__jump i {
-  font-style: normal;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
 .gallery__section {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  /* The row of links stays above it. */
-  scroll-margin-top: 76px;
 }
 .gallery h2 {
   margin: 0;
@@ -284,13 +208,6 @@ const columnsOf = (section: GallerySection) =>
     grid-column: 1 / -1;
     grid-row: auto;
     margin: 0 0 12px;
-  }
-}
-@media (max-width: 640px) {
-  /* The links run to the edge of the window. */
-  .gallery__jump {
-    margin-right: calc(-1 * var(--page-inset));
-    padding-right: var(--page-inset);
   }
 }
 </style>

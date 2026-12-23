@@ -1571,23 +1571,34 @@ const scenarios = [
     widths: [390, 1280],
   },
   {
-    // Another category while a line plays: its tab carries the mark. The
-    // long line opens as it plays, and the Japanese is switched on.
+    // Only one category while a line of another plays: the button of the
+    // line carries the mark, and pressed again the chosen one shows them all.
+    // The long line opens as it plays, and the Japanese is switched on.
     act: async (page) => {
       await playSilence(page, 20);
-      const tabs = page.locator('.member-voices [role="tab"]');
+      const categories = page.locator('.member-voices__categories button');
+      const headings = page.locator('.member-voices h3');
+      const all = await headings.count();
+      if (all !== (await categories.count()))
+        throw new Error('not every category shows at first');
       await page.locator('.voice-line__play').first().click();
       await page.locator('.voice-line--on').waitFor();
-      await tabs.first().focus();
-      await page.keyboard.press('End');
-      await tabs.first().locator('svg').waitFor();
+      await categories.last().click();
+      await page.waitForURL(/voice=/);
+      await categories.first().locator('svg').waitFor();
+      if ((await headings.count()) !== 1)
+        throw new Error('more than the chosen category shows');
       await page.locator('.ja-switch').click();
       await page.locator('.voice-line__play').first().click();
       await page.locator('.voice-line--on .voice-line__time').waitFor();
       if (await page.locator('.voice-line--on.voice-line--folded').count())
         throw new Error('the playing line is still folded');
-      if ((await tabs.first().locator('svg').count()) !== 0)
-        throw new Error('two tabs carry the mark of the line that plays');
+      if ((await categories.first().locator('svg').count()) !== 0)
+        throw new Error('two buttons carry the mark of the line that plays');
+      await categories.last().click();
+      await page.waitForURL((url) => !url.searchParams.has('voice'));
+      if ((await headings.count()) !== all)
+        throw new Error('the categories did not all come back');
       await page.locator('.member-voices').scrollIntoViewIfNeeded();
     },
     expect: [
@@ -1635,7 +1646,6 @@ const scenarios = [
   },
   {
     expect: [
-      { selector: '.gallery__jump a[aria-current]', what: 'current section' },
       { selector: '#titles .picture-tile', what: 'titles' },
       { selector: '#outfits a.picture-tile', what: 'outfits with a card' },
     ],
