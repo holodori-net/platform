@@ -227,14 +227,6 @@ export function createGameProfiles(deps: GameProfilesDeps) {
     );
 
   return {
-    /** Every linked player, for the game-gateway's background updates. */
-    async boundPlayers(): Promise<string[]> {
-      const rows = await db
-        .select({ playerId: gameLinks.playerId })
-        .from(gameLinks);
-      return rows.map(({ playerId }) => playerId);
-    },
-
     /** A new code for a player that was looked up before; replaces the last one. */
     async createCode(
       person: Person,

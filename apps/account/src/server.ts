@@ -10,6 +10,7 @@ import { createApp } from './app.ts';
 import { startCleanUp } from './cleanup.ts';
 import { createGateway } from './gateway.ts';
 import { createGoogle } from './google.ts';
+import { createInternalApp } from './internal.ts';
 import { createKeys } from './keys.ts';
 
 const env = databaseEnvSchema
@@ -24,7 +25,7 @@ const env = databaseEnvSchema
     GIT_SHA: z.string().default('dev'),
     GOOGLE_CLIENT_ID: z.string().min(1),
     GOOGLE_CLIENT_SECRET: z.string().min(1),
-    INTERNAL_TOKEN: z.string().min(32),
+    INTERNAL_PORT: z.coerce.number().int().default(3001),
     PORT: z.coerce.number().int().default(3000),
     PUBLIC_URL: z.url().default('https://account-api.holodori.net'),
     WEB_ORIGIN: z.url().default('https://www.holodori.net'),
@@ -35,16 +36,12 @@ const database = openDatabase({ log: serviceLog }, env);
 const app = createApp({
   cookie: { domain: env.COOKIE_DOMAIN, name: env.COOKIE_NAME },
   db: database.db,
-  gateway: createGateway({
-    baseUrl: env.GAME_GATEWAY_URL,
-    token: env.INTERNAL_TOKEN,
-  }),
+  gateway: createGateway({ baseUrl: env.GAME_GATEWAY_URL }),
   google: createGoogle({
     clientId: env.GOOGLE_CLIENT_ID,
     clientSecret: env.GOOGLE_CLIENT_SECRET,
     redirectUri: `${env.PUBLIC_URL}/auth/google/callback`,
   }),
-  internalToken: env.INTERNAL_TOKEN,
   keys: createKeys(env.ACCOUNT_SECRET),
   log: serviceLog,
   ready: database.ping,
@@ -57,6 +54,14 @@ runService({
   close: () => {
     stopCleanUp();
     return database.close();
+  },
+  internal: {
+    app: createInternalApp({
+      db: database.db,
+      log: serviceLog,
+      ready: database.ping,
+    }),
+    port: env.INTERNAL_PORT,
   },
   log: serviceLog,
   name: 'account',

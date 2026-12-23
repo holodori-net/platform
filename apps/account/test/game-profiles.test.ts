@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test } from 'node:test';
 
 import { cleanUp } from '../src/cleanup.ts';
 import { gameLinks, notifications, rateCounters } from '../src/schema.ts';
-import { setUp, TOKEN } from './helpers.ts';
+import { setUp } from './helpers.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -426,18 +426,12 @@ test('notifications page by 20 and are kept for 90 days', async () => {
   assert.equal(await t.db.$count(rateCounters), 0);
 });
 
-test('the internal list needs the token and names nobody', async () => {
+test('the list of linked players is on the internal port only', async () => {
   const client = await person('ada');
   await link(client, 'AAAA0001');
   const path = '/internal/v1/bound-players';
-  assert.equal((await client.get(path)).status, 401);
-  assert.equal(
-    (await client.send('GET', path, undefined, { Authorization: 'Bearer x' }))
-      .status,
-    401,
-  );
-  const answer = await client.send('GET', path, undefined, {
-    Authorization: `Bearer ${TOKEN}`,
-  });
+  assert.equal((await client.get(path)).status, 404);
+  const answer = await t.internal.request(path);
   assert.deepEqual(await answer.json(), { playerIds: ['AAAA0001'] });
+  assert.equal((await t.internal.request('/v1/me')).status, 404);
 });

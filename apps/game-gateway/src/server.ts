@@ -33,6 +33,7 @@ const now = () => new Date();
 const env = databaseEnvSchema
   .extend(s3EnvSchema.shape)
   .extend({
+    /** The account service's internal port. */
     ACCOUNT_URL: z.url(),
     /** The game accounts that look players up; the second one is optional. */
     GAME_BOT_1_CREDENTIAL: z.string().min(1),
@@ -42,7 +43,6 @@ const env = databaseEnvSchema
     GIT_SHA: z.string().default('dev'),
     /** CONNECT proxy of the only address the game answers. */
     HOLODORI_PROXY_URL: z.url().optional(),
-    INTERNAL_TOKEN: z.string().min(32),
     PORT: z.coerce.number().int().default(3000),
     S3_BUCKET_PIPELINE: z.string().min(1),
   })
@@ -85,10 +85,7 @@ const players = createPlayers({
   boundPlayers: async () => {
     const response = await fetch(
       `${env.ACCOUNT_URL}/internal/v1/bound-players`,
-      {
-        headers: { Authorization: `Bearer ${env.INTERNAL_TOKEN}` },
-        signal: AbortSignal.timeout(10_000),
-      },
+      { signal: AbortSignal.timeout(10_000) },
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return ((await response.json()) as BoundPlayersResponse).playerIds;
@@ -119,7 +116,6 @@ const statsTimer = setInterval(
 
 runService({
   app: createApp({
-    internalToken: env.INTERNAL_TOKEN,
     isAvailable: pool.isAvailable,
     log,
     players,

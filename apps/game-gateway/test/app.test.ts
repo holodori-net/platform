@@ -17,7 +17,6 @@ import { readProfile } from '../src/profile.ts';
 import { createPlayerStore, type PlayerStore } from '../src/store.ts';
 import { gameResponse } from './helpers.ts';
 
-const TOKEN = 'internal-token-for-tests-0123456789';
 const HOUR = 3_600_000;
 const clock = { now: new Date('2027-01-10T04:00:00Z') };
 const game = new Map<string, string>();
@@ -59,7 +58,6 @@ before(async () => {
     store,
   });
   app = createApp({
-    internalToken: TOKEN,
     isAvailable: pool.isAvailable,
     log,
     players,
@@ -72,25 +70,16 @@ after(async () => {
   await database.close();
 });
 
-async function post(path: string, body: unknown, token = TOKEN) {
+async function post(path: string, body: unknown) {
   const response = await app.request(`/internal/v1/players/${path}`, {
     body: JSON.stringify(body),
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
+    headers: { 'Content-Type': 'application/json' },
     method: 'POST',
   });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const answer: any = await response.json().catch(() => null);
   return { answer, status: response.status };
 }
-
-test('everything needs the internal token', async () => {
-  for (const path of ['lookup', 'batch', 'refresh', 'other'])
-    assert.equal((await post(path, {}, 'x')).status, 401);
-  assert.equal((await app.request('/healthz')).status, 200);
-});
 
 test('a lookup reads the game now and stores the answer', async () => {
   game.set('AAAA0001', 'one');
