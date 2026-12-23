@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { mergeChanges, readProfile } from '../src/profile.ts';
+import {
+  applyChanges,
+  difference,
+  historyFields,
+  type PlayerSnapshot,
+  readProfile,
+} from '../src/profile.ts';
+import { playerHistory } from '../src/schema.ts';
 import { createPlayerStore, type PlayerStore } from '../src/store.ts';
 import { gameResponse } from './helpers.ts';
 
@@ -101,8 +108,13 @@ test('history: all of it first, then changes, one row per Taipei day', async () 
     date: '2027-01-11',
   });
 
-  // Hiding a section is a change too, and so is showing it again.
+  // A value that comes back on the same day is no change; hiding a section
+  // is one, and so is showing it again.
   const later = new Date(next.getTime() + 24 * HOUR);
+  await store.save(
+    read(id, { characterRankPublishScopeType: 3, message: 'hm' }),
+    later,
+  );
   await store.save(
     read(id, { characterRankPublishScopeType: 3, message: 'bye' }),
     later,
@@ -110,18 +122,76 @@ test('history: all of it first, then changes, one row per Taipei day', async () 
   assert.deepEqual((await history())[2]!.changes, { memberLevels: null });
   await store.save(read(id, { message: 'bye' }, levels(5, 8)), later);
   assert.deepEqual((await history())[2]!.changes, {
-    memberLevels: { 'chr-00001': 5, 'chr-00002': 8 },
+    memberLevels: { 'chr-00001': 5 },
   });
+  const stored = await database.db.select().from(playerHistory);
+  assert.deepEqual(
+    stored.find(({ capturedOn }) => capturedOn === '2027-01-12')?.previous,
+    { memberLevels: { 'chr-00001': 4 } },
+  );
+  await store.save(read(id, { message: 'bye' }, levels(4, 8)), later);
+  assert.equal((await history()).length, 2);
 });
 
-test('changes of one day merge into the newest values', () => {
-  assert.deepEqual(
-    mergeChanges(
-      { level: 1, memberLevels: { a: 1, b: 2 } },
-      { memberLevels: { b: 3 }, name: 'x' },
-    ),
-    { level: 1, memberLevels: { a: 1, b: 3 }, name: 'x' },
-  );
+test('every past day can be rebuilt', async () => {
+  const id = 'AAAA0003';
+  let seed = 7;
+  const pick = <T>(...values: T[]): T => {
+    seed = (seed * 48_271) % 2_147_483_647;
+    return values[seed % values.length]!;
+  };
+  const map = () =>
+    pick(null, () =>
+      Object.fromEntries(
+        ['a', 'b', 'c', 'd']
+          .filter(() => pick(true, true, false))
+          .map((key) => [key, pick(0, 1, 2)]),
+      ),
+    );
+  const base = read(id);
+  const look = (): PlayerSnapshot => ({
+    ...base,
+    emblems: pick(null, [], [{ emblemId: 'e1', position: 1 }]),
+    name: pick('x', 'y'),
+    profile: {
+      ...base.profile,
+      clears: map()?.() ?? null,
+      memberLevels: map()?.() ?? null,
+      topMembers: pick(null, [{ memberId: 'm', rating: pick(1, 2) }]),
+    },
+    rating: pick(null, 0, 5),
+  });
+  const start = Date.parse('2027-02-01T03:00:00Z');
+  const ends = new Map<string, ReturnType<typeof historyFields>>();
+  for (let day = 0; day < 60; day += 1) {
+    for (let n = day === 0 ? 2 : pick(0, 1, 2, 4); n > 0; n -= 1) {
+      const time = new Date(start + (day * 24 + 8 - n) * HOUR);
+      const snapshot = look();
+      await store.save(snapshot, time);
+      ends.set(time.toISOString().slice(0, 10), historyFields(snapshot));
+    }
+  }
+  const { history } = (await store.getFull([id]))[0]!;
+  let state = history[0]!.changes as unknown as ReturnType<
+    typeof historyFields
+  >;
+  assert.deepEqual(state, ends.get(history[0]!.date));
+  const changed = new Map(history.map((entry) => [entry.date, entry.changes]));
+  for (const [date, end] of ends) {
+    if (date !== history[0]!.date)
+      state = applyChanges(state, changed.get(date) ?? {});
+    assert.deepEqual(state, end, date);
+  }
+  assert.ok(history.length > 30);
+});
+
+test('a difference names the entries of a map that are gone', () => {
+  const from = historyFields(read('AAAA0001'));
+  const to = { ...from, clears: { EXPERT: 5 }, level: 1 };
+  const changes = difference(from, to);
+  assert.deepEqual(changes, { clears: { EASY: null, EXPERT: 5 }, level: 1 });
+  assert.deepEqual(applyChanges(from, changes), to);
+  assert.deepEqual(applyChanges(to, difference(to, from)), from);
 });
 
 test('a failed try keeps the data and moves the player to the back', async () => {

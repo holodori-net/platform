@@ -336,10 +336,10 @@ The relay is the only program that calls the game API. It pulls rankings on the 
 
 PostgreSQL 19 on K3s, run by CloudNativePG, holds what people and the game's players change; the published game data does not go into it, because it is read-only and versioned as files. Each service has a schema and a role of its own, and reads other services' data only through their endpoints: no query and no foreign key crosses schemas. Rows are deleted, not marked as deleted.
 
-| Schema    | Owner                                              | Tables                                                                                                            |
-| --------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `account` | `account` (`apps/account/src/schema.ts`)           | `users`, `identities`, `sessions`, `game_links`, `verification_codes`, `notifications`, `rate_counters`           |
-| `game`    | `game-gateway` (`apps/game-gateway/src/schema.ts`) | `players` (the newest snapshot of every player seen), `player_history` (what changed, one row per player and day) |
+| Schema    | Owner                                              | Tables                                                                                                                                                                      |
+| --------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account` | `account` (`apps/account/src/schema.ts`)           | `users`, `identities`, `sessions`, `game_links`, `verification_codes`, `notifications`, `rate_counters`                                                                     |
+| `game`    | `game-gateway` (`apps/game-gateway/src/schema.ts`) | `players` (the newest snapshot of every player seen), `player_history` (the way back from it: one row per player and day with the values that changed, as they were before) |
 
 Change the tables in `schema.ts`, then run `pnpm --filter @holodori/account migrations` (or `game-gateway`) to generate the SQL in `migrations/`. A Job runs `dist/migrate.js` before a new version is deployed; the old version still runs then, and may be rolled back to, so a migration only adds. Remove a column in a later release than the code that used it, and start that migration with the line `-- breaks older versions: <why>`: the schema records it, and the migration Job of a version that does not have it fails, so a rollback past it is refused and the running version stays.
 

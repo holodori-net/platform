@@ -30,6 +30,11 @@ export const players = game.table(
     /** Null when the player does not publish them. */
     emblems: jsonb('emblems').$type<Emblem[]>(),
     fanMarkId: text('fan_mark_id'),
+    /**
+     * The Taipei day the profile was first stored: from its end on, the state
+     * at the end of every day is known. Null as long as `profile` is.
+     */
+    historyFrom: date('history_from'),
     /** Stands for the player in anything others can see, never `player_id`. */
     id: uuid('id')
       .primaryKey()
@@ -50,15 +55,19 @@ export const players = game.table(
   (t) => [index('players_last_attempt_at').on(t.lastAttemptAt)],
 );
 
-/** What changed in a player's data, one row per player and Taipei day. */
+/**
+ * The way back from the newest snapshot: a row holds, for the fields that
+ * changed on that Taipei day, their values at its start. The state at the end
+ * of a day is the `players` row with every later day undone, newest first.
+ */
 export const playerHistory = game.table(
   'player_history',
   {
     capturedOn: date('captured_on').notNull(),
-    changes: jsonb('changes').$type<HistoryChanges>().notNull(),
     playerRef: uuid('player_ref')
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
+    previous: jsonb('previous').$type<HistoryChanges>().notNull(),
   },
   (t) => [primaryKey({ columns: [t.playerRef, t.capturedOn] })],
 );

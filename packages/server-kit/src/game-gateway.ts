@@ -30,7 +30,10 @@ export interface GatewayPlayer {
 /** With `full: true`: everything stored about the player. */
 export interface GatewayPlayerFull extends GatewayPlayer {
   data: Record<string, unknown>;
-  /** One entry per day on which something changed; the first one is complete. */
+  /**
+   * One entry per day on which something changed, with the new values; the
+   * first one is complete. Null for an entry of a map: it is gone.
+   */
   history: { changes: Record<string, unknown>; date: string }[];
 }
 

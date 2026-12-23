@@ -71,8 +71,12 @@ export type HistoryFields = Omit<
   'lastOnlineAt' | 'playerId' | 'profile'
 >;
 
-/** Fields that changed, with their new values; maps hold only changed entries. */
-export type HistoryChanges = Partial<HistoryFields>;
+/** The fields in which two states of a player differ; see `difference`. */
+export type HistoryChanges = {
+  [K in keyof HistoryFields]?: K extends (typeof MAPS)[number]
+    ? null | Record<string, null | number>
+    : HistoryFields[K];
+};
 
 const MAPS = [
   'allPerfects',
@@ -81,6 +85,9 @@ const MAPS = [
   'memberLevels',
   'miniGames',
 ] as const satisfies readonly (keyof HistoryFields)[];
+
+const isMap = (key: string): boolean =>
+  (MAPS as readonly string[]).includes(key);
 
 const orNull = (value: string) => value || null;
 
@@ -228,36 +235,43 @@ const text = (value: unknown): string =>
   );
 const same = (a: unknown, b: unknown) => text(a ?? null) === text(b ?? null);
 
-/** What differs between two looks at a player; empty when nothing does. */
-export function changedFields(
-  before: HistoryFields,
-  after: HistoryFields,
+/**
+ * What turns `from` into `to`: the differing fields with their values in
+ * `to`. Of maps that both have, only the differing entries, where null stands
+ * for an entry that `to` does not have. Empty when nothing differs.
+ */
+export function difference(
+  from: HistoryFields,
+  to: HistoryFields,
 ): HistoryChanges {
   const changes: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(after)) {
-    const old = before[key as keyof HistoryFields];
+  for (const [key, value] of Object.entries(to)) {
+    const old = from[key as keyof HistoryFields];
     if (same(old, value)) continue;
-    changes[key] =
-      MAPS.includes(key as (typeof MAPS)[number]) && old && value
-        ? Object.fromEntries(
-            Object.entries(value as Record<string, number>).filter(
-              ([entry, count]) =>
-                (old as Record<string, number>)[entry] !== count,
-            ),
-          )
-        : value;
+    changes[key] = value;
+    if (!isMap(key) || !old || !value) continue;
+    const [before, after] = [old, value] as Record<string, number>[];
+    changes[key] = Object.fromEntries(
+      Object.keys({ ...before, ...after })
+        .filter((entry) => before![entry] !== after![entry])
+        .map((entry) => [entry, after![entry] ?? null]),
+    );
   }
   return changes as HistoryChanges;
 }
 
-/** Adds later changes of the same day to earlier ones. */
-export function mergeChanges(
-  earlier: HistoryChanges,
-  later: HistoryChanges,
-): HistoryChanges {
-  const merged: Record<string, unknown> = { ...earlier, ...later };
+/** Applies what `difference` found: `to` again, from `from`. */
+export function applyChanges(
+  from: HistoryFields,
+  changes: HistoryChanges,
+): HistoryFields {
+  const to: Record<string, unknown> = { ...from, ...changes };
   for (const key of MAPS)
-    if (earlier[key] && later[key])
-      merged[key] = { ...earlier[key], ...later[key] };
-  return merged as HistoryChanges;
+    if (from[key] && changes[key])
+      to[key] = Object.fromEntries(
+        Object.entries({ ...from[key], ...changes[key] }).filter(
+          ([, value]) => value !== null,
+        ),
+      );
+  return to as unknown as HistoryFields;
 }
