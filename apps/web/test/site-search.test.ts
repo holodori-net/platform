@@ -135,15 +135,27 @@ test('a song is sung by up to three named members, else by its credit', () => {
     ['d', { name: 'D' }],
   ]);
   assert.equal(
-    singerLine({ characterIds: ['a', 'b'], singer: 'Duo' }, members),
+    singerLine({ characterIds: ['a', 'b'], singer: 'Duo' }, members, 'ja'),
     'A、B',
   );
   assert.equal(
-    singerLine({ characterIds: ['a', 'b', 'c', 'd'], singer: 'Four' }, members),
+    singerLine({ characterIds: ['a', 'b'], singer: 'Duo' }, members, 'en'),
+    'A, B',
+  );
+  assert.equal(
+    singerLine(
+      { characterIds: ['a', 'b', 'c', 'd'], singer: 'Four' },
+      members,
+      'ja',
+    ),
     'Four',
   );
   assert.equal(
-    singerLine({ characterIds: [], singer: 'hololive IDOL PROJECT' }, members),
+    singerLine(
+      { characterIds: [], singer: 'hololive IDOL PROJECT' },
+      members,
+      'ja',
+    ),
     'hololive IDOL PROJECT',
   );
 });

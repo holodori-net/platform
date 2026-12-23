@@ -1647,6 +1647,17 @@ const scenarios = [
     widths: [390, 1280],
   },
   {
+    // The room shows whole at every width, and the full art is as tall.
+    act: async (page) => {
+      const frames = page.locator('#full .picture-tile__frame');
+      const art = await frames.first().boundingBox();
+      const room = await frames.last().boundingBox();
+      if (!art || !room) throw new Error('the full art or the room is missing');
+      if (Math.abs(room.width / room.height - 16 / 9) > 0.02)
+        throw new Error('the room is cut off');
+      if (art.y === room.y && Math.abs(art.height - room.height) > 1)
+        throw new Error('the full art and the room differ in height');
+    },
     expect: [
       { selector: '#titles .picture-tile', what: 'titles' },
       { selector: '#outfits a.picture-tile', what: 'outfits with a card' },

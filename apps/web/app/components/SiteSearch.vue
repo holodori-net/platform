@@ -20,7 +20,7 @@ const songLimit = 3;
 const typingPause = 150;
 const listId = useId();
 
-const { game, path, t } = useSite();
+const { game, path, site, t } = useSite();
 const s = useSearchText();
 const route = useRoute();
 const asset = useAssetUrl();
@@ -84,7 +84,7 @@ const songs = computed<Option[]>(() =>
     kind: 'song',
     // "Ouro Kronii · 原創 · 1:37" (P2Search 1).
     line: [
-      singerLine(song, found.value?.singers ?? new Map()),
+      singerLine(song, found.value?.singers ?? new Map(), site.value),
       music(`category.${song.category}`),
       formatLength(song.length),
     ]

@@ -5,7 +5,7 @@ import type { MusicDisplay } from '~/composables/useMusicDisplay';
 
 import { explainEfficiency } from '~/utils/music-eff';
 import { useAssetUrl } from '~/utils/game-assets';
-import { gameLanguageTags } from '~/utils/locales';
+import { gameLanguageTags, joinNames } from '~/utils/locales';
 import {
   type Difficulty,
   difficulties,
@@ -84,11 +84,13 @@ const singers = computed(() => {
   });
   const named =
     ids.length > 0 && ids.length <= 3 && known.length === ids.length;
+  const names = joinNames(
+    site.value,
+    known.map((member) => member.name),
+  );
   return {
     avatars: known.slice(0, 4),
-    text: named
-      ? known.map((member) => member.name).join('、')
-      : (props.song.singer ?? known.map((member) => member.name).join('、')),
+    text: named ? names : (props.song.singer ?? names),
   };
 });
 const avatarStyle = (member: MusicTileMember) => {

@@ -33,7 +33,13 @@ function onBroken() {
 </script>
 
 <template>
-  <span class="member-picture" :class="`member-picture--${picture.shape}`">
+  <span
+    class="member-picture"
+    :class="[
+      `member-picture--${picture.shape}`,
+      { 'member-picture--full': full },
+    ]"
+  >
     <ImageOff v-if="broken || !src" :size="28" aria-hidden="true" />
     <template v-else>
       <img
@@ -87,12 +93,18 @@ function onBroken() {
 }
 .member-picture--square,
 .member-picture--item,
-.member-picture--face,
 .member-picture--tap,
 .member-picture--title-small {
   aspect-ratio: 1;
 }
-/* The expressions are a little taller than wide: the face is at the bottom. */
+/* The expressions are taller than wide, with the face at the bottom. No
+   member's hair or ears reach above the part a tile shows. */
+.member-picture--face {
+  aspect-ratio: 12 / 13;
+}
+.member-picture--face.member-picture--full {
+  aspect-ratio: 256 / 307;
+}
 .member-picture--face img {
   object-fit: cover;
   object-position: bottom;

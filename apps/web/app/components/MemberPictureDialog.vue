@@ -141,6 +141,9 @@ function onKey(event: KeyboardEvent) {
 .picture-dialog__picture--art {
   --ratio: 0.647;
 }
+.picture-dialog__picture--face {
+  --ratio: 0.834;
+}
 .picture-dialog__picture--wide {
   --width: 828px;
   --ratio: 1.777;

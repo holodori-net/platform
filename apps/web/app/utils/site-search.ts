@@ -1,3 +1,5 @@
+import { joinNames, type SiteLocale } from './locales.ts';
+
 /** A member as the search shows it. */
 export interface SearchMember {
   /** The member's color as hex digits, when the game gives one. */
@@ -142,6 +144,7 @@ export function resolveHits<Card extends { name: string }>(
 export function singerLine(
   song: { characterIds: readonly string[]; singer: null | string },
   members: ReadonlyMap<string, { name: string }>,
+  site: SiteLocale,
 ): string {
   const names = song.characterIds.flatMap((id) => {
     const member = members.get(id);
@@ -151,5 +154,6 @@ export function singerLine(
     names.length > 0 &&
     names.length <= 3 &&
     names.length === song.characterIds.length;
-  return named ? names.join('、') : (song.singer ?? names.join('、'));
+  const line = joinNames(site, names);
+  return named ? line : (song.singer ?? line);
 }

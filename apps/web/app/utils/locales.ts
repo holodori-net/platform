@@ -33,6 +33,10 @@ export const ogLocales: Record<SiteLocale, string> = {
   'zh-TW': 'zh_TW',
 };
 
+/** Names in a row, with the comma of the site locale. */
+export const joinNames = (site: SiteLocale, names: string[]) =>
+  names.join(site === 'en' ? ', ' : '、');
+
 /** The `lang` attribute for game text in each game locale. */
 export const gameLanguageTags: Record<GameLocale, string> = {
   chs: 'zh-Hans-CN',
