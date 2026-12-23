@@ -20,13 +20,10 @@ import {
   createServiceApp,
   errorText,
   HttpError,
-  internalAuth,
   migrateSchema,
   playerIdSchema,
   redact,
 } from '../src/index.ts';
-
-const TOKEN = 'a-token-of-at-least-32-characters-0';
 
 test('errors, health and caching look the same in every service', async () => {
   const logs: string[] = [];
@@ -63,26 +60,6 @@ test('errors, health and caching look the same in every service', async () => {
   assert.doesNotMatch(JSON.stringify(broken.body), /secret detail/);
   assert.match(logs.join(), /secret detail/);
   assert.doesNotMatch(logs.join(), /private-id/);
-});
-
-test('internal endpoints need the exact token', async () => {
-  const app = createServiceApp({
-    log: () => undefined,
-    ready: async () => true,
-  });
-  app.use('/internal/*', internalAuth(TOKEN));
-  app.get('/internal/x', (c) => c.json({}));
-  const status = async (header?: string) =>
-    (
-      await app.request(
-        '/internal/x',
-        header ? { headers: { Authorization: header } } : {},
-      )
-    ).status;
-  assert.equal(await status(`Bearer ${TOKEN}`), 200);
-  for (const header of [undefined, TOKEN, 'Bearer', `Bearer ${TOKEN}x`])
-    assert.equal(await status(header), 401);
-  assert.throws(() => internalAuth('short'));
 });
 
 test('personal and secret fields are masked at any depth', () => {

@@ -2,12 +2,10 @@ import type { log as Log } from '@holodori/core';
 
 import {
   type ApiEnv,
-  type BoundPlayersResponse,
   createServiceApp,
   type Database,
   errorText,
   HttpError,
-  internalAuth,
   playerIdSchema,
   webCors,
   webOrigin,
@@ -42,8 +40,6 @@ export interface AccountDeps {
   db: Database;
   gateway: GameGateway;
   google: GoogleClient;
-  /** Shared secret of the services inside the cluster. */
-  internalToken: string;
   keys: Keys;
   log: typeof Log;
   now?: () => Date;
@@ -293,13 +289,6 @@ export function createApp(deps: AccountDeps): Hono<Env> {
   );
   app.use('/v1/me/game-profiles/*', signedIn);
   app.route('/v1/me/game-profiles', game);
-
-  app.use('/internal/*', internalAuth(deps.internalToken));
-  app.get('/internal/v1/bound-players', async (c) =>
-    c.json({
-      playerIds: await profiles.boundPlayers(),
-    } satisfies BoundPlayersResponse),
-  );
 
   return app;
 }

@@ -4,7 +4,6 @@ import {
   type ApiEnv,
   createServiceApp,
   HttpError,
-  internalAuth,
   playerIdSchema,
   type PlayerLookupResponse,
   type PlayersBatchResponse,
@@ -16,7 +15,6 @@ import type { Players } from './players.ts';
 import type { PlayerStore } from './store.ts';
 
 export interface GatewayDeps {
-  internalToken: string;
   isAvailable: () => boolean;
   log: typeof Log;
   players: Players;
@@ -45,11 +43,13 @@ async function read<S extends z.ZodType>(
   return body.data;
 }
 
-/** The service's endpoints; all of them are for the other services only. */
+/**
+ * The service's endpoints; all of them are for the account service only. They
+ * ask for no credential: the network policy lets nobody else in.
+ */
 export function createApp(deps: GatewayDeps): Hono<ApiEnv> {
   const { players, store } = deps;
   const app = createServiceApp({ log: deps.log, ready: deps.ready });
-  app.use('/internal/*', internalAuth(deps.internalToken));
   app.post('/internal/v1/players/lookup', async (c) => {
     const { playerId, userKey } = await read(c, lookupSchema);
     return c.json({

@@ -34,7 +34,6 @@ const unavailable = () =>
 export function createGateway(options: {
   baseUrl: string;
   fetch?: typeof fetch;
-  token: string;
 }): GameGateway {
   const request = options.fetch ?? fetch;
   async function post<T>(
@@ -48,10 +47,7 @@ export function createGateway(options: {
         `${options.baseUrl}/internal/v1/players/${path}`,
         {
           body: JSON.stringify(body),
-          headers: {
-            Authorization: `Bearer ${options.token}`,
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           method: 'POST',
           signal: AbortSignal.timeout(timeoutMs),
         },

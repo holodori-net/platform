@@ -6,11 +6,11 @@ import type { GameGateway } from '../src/gateway.ts';
 
 import { createApp } from '../src/app.ts';
 import { createGoogle } from '../src/google.ts';
+import { createInternalApp } from '../src/internal.ts';
 import { createKeys } from '../src/keys.ts';
 
 export const WEB = 'https://www.holodori.net';
 export const API = 'https://account-api.holodori.net';
-export const TOKEN = 'internal-token-for-tests-0123456789';
 const CLIENT_ID = 'test-client.apps.googleusercontent.com';
 
 export interface FakeGoogleUser {
@@ -188,7 +188,6 @@ export async function setUp() {
       now,
       redirectUri: `${API}/auth/google/callback`,
     }),
-    internalToken: TOKEN,
     keys: createKeys('a-secret-for-tests-0123456789-abcdef'),
     log: (level, msg, fields) => {
       logs.push(JSON.stringify({ level, msg, ...fields }));
@@ -205,6 +204,11 @@ export async function setUp() {
     db,
     gateway,
     google,
+    internal: createInternalApp({
+      db,
+      log: () => undefined,
+      ready: async () => true,
+    }),
     later: (ms: number) => {
       clock.now = new Date(clock.now.getTime() + ms);
     },

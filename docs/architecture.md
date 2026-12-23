@@ -254,12 +254,12 @@ Deck score and bonus calculations live in the `game-data` package and run in the
 
 ## Accounts and linked game accounts
 
-Two services on K3s, both Hono on Node like `api`, built on `packages/server-kit` (health checks, error format, CORS and `Origin` checks, the internal token, the database pool, migrations, masked logs):
+Two services on K3s, both Hono on Node like `api`, built on `packages/server-kit` (health checks, error format, CORS and `Origin` checks, the database pool, migrations, masked logs):
 
 - **`account`** (`apps/account`, `account-api.holodori.net`, 2 replicas) owns sign-in, sessions, the links between website accounts and game accounts, and notifications. It is the only service with the Google client secret and with personal data.
 - **`game-gateway`** (`apps/game-gateway`, inside the cluster only, 1 replica) looks players up in the game and stores what it finds. It is the only service with the game accounts used for that.
 
-They talk over HTTP inside the cluster with a shared token (`INTERNAL_TOKEN`), and only under `/internal/v1/`, which no ingress route serves. The types of these calls are in `packages/server-kit/src/game-gateway.ts`; the bodies the website gets are in `apps/account/src/responses.ts`.
+They talk over HTTP inside the cluster, under `/internal/v1/`, without a credential: network policies decide who gets through. A policy sees ports, not paths, so what is internal has a port of its own (`account` 3001, next to its public 3000; `game-gateway` has nothing public), open only to the one service that needs it. Later services do the same from the start. The types of these calls are in `packages/server-kit/src/game-gateway.ts`; the bodies the website gets are in `apps/account/src/responses.ts`.
 
 ### Signing in
 

@@ -27,6 +27,5 @@ export {
   webCors,
   webOrigin,
 } from './http.ts';
-export { internalAuth } from './internal-auth.ts';
 export { runService, type RunServiceOptions } from './lifecycle.ts';
 export { errorText, redact, serviceLog } from './log.ts';
