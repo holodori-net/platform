@@ -14,7 +14,11 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
-/** The tables of the account service; no other service reads or writes them. */
+/**
+ * The tables of the account service; no other service reads or writes them.
+ * Columns are created in the order written here, so keep it readable: keys,
+ * then the main fields, then JSON, then times.
+ */
 export const account = pgSchema('account');
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
@@ -28,15 +32,15 @@ const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({
 
 /** Website accounts. Deleting a row deletes everything else of that person. */
 export const users = account.table('users', {
-  createdAt: time('created_at').notNull().defaultNow(),
+  id: id(),
+  /** The name from Google or a system nickname; shown only to its owner. */
+  displayName: text('display_name').notNull(),
+  email: text('email').notNull(),
   defaultLinkId: uuid('default_link_id').references(
     (): AnyPgColumn => gameLinks.id,
     { onDelete: 'set null' },
   ),
-  /** The name from Google or a system nickname; shown only to its owner. */
-  displayName: text('display_name').notNull(),
-  email: text('email').notNull(),
-  id: id(),
+  createdAt: time('created_at').notNull().defaultNow(),
   lastLoginAt: time('last_login_at').notNull().defaultNow(),
 });
 
@@ -49,10 +53,10 @@ const userId = () =>
 export const identities = account.table(
   'identities',
   {
-    createdAt: time('created_at').notNull().defaultNow(),
     provider: text('provider').notNull(),
     subject: text('subject').notNull(),
     userId: userId(),
+    createdAt: time('created_at').notNull().defaultNow(),
   },
   (t) => [
     primaryKey({ columns: [t.provider, t.subject] }),
@@ -64,12 +68,12 @@ export const identities = account.table(
 export const sessions = account.table(
   'sessions',
   {
-    createdAt: time('created_at').notNull().defaultNow(),
-    expiresAt: time('expires_at').notNull(),
-    lastSeenAt: time('last_seen_at').notNull().defaultNow(),
     /** sha256 of the cookie's token; the token itself is not stored. */
     tokenHash: bytea('token_hash').primaryKey(),
     userId: userId(),
+    createdAt: time('created_at').notNull().defaultNow(),
+    lastSeenAt: time('last_seen_at').notNull().defaultNow(),
+    expiresAt: time('expires_at').notNull(),
   },
   (t) => [
     index('sessions_user_id').on(t.userId),
@@ -81,10 +85,10 @@ export const sessions = account.table(
 export const gameLinks = account.table(
   'game_links',
   {
-    boundAt: time('bound_at').notNull().defaultNow(),
     id: id(),
-    playerId: char('player_id', { length: 8 }).notNull().unique(),
     userId: userId(),
+    playerId: char('player_id', { length: 8 }).notNull().unique(),
+    boundAt: time('bound_at').notNull().defaultNow(),
   },
   (t) => [index('game_links_user_id').on(t.userId)],
 );
@@ -92,10 +96,10 @@ export const gameLinks = account.table(
 export const verificationCodes = account.table(
   'verification_codes',
   {
+    userId: userId(),
+    playerId: char('player_id', { length: 8 }).notNull(),
     code: text('code').notNull(),
     expiresAt: time('expires_at').notNull(),
-    playerId: char('player_id', { length: 8 }).notNull(),
-    userId: userId(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.playerId] })],
 );
@@ -103,12 +107,12 @@ export const verificationCodes = account.table(
 export const notifications = account.table(
   'notifications',
   {
-    createdAt: time('created_at').notNull().defaultNow(),
-    data: jsonb('data').$type<Record<string, unknown>>().notNull(),
     id: id(),
-    kind: text('kind').notNull(),
-    readAt: time('read_at'),
     userId: userId(),
+    kind: text('kind').notNull(),
+    data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+    createdAt: time('created_at').notNull().defaultNow(),
+    readAt: time('read_at'),
   },
   (t) => [
     // uuidv7 ids are in time order, so the list pages by id.
@@ -124,9 +128,9 @@ export const notifications = account.table(
 export const rateCounters = account.table(
   'rate_counters',
   {
-    count: integer('count').notNull(),
     key: text('key').notNull(),
     windowStart: time('window_start').notNull(),
+    count: integer('count').notNull(),
   },
   (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
 );

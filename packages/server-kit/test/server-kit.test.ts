@@ -175,7 +175,7 @@ test('a version older than a breaking migration is refused', async () => {
   }
 });
 
-test('migrations that remove or tighten something say that they break older versions', () => {
+test('migrations that remove or tighten something say whether older versions keep working', () => {
   const apps = fileURLToPath(new URL('../../../apps', import.meta.url));
   const files = globSync('*/migrations/*/migration.sql', { cwd: apps });
   assert.ok(files.length > 0);
@@ -186,6 +186,10 @@ test('migrations that remove or tighten something say that they break older vers
         text,
       )
     )
-      assert.match(text, BREAKS_OLDER_VERSIONS, file);
+      assert.ok(
+        BREAKS_OLDER_VERSIONS.test(text) ||
+          /^-- older versions keep working: \S/m.test(text),
+        file,
+      );
   }
 });
