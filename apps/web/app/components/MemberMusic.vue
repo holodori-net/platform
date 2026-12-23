@@ -19,6 +19,11 @@ const mine = computed(
 const playing = computed(() => mine.value && player.playing.value);
 const loading = computed(() => mine.value && player.loading.value);
 const failed = computed(() => mine.value && player.error.value);
+const shown = useShownState(() => {
+  if (failed.value) return 'failed';
+  if (loading.value) return 'loading';
+  return playing.value ? 'playing' : 'idle';
+});
 
 /** Where the music was when something else took the player (s). */
 const at = ref(0);
@@ -103,10 +108,14 @@ function onKey(event: KeyboardEvent) {
         :aria-busy="loading || undefined"
         @click="toggle"
       >
-        <span v-if="loading" class="spin" aria-hidden="true" />
-        <RotateCcw v-else-if="failed" :size="20" aria-hidden="true" />
+        <span v-if="shown === 'loading'" class="spin" aria-hidden="true" />
+        <RotateCcw
+          v-else-if="shown === 'failed'"
+          :size="20"
+          aria-hidden="true"
+        />
         <Pause
-          v-else-if="playing"
+          v-else-if="shown === 'playing'"
           :size="20"
           fill="currentColor"
           aria-hidden="true"

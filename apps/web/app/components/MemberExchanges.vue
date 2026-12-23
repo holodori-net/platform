@@ -6,6 +6,7 @@ import type { Projected } from '~/utils/api-types';
 
 import { memberIdFromUrl, memberUrlId } from '~/composables/useCardFilters';
 import { gameLanguageTags } from '~/utils/locales';
+import { LOAD_TIMEOUT_MS } from '~/utils/music-player';
 
 /**
  * What two members say to each other when a live starts (P8MemberVoice 3,
@@ -86,31 +87,66 @@ const shown = computed(() =>
 const active = ref<null | { id: string; line: number; sources: string[] }>(
   null,
 );
-const activeState = computed(() =>
-  active.value
-    ? voice.stateOf(active.value.sources[active.value.line]!)
-    : 'idle',
-);
+/**
+ * The line after the one playing, loaded meanwhile and played from memory,
+ * so the exchange goes on without a break.
+ */
+let ahead: { abort: AbortController; files: Promise<null | string>[] } = {
+  abort: new AbortController(),
+  files: [],
+};
+/** The next line is due and its file is not here yet. */
+const waiting = ref(false);
+function forget() {
+  ahead.abort.abort();
+  for (const file of ahead.files)
+    void file.then((url) => url && URL.revokeObjectURL(url));
+  ahead = { abort: new AbortController(), files: [] };
+  waiting.value = false;
+}
+function loadAhead(sources: string[]) {
+  forget();
+  const { abort } = ahead;
+  setTimeout(() => abort.abort(), LOAD_TIMEOUT_MS);
+  ahead.files = sources.slice(1).map(async (src) => {
+    try {
+      const response = await fetch(src, { signal: abort.signal });
+      return response.ok ? URL.createObjectURL(await response.blob()) : null;
+    } catch {
+      // The player tries the file itself, and says so when that fails.
+      return null;
+    }
+  });
+}
+onBeforeUnmount(forget);
+const activeState = computed(() => {
+  if (!active.value) return 'idle';
+  if (waiting.value) return 'loading';
+  return voice.stateOf(active.value.sources[active.value.line]!);
+});
 function stateOf(exchange: { id: string }): VoiceState {
-  if (active.value?.id !== exchange.id) return 'idle';
-  // Between the lines the exchange goes on.
-  return activeState.value === 'loading' && active.value.line > 0
-    ? 'playing'
-    : activeState.value;
+  return active.value?.id === exchange.id ? activeState.value : 'idle';
+}
+/** Between the lines and while one stalls, the exchange keeps its place. */
+function isOn(exchange: { id: string }) {
+  const state = stateOf(exchange);
+  return state === 'playing' || (state === 'loading' && progress.value > 0);
 }
 function toggle(exchange: Pick<Exchange, 'id'> & { sources: string[] }) {
   const state = stateOf(exchange);
   if (state === 'playing' || state === 'loading') {
     active.value = null;
+    forget();
     voice.stop();
   } else if (state === 'failed') {
     voice.start(active.value!.sources[active.value!.line]!);
   } else {
     active.value = { id: exchange.id, line: 0, sources: exchange.sources };
     voice.start(exchange.sources[0]!);
+    loadAhead(exchange.sources);
   }
 }
-watch(activeState, (state, before) => {
+watch(activeState, async (state, before) => {
   const now = active.value;
   if (!now || state !== 'idle' || before === 'idle') return;
   // The line ended, or something else (a pause, another sound) stopped it.
@@ -121,14 +157,37 @@ watch(activeState, (state, before) => {
   const next = now.line + 1;
   if (!ended || next >= now.sources.length) {
     active.value = null;
+    forget();
     return;
   }
-  active.value = { ...now, line: next };
-  voice.start(now.sources[next]!);
+  const { files } = ahead;
+  waiting.value = true;
+  const file = await files[next - 1];
+  // Stopped, or another exchange started, while the file came.
+  if (ahead.files !== files) return;
+  if (document.hidden) {
+    active.value = null;
+    forget();
+    return;
+  }
+  const sources = now.sources.map((src, at) =>
+    at === next && file ? file : src,
+  );
+  active.value = { ...now, line: next, sources };
+  voice.start(sources[next]!);
+  waiting.value = false;
+});
+// Another sound took the player while the next line was awaited.
+watch(voice.current, (src) => {
+  if (!waiting.value || !active.value) return;
+  if (src === active.value.sources[active.value.line]) return;
+  active.value = null;
+  forget();
 });
 watch(partner, () => {
   if (active.value) {
     active.value = null;
+    forget();
     voice.stop();
   }
 });
@@ -191,7 +250,7 @@ const progress = computed(() => {
           v-for="(exchange, n) in shown"
           :key="exchange.id"
           class="exchange"
-          :class="{ 'exchange--on': stateOf(exchange) === 'playing' }"
+          :class="{ 'exchange--on': isOn(exchange) }"
         >
           <VoicePlayButton
             :name="m('exchange.play', { n: n + 1, name: partner.name })"
@@ -211,8 +270,7 @@ const progress = computed(() => {
               v-for="(line, at) in exchange.lines"
               :key="at"
               :class="{
-                'exchange__line--now':
-                  stateOf(exchange) === 'playing' && active?.line === at,
+                'exchange__line--now': isOn(exchange) && active?.line === at,
               }"
             >
               <MemberFace
@@ -236,7 +294,7 @@ const progress = computed(() => {
             >
           </div>
           <span
-            v-if="stateOf(exchange) === 'playing'"
+            v-if="isOn(exchange)"
             class="exchange__progress"
             :style="{ width: `${progress}%` }"
             aria-hidden="true"

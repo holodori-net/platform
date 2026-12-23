@@ -6,6 +6,7 @@ import type { VoiceState } from '~/composables/useVoicePlayer';
 /** The round button of a spoken line: plays, stops, or tries again. */
 const props = defineProps<{ name: string; state: VoiceState }>();
 const { t } = useSite();
+const shown = useShownState(() => props.state);
 
 const action = computed(
   () =>
@@ -24,19 +25,19 @@ const action = computed(
   <button
     type="button"
     class="voice-button"
-    :class="{ 'voice-button--on': state === 'playing' }"
+    :class="{ 'voice-button--on': shown === 'playing' }"
     :aria-label="t(action, { name: name })"
     :aria-pressed="state === 'playing'"
     :aria-busy="state === 'loading' || undefined"
   >
-    <span v-if="state === 'loading'" class="spin" aria-hidden="true" />
+    <span v-if="shown === 'loading'" class="spin" aria-hidden="true" />
     <Square
-      v-else-if="state === 'playing'"
+      v-else-if="shown === 'playing'"
       :size="16"
       fill="currentColor"
       aria-hidden="true"
     />
-    <RotateCcw v-else-if="state === 'failed'" :size="18" aria-hidden="true" />
+    <RotateCcw v-else-if="shown === 'failed'" :size="18" aria-hidden="true" />
     <Play v-else :size="18" fill="currentColor" aria-hidden="true" />
   </button>
 </template>

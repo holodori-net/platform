@@ -1622,7 +1622,17 @@ const scenarios = [
         .locator('.exchanges__partners [aria-checked="true"]')
         .press('ArrowRight');
       await page.waitForURL(/with=/);
+      // The second line loads while the first one plays, not after it.
+      const files = new Set();
+      page.on('request', (request) => {
+        if (request.url().endsWith('.flac')) files.add(request.url());
+      });
       await page.locator('.exchange .voice-button').first().click();
+      await page
+        .locator('.exchange p:nth-of-type(1).exchange__line--now')
+        .waitFor();
+      if (files.size !== 2)
+        throw new Error('the second line waits for the end of the first');
       await page
         .locator('.exchange p:nth-of-type(2).exchange__line--now')
         .waitFor();
