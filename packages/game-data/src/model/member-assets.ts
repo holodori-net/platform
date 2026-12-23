@@ -78,8 +78,11 @@ export function memberPictures(
     medal: picture(resolve, 'member-coin', sharedId),
     phone: picture(resolve, 'member-phone', assetId, 'thumb-396'),
   };
+  // The file is a large square with the figure somewhere in it; the page
+  // needs the figure alone, at its full size.
+  const art = resolve('member-art', assetId, 'trim');
   return {
-    art: picture(resolve, 'member-art', assetId, 'trim-1600'),
+    art: art === null ? null : { image: art, thumbnail: null },
     faces: memberExpressions.flatMap((expression) =>
       present(
         [0, 1].map((n) => {
