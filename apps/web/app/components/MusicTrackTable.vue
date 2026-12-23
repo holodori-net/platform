@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowDown, ArrowUp, Pause, Play } from '@lucide/vue';
 
+import { joinNames } from '~/utils/locales';
 import {
   difficulties,
   type Difficulty,
@@ -29,7 +30,7 @@ const props = defineProps<{
   songs: MusicItem[];
 }>();
 const text = useMusicText();
-const { game, path } = useSite();
+const { game, path, site } = useSite();
 const asset = useAssetUrl();
 const lang = computed(() => gameLanguageTags[game.value]);
 const player = useMusicPlayer();
@@ -92,9 +93,10 @@ const rows = computed(() => {
               icon: props.members[id]?.icon ?? null,
               id,
             })),
-            names: partners
-              .map((id) => props.members[id]?.name ?? id)
-              .join('、'),
+            names: joinNames(
+              site.value,
+              partners.map((id) => props.members[id]?.name ?? id),
+            ),
           }
         : null,
       song,

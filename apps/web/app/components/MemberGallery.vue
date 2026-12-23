@@ -165,21 +165,32 @@ const columnsOf = (section: GallerySection) =>
 .gallery__grid--birthday :deep(.picture-tile--title-medium) {
   grid-column: span 1;
 }
+/* The room keeps its proportions and sets the height of the row; the full
+   art fills the frame beside it without adding to that height. */
 .gallery__full {
   display: grid;
-  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(72%, 1024px);
   gap: 20px;
-  height: 480px;
 }
-.gallery__full > :only-child {
+.gallery__full > :deep(.picture-tile--wide) {
+  grid-column: 2;
+}
+.gallery__full > :deep(.picture-tile--wide:where(:only-child)) {
   grid-column: 1 / -1;
+  max-width: 1024px;
 }
-.gallery__full :deep(.picture-tile__frame),
-.gallery__full :deep(.member-picture) {
+.gallery__full > :deep(.picture-tile--art) {
+  position: relative;
+}
+.gallery__full > :deep(.picture-tile--art) .picture-tile__frame {
+  position: absolute;
+  inset: 0;
+}
+.gallery__full
+  > :deep(.picture-tile--art:where(:only-child))
+  .picture-tile__frame {
+  position: static;
   height: 480px;
-}
-.gallery__full :deep(.member-picture--wide) {
-  aspect-ratio: auto;
 }
 .gallery__live-skin {
   display: grid;
@@ -207,17 +218,14 @@ const columnsOf = (section: GallerySection) =>
   }
   .gallery__full {
     grid-template-columns: minmax(0, 1fr);
-    height: auto;
   }
-  .gallery__full :deep(.picture-tile__frame),
-  .gallery__full :deep(.member-picture) {
-    height: auto;
+  .gallery__full > :deep(.picture-tile--wide) {
+    grid-column: 1;
   }
-  .gallery__full :deep(.picture-tile--art .member-picture) {
+  .gallery__full > :deep(.picture-tile--art) .picture-tile__frame {
+    position: static;
+    height: auto;
     aspect-ratio: 1;
-  }
-  .gallery__full :deep(.member-picture--wide) {
-    aspect-ratio: 16 / 9;
   }
   .gallery__live-skin {
     grid-template-columns: repeat(2, minmax(0, 1fr));
