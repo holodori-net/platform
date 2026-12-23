@@ -16,9 +16,7 @@ const files = computed(() => {
   if (props.full) return viewerFiles(props.picture, asset);
   return {
     item: item ? asset(item.thumbnail ?? item.image) : null,
-    sizes: undefined,
     src: asset(thumbnail ?? image),
-    srcset: undefined,
   };
 });
 const src = computed(() => files.value.src);
@@ -44,8 +42,6 @@ function onBroken() {
       <img
         :key="src"
         v-img-error="onBroken"
-        :sizes="files.sizes"
-        :srcset="files.srcset"
         :src="src"
         alt=""
         :loading="full ? 'eager' : 'lazy'"
