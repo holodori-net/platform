@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useAssetUrl } from '~/utils/game-assets';
+import { maskUrl, useAssetUrl } from '~/utils/game-assets';
 
 /**
  * A member group on a card's name plate: the game's ribbon shape in the
@@ -11,7 +11,7 @@ const props = defineProps<{
   group: { color1: string; color2: string; name: string };
 }>();
 const asset = useAssetUrl();
-const base = computed(() => asset(props.artwork?.groupBase));
+const base = computed(() => maskUrl(asset(props.artwork?.groupBase)));
 const outline = computed(() => asset(props.artwork?.groupOutline));
 const color = (value: string) => (value.startsWith('#') ? value : `#${value}`);
 const fill = computed(
@@ -27,7 +27,7 @@ const fill = computed(
       class="card-group-label__wait"
       :style="{ backgroundImage: fill }"
       aria-hidden="true"
-      ><img :src="base" alt=""
+      ><img :src="base" crossorigin="anonymous" alt=""
     /></span>
     <span
       class="card-group-label__fill"

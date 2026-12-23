@@ -12,7 +12,7 @@ import {
 import type { CardDetail } from '@holodori/og/card-detail';
 import type { MessageKey } from '@holodori/og/messages';
 
-import { gameIcons, useAssetUrl } from '~/utils/game-assets';
+import { gameIcons, maskUrl, useAssetUrl } from '~/utils/game-assets';
 import { gameLanguageTags } from '~/utils/locales';
 
 /**
@@ -63,9 +63,9 @@ const rarityAnimation = computed(
   () => asset(props.artwork?.rarityAnimation) ?? gameIcons.rarityStar,
 );
 /** The tag's shape; without it (older data) a plain rounded plate stands in. */
-const titleBase = computed(() => artwork('titleBase'));
+const titleBase = computed(() => maskUrl(artwork('titleBase')));
 const titlePictures = computed(() =>
-  (['titleBase', 'titleGlitter', 'titleWave', 'titleGlow'] as const).flatMap(
+  (['titleGlitter', 'titleWave', 'titleGlow'] as const).flatMap(
     (kind) => artwork(kind) ?? [],
   ),
 );
@@ -261,6 +261,7 @@ onBeforeUnmount(() => clearTimeout(voiceNoteTimer));
             class="card-hero__title-wait"
             aria-hidden="true"
           >
+            <img :src="titleBase" crossorigin="anonymous" alt="" />
             <img v-for="src in titlePictures" :key="src" :src="src" alt="" />
           </div>
           <div

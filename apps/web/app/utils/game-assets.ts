@@ -26,3 +26,13 @@ export function useAssetUrl() {
   const base = useRuntimeConfig().public.assetsBase.replace(/\/+$/, '');
   return (path: null | string | undefined) => (path ? `${base}/${path}` : null);
 }
+
+/**
+ * The URL of an asset drawn as a CSS mask. A mask is fetched with CORS, and
+ * the asset host allows that only in answers to CORS requests, so a copy that
+ * a plain `<img>` left in the browser's cache fails the mask. Masks get an
+ * address of their own; an `<img>` of one needs `crossorigin="anonymous"`.
+ * @param url - What `useAssetUrl` gave.
+ */
+export const maskUrl = <T extends null | string | undefined>(url: T) =>
+  (url ? `${url}?mask` : url) as T;
