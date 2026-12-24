@@ -11,19 +11,14 @@ import {
   type Picture,
 } from './member-pages.ts';
 
-/** A stored picture with its small copy (`variant`); null without the picture. */
+/** A stored picture; null without its file. */
 export function picture(
   resolve: AssetResolver,
   rule: string,
   id: null | string,
-  variant?: string,
 ): null | Picture {
   const image = id === null ? null : resolve(rule, id);
-  if (id === null || image === null) return null;
-  return {
-    image,
-    thumbnail: variant === undefined ? null : resolve(rule, id, variant),
-  };
+  return image === null ? null : { image };
 }
 
 /**
@@ -35,22 +30,18 @@ export function localizedPicture(
   resolve: AssetResolver,
   rule: string,
   id: string,
-  variant: string,
 ): LocalizedPicture | null {
-  const every = (wanted?: string): LocalizedText | null => {
-    const base = resolve(rule, id, wanted);
-    if (base === null) return null;
-    return Object.fromEntries(
+  const base = resolve(rule, id);
+  if (base === null) return null;
+  return {
+    image: Object.fromEntries(
       gameLocales.map((locale: GameLocale) => [
         locale,
-        (locale === 'jpn'
-          ? null
-          : resolve(rule, `${id}_lang-${locale}`, wanted)) ?? base,
+        (locale === 'jpn' ? null : resolve(rule, `${id}_lang-${locale}`)) ??
+          base,
       ]),
-    ) as LocalizedText;
+    ) as LocalizedText,
   };
-  const image = every();
-  return image && { image, thumbnail: every(variant) };
 }
 
 const present = <T>(values: (null | T)[]): T[] =>
@@ -66,8 +57,7 @@ export function memberPictures(
   MemberPicturesPayload,
   'art' | 'faces' | 'icons' | 'liveSkin' | 'room'
 > {
-  const skin = (rule: string, id: string, variant?: string) =>
-    picture(resolve, rule, id, variant);
+  const skin = (rule: string, id: string) => picture(resolve, rule, id);
   const icons: Record<(typeof memberIconKinds)[number], null | Picture> = {
     icon: picture(resolve, 'member-icon', `normal_${assetId}`),
     parkIcon: picture(resolve, 'sd-character', assetId),
@@ -76,13 +66,13 @@ export function memberPictures(
     keyChain: picture(resolve, 'member-key', `chain_${assetId}`),
     keyBand: picture(resolve, 'member-key', `band_${assetId}`),
     medal: picture(resolve, 'member-coin', sharedId),
-    phone: picture(resolve, 'member-phone', assetId, 'thumb-396'),
+    phone: picture(resolve, 'member-phone', assetId),
   };
   // The file is a large square with the figure somewhere in it; the page
   // needs the figure alone, at its full size.
   const art = resolve('member-art', assetId, 'trim');
   return {
-    art: art === null ? null : { image: art, thumbnail: null },
+    art: art === null ? null : { image: art },
     faces: memberExpressions.flatMap((expression) =>
       present(
         [0, 1].map((n) => {
@@ -90,7 +80,6 @@ export function memberPictures(
             resolve,
             'member-face',
             `${assetId}_${expression}-0${n}`,
-            'thumb-256',
           );
           return face && { ...face, expression, number: n + 1 };
         }),
@@ -103,20 +92,16 @@ export function memberPictures(
       ),
     ),
     liveSkin: {
-      combo: skin('live-skin-text', `combo_${sharedId}`, 'thumb-384'),
-      preview: skin('live-skin-preview', sharedId, 'thumb-960'),
+      combo: skin('live-skin-text', `combo_${sharedId}`),
+      preview: skin('live-skin-preview', sharedId),
       tap: skin('live-skin-tap', `${sharedId}-01`),
       words: present(
         liveSkinWords.map((word) => {
-          const found = skin(
-            'live-skin-text',
-            `judge_${sharedId}-${word}`,
-            'thumb-384',
-          );
+          const found = skin('live-skin-text', `judge_${sharedId}-${word}`);
           return found && { ...found, word };
         }),
       ),
     },
-    room: picture(resolve, 'member-room', assetId, 'thumb-1024'),
+    room: picture(resolve, 'member-room', assetId),
   };
 }

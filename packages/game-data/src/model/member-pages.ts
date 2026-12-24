@@ -64,16 +64,14 @@ export interface MemberVoicesPayload {
   voices: MemberVoiceLine[];
 }
 
-/** A picture in full, and a small copy where one is stored. */
+/** A picture, always the original. */
 export interface Picture {
   image: string;
-  thumbnail: null | string;
 }
 
 /** A picture with words in it, drawn once per game language. */
 export interface LocalizedPicture {
   image: LocalizedText;
-  thumbnail: LocalizedText | null;
 }
 
 export const memberTitleGroups = [

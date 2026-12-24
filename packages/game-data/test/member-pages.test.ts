@@ -376,8 +376,8 @@ test('pictures: titles by how they are earned, shared membership, languages', ()
   );
   assert.equal(pictures.outfits.live[0]!.card?.id, 'card-00001-5-uniq-0001-00');
   assert.equal(
-    pictures.outfits.park[0]!.thumbnail,
-    'park-outfit/00001-cmmn-0001-00/thumb-256',
+    pictures.outfits.park[0]!.image,
+    'park-outfit/00001-cmmn-0001-00/default',
   );
   assert.deepEqual(
     pictures.goods.map(({ id, image, item }) => [id, image, item?.image]),

@@ -431,13 +431,9 @@ export function createPayloadSchemas<Text extends z.ZodType>(text: Text) {
   const cardName = z.object({ id, name: text });
   const picture = z.object({
     image: z.string().describe('Path under the assets domain.'),
-    thumbnail: nullableId.describe(
-      'Path of a small copy; null where none is stored.',
-    ),
   });
   const localizedPicture = z.object({
     image: text.describe('Path of the picture in the game language asked for.'),
-    thumbnail: text.nullable(),
   });
   const namedPicture = localizedPicture.extend({ id, name: text });
   const calendarDate = z.object({ day: int, month: int, year: int });
