@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Raising it makes the sweep run again for the build it last ran for. */
-export const SWEEP_VERSION = 1;
+export const SWEEP_VERSION = 2;
 
 /** The sweep's prefix in the pipeline bucket (`_done.json`, marks, reports). */
 export const SWEEP_PREFIX = 'sweep';

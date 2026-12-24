@@ -44,6 +44,9 @@ const PURGE_CHUNK = 1000;
 
 const CONCURRENCY = 16;
 
+/** Unused files of each category a sweep names in its log. */
+const LOGGED_KEYS = 50;
+
 /** The only keys a sweep may ever delete, all in the assets bucket. */
 const deletable =
   /^(?:objects\/([0-9a-f]{2})\/\1[0-9a-f]{62}\.[a-z0-9]+|og\/[0-9a-f]{64}\.jpg)$/;
@@ -383,6 +386,14 @@ export async function runSweep(
         referenced: references.referenced,
         replaced: references.replaced,
       });
+      // The bucket with the full list is private, the job's log is at hand.
+      for (const [category, keys] of Object.entries(plan.unused))
+        deps.log('info', 'unused files', {
+          category,
+          count: keys.length,
+          keys: keys.slice(0, LOGGED_KEYS),
+          step: 'sweep',
+        });
 
       const dueObjects = plan.due.filter(({ key }) =>
         key.startsWith('objects/'),
