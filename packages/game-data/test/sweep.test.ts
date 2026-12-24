@@ -8,7 +8,11 @@ import { DATA_SCHEMA_VERSION } from '../src/files.ts';
 import { parseSweepArgs, runSweepMain } from '../src/sweep/command.ts';
 import { sweepKey } from '../src/sweep/keys.ts';
 import { pinnedObjects } from '../src/sweep/pinned.ts';
-import { runSweep, type SweepOptions } from '../src/sweep/sweep.ts';
+import {
+  runSweep,
+  type SweepDeps,
+  type SweepOptions,
+} from '../src/sweep/sweep.ts';
 
 const sha = (body: string) => createHash('sha256').update(body).digest('hex');
 const object = (body: string, ext = 'webp') => objectKey(sha(body), ext);
@@ -104,6 +108,7 @@ function world() {
 
   let time = start;
   const deleted: string[] = [];
+  const logged: Record<string, unknown>[] = [];
   const s3: S3Client = {
     async delete(bucket, key) {
       deleted.push(`${bucket}/${key}`);
@@ -130,7 +135,9 @@ function world() {
   const deps = {
     assetsBucket: 'assets',
     bucket: 'pipeline',
-    log: () => undefined,
+    log: ((_level, _message, fields) => {
+      if (fields) logged.push(fields);
+    }) as SweepDeps['log'],
     now: () => new Date(time),
     s3,
   };
@@ -147,6 +154,7 @@ function world() {
     files,
     json,
     later: (ms: number) => (time += ms),
+    logged,
     lookup,
     read,
     store,
@@ -198,6 +206,15 @@ test('unused files are sorted by what became of them, and nothing used is listed
   assert.deepEqual(w.read('pipeline/sweep/due.json'), {
     dueAt: '2027-01-07T00:00:00.000Z',
   });
+});
+
+test('the log names the first 50 unused files of a category', async () => {
+  const w = world();
+  for (let i = 0; i < 60; i++) w.store(preview(`old ${i}`));
+  await w.sweep();
+  const line = w.logged.find(({ category }) => category === 'preview');
+  assert.equal(line?.count, 60);
+  assert.deepEqual(line?.keys, w.unused().preview?.slice(0, 50));
 });
 
 test('only what stayed removable for 14 days is deleted, and it is listed for the purge first', async () => {
