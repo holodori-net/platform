@@ -21,9 +21,12 @@ export const renderJob = {
 export const renderPrefix = (masterVersion: string) =>
   `render/${masterVersion}`;
 
+/** Format of what the pregen job writes beside the images (`images.json`). */
+const PREGEN_VERSION = 2;
+
 /**
- * The pregen step's key: the data build it drew (its `_done.json` key) and
- * the renderer version.
+ * The pregen step's key: the data build it drew (its `_done.json` key), the
+ * renderer version and the format of its output.
  */
 export const renderKey = (dataKey: string) =>
-  `${dataKey}@render-${rendererVersion}`;
+  `${dataKey}@render-${rendererVersion}@${PREGEN_VERSION}`;

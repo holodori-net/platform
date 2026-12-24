@@ -50,13 +50,14 @@ test('pregen counts what it drew, what was there and what failed', async () => {
     { kind: 'site', site: 'en' },
     { kind: 'site', site: 'zh-TW' },
   ];
-  const summary = await pregen(
+  const { keys, summary } = await pregen(
     {
       log: () => undefined,
       prepare: async (image) => {
         if (image.kind === 'site' && image.site === 'en')
           throw new Error('boom');
         return {
+          key: image.kind === 'site' ? `key-${image.site}` : '',
           source:
             image.kind === 'site' && image.site === 'ja' ? 'drawn' : 'store',
         };
@@ -64,6 +65,7 @@ test('pregen counts what it drew, what was there and what failed', async () => {
     },
     { images, masterVersion: 'mv', workers: 2 },
   );
+  assert.deepEqual(keys, ['key-ja', 'key-zh-TW']);
   assert.equal(summary.drawn, 1);
   assert.equal(summary.existing, 1);
   assert.equal(summary.failed, 1);

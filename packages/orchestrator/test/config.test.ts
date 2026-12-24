@@ -32,7 +32,23 @@ test('defaults the Hangar API endpoint and the tools timeout', () => {
       endpoint: 'http://garage.internal:3900',
       region: 'garage',
     },
+    sweep: { deletes: false, maxObjects: 5000 },
   });
+});
+
+test('the sweep deletes only when it is turned on', () => {
+  const config = loadConfig(orchestratorEnvSchema, {
+    ...env,
+    SWEEP_DELETE: 'on',
+    SWEEP_MAX_OBJECTS: '6000',
+  });
+  assert.deepEqual(jobSettings(config).sweep, {
+    deletes: true,
+    maxObjects: 6000,
+  });
+  assert.throws(() =>
+    loadConfig(orchestratorEnvSchema, { ...env, SWEEP_DELETE: 'true' }),
+  );
 });
 
 test('job settings never carry a secret', () => {

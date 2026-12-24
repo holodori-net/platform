@@ -1,4 +1,4 @@
-import { DATA_SCHEMA_VERSION } from '@holodori/game-data';
+import { DATA_SCHEMA_VERSION, sweepKey } from '@holodori/game-data';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -11,7 +11,7 @@ import {
   orchestrate,
   OrchestrateError,
 } from '../src/orchestrate.ts';
-import { renderJobName } from '../src/spec.ts';
+import { renderJobName, sweepJobName } from '../src/spec.ts';
 import { container, disk, done, fakeDeps, settings } from './fixtures/fakes.ts';
 
 const mv = '0123456789abcdef0123';
@@ -991,7 +991,7 @@ test('the pregen job draws the data build once it is done', async () => {
   assert.match(renderJob, /^render-0123456789abcdef-[0-9a-f]{8}-rnative-2$/);
   assert.deepEqual(summary.render, {
     job: renderJob,
-    key: `${dataKey}@render-native-2`,
+    key: `${dataKey}@render-native-2@2`,
     prefix: `render/${mv}`,
     status: 'created',
   });
@@ -1010,7 +1010,7 @@ test('the pregen job draws the data build once it is done', async () => {
     '--master',
     mv,
     '--key',
-    `${dataKey}@render-native-2`,
+    `${dataKey}@render-native-2@2`,
   ]);
   assert.equal(manifest.spec.command.at(-1), 'dist/cli.js');
   assert.equal(
@@ -1048,7 +1048,9 @@ test('a drawn data build is not drawn again', async () => {
     objects: {
       ...contractDone,
       ...masterDone,
-      [`pipeline/render/${mv}/_done.json`]: done(`${dataKey}@render-native-2`),
+      [`pipeline/render/${mv}/_done.json`]: done(
+        `${dataKey}@render-native-2@2`,
+      ),
     },
   });
   const summary = await orchestrate(deps, renderSettings);
@@ -1174,4 +1176,179 @@ test('the probe is asked again when the contract finished after it looked', asyn
   assert.equal(tools.probes.length, 2);
   assert.equal(summary.contract?.status, 'done');
   assert.equal(summary.master?.status, 'created');
+});
+
+const renderKey = `${dataKey}@render-native-2@2`;
+const drawn = {
+  ...contractDone,
+  ...masterDone,
+  [`pipeline/render/${mv}/_done.json`]: done(renderKey),
+  'pipeline/data/current.json': JSON.stringify({
+    assetRevision: '100-7',
+    builtAt: '2026-12-14T00:00:00.000Z',
+    masterVersion: mv,
+    previous: null,
+    schemaVersion: DATA_SCHEMA_VERSION,
+    versionCode: 100,
+  }),
+};
+const deleting = {
+  ...renderSettings,
+  sweep: { deletes: true, maxObjects: 5000 },
+};
+const sweepOf = (settings: typeof renderSettings | typeof deleting) =>
+  sweepJobName(
+    mv,
+    sweepKey(
+      renderKey,
+      'sweep' in settings
+        ? settings.sweep
+        : { deletes: false, maxObjects: 5000 },
+    ),
+  );
+const applied = (hangar: { applied: unknown[] }) =>
+  hangar.applied as {
+    metadata: { name: string };
+    spec: { args: string[]; image: string };
+  }[];
+
+test('the sweep follows the pregen job and only lists by default', async () => {
+  const { deps, hangar, objects } = fakeDeps({ objects: drawn });
+  const summary = await orchestrate(deps, renderSettings);
+  assert.equal(summary.sweep?.status, 'created');
+  const [job] = applied(hangar);
+  assert.equal(job!.metadata.name, sweepOf(renderSettings));
+  assert.match(job!.metadata.name, /^sweep-0123456789abcdef-[0-9a-f]{8}$/);
+  assert.deepEqual(job!.spec.args, [
+    'sweep',
+    '--master',
+    mv,
+    '--render-key',
+    renderKey,
+    '--max-objects',
+    '5000',
+  ]);
+  assert.match(job!.spec.image, /holodori-data:/);
+
+  // Once done it does not run again for this build, due or not.
+  hangar.containers.clear();
+  objects.set(
+    'pipeline/sweep/_done.json',
+    done(sweepKey(renderKey, { deletes: false, maxObjects: 5000 })),
+  );
+  objects.set(
+    'pipeline/sweep/due.json',
+    JSON.stringify({ dueAt: '2026-12-13T00:00:00.000Z' }),
+  );
+  const again = await orchestrate(deps, renderSettings);
+  assert.equal(again.sweep?.status, 'done');
+  assert.equal(hangar.applied.length, 1);
+});
+
+test('the sweep waits for the previews and for the live version', async () => {
+  const first = fakeDeps({ objects: { ...contractDone, ...masterDone } });
+  assert.equal(
+    (await orchestrate(first.deps, renderSettings)).sweep,
+    undefined,
+  );
+  const rolledBack = fakeDeps({
+    objects: {
+      ...drawn,
+      'pipeline/data/current.json': drawn[
+        'pipeline/data/current.json'
+      ]!.replace(mv, 'older'),
+    },
+  });
+  const summary = await orchestrate(rolledBack.deps, renderSettings);
+  assert.equal(summary.sweep, undefined);
+  assert.equal(rolledBack.hangar.applied.length, 0);
+});
+
+test('a deleting sweep needs the CDN purge and runs again when files are due', async () => {
+  const { deps, hangar, logs, objects } = fakeDeps({ objects: drawn });
+  await orchestrate(deps, deleting);
+  assert.ok(!applied(hangar)[0]!.spec.args.includes('--delete'));
+  assert.ok(logs.some((l) => /only lists/.test(l.msg)));
+  assert.equal(deleting.sweep.deletes, true);
+
+  hangar.containers.clear();
+  hangar.applied.length = 0;
+  deps.purgeObjects = async () => undefined;
+  await orchestrate(deps, deleting);
+  assert.ok(applied(hangar)[0]!.spec.args.includes('--delete'));
+
+  hangar.containers.clear();
+  hangar.applied.length = 0;
+  objects.set(
+    'pipeline/sweep/_done.json',
+    done(sweepKey(renderKey, deleting.sweep)),
+  );
+  const due = (dueAt: null | string) =>
+    objects.set('pipeline/sweep/due.json', JSON.stringify({ dueAt }));
+  due(null);
+  assert.equal((await orchestrate(deps, deleting)).sweep?.status, 'done');
+  due('2026-12-14T00:20:00.000Z');
+  assert.equal((await orchestrate(deps, deleting)).sweep?.status, 'done');
+  due('2026-12-14T00:10:00.000Z');
+  assert.equal((await orchestrate(deps, deleting)).sweep?.status, 'created');
+});
+
+test('a sweep waits while a job that writes files runs', async () => {
+  const { deps, hangar } = fakeDeps({
+    containers: [container('assets-99-1-5-rold', 'running')],
+    objects: drawn,
+  });
+  // The assets job is superseded and deleted at the end of the pass.
+  const summary = await orchestrate(deps, renderSettings);
+  assert.equal(summary.sweep?.status, 'pending');
+  assert.equal(hangar.applied.length, 0);
+});
+
+test('only a recent running sweep holds up the jobs that write files', async () => {
+  const objects = { 'pipeline/contract/100/_done.json': done('100@1') };
+  const sweeping = (
+    createTime: string,
+    state: 'running' | { exitCode: number },
+  ) =>
+    fakeDeps({
+      containers: [container('sweep-x', state, { createTime })],
+      objects,
+    });
+  const recent = sweeping('2026-12-14T00:00:00Z', 'running');
+  const held = await orchestrate(recent.deps, settings);
+  assert.equal(held.assets?.status, 'pending');
+  assert.equal(held.master?.status, 'created');
+
+  const stuck = sweeping('2026-12-13T23:49:00Z', 'running');
+  const freed = await orchestrate(stuck.deps, settings);
+  assert.equal(freed.assets?.status, 'created');
+  assert.ok(!stuck.hangar.containers.has('sweep-x'));
+
+  const failed = sweeping('2026-12-14T00:00:00Z', { exitCode: 1 });
+  assert.equal(
+    (await orchestrate(failed.deps, settings)).assets?.status,
+    'created',
+  );
+});
+
+test('deleted files leave the CDN once no sweep runs, and stay listed until then', async () => {
+  const list = 'pipeline/sweep/purge/run-0.json';
+  const { deps, hangar, objects } = fakeDeps({
+    containers: [container('sweep-x', 'running')],
+    objects: { [list]: JSON.stringify({ keys: ['objects/a', 'objects/b'] }) },
+  });
+  const purged: string[] = [];
+  let fail = true;
+  deps.purgeObjects = async (keys) => {
+    if (fail) throw new Error('the Cloudflare purge failed (HTTP 500)');
+    purged.push(...keys);
+  };
+  assert.equal((await orchestrate(deps, settings)).sweepPurged, undefined);
+  hangar.containers.delete('sweep-x');
+  await assert.rejects(orchestrate(deps, settings), /purge failed/);
+  assert.ok(objects.has(list));
+  fail = false;
+  assert.equal((await orchestrate(deps, settings)).sweepPurged, 2);
+  assert.deepEqual(purged, ['objects/a', 'objects/b']);
+  assert.ok(!objects.has(list));
 });

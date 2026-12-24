@@ -1,4 +1,8 @@
-import { DATA_SCHEMA_VERSION } from '@holodori/game-data';
+import {
+  DATA_SCHEMA_VERSION,
+  DEFAULT_SWEEP_MAX_OBJECTS,
+  type SweepMode,
+} from '@holodori/game-data';
 import { rendererVersion, renderJob } from '@holodori/og/job';
 import { createHash } from 'node:crypto';
 
@@ -38,6 +42,8 @@ export interface JobSettings {
     endpoint: string;
     region: string;
   };
+  /** How the sweep runs; it only marks and lists when undefined. */
+  sweep?: SweepMode;
   /**
    * CPUs of the tools' job containers by name prefix, from the probe of the
    * pass; jobs of an unknown kind count as 1.
@@ -47,7 +53,7 @@ export interface JobSettings {
 
 /** The steps a job container runs; the tools describe contract, master, assets and archive. */
 export type JobKind =
-  'archive' | 'assets' | 'contract' | 'data' | 'master' | 'render';
+  'archive' | 'assets' | 'contract' | 'data' | 'master' | 'render' | 'sweep';
 
 /**
  * The image the orchestrator itself runs (`packages/orchestrator/Dockerfile`),
@@ -55,13 +61,14 @@ export type JobKind =
  */
 export const ORCHESTRATOR_IMAGE = 'ghcr.io/holodori-net/holodori-orchestrator';
 
-/** The image of the data build (`packages/game-data/Dockerfile`). */
+/** The image of the data build and the sweep (`packages/game-data/Dockerfile`). */
 export const DATA_IMAGE = 'ghcr.io/holodori-net/holodori-data';
 
 /** CPUs of the job containers of this package's own steps, by name prefix. */
 const ownJobCpus: Record<string, number> = {
   'data-': 1,
   'render-': Number(renderJob.resources.cpu),
+  'sweep-': 1,
 };
 
 /**
@@ -127,6 +134,42 @@ export function renderJobName(masterVersion: string, dataKey: string): string {
   const build = createHash('sha256').update(dataKey).digest('hex').slice(0, 8);
   const renderer = rendererVersion.toLowerCase().replace(/[^a-z0-9-]/g, '-');
   return `render-${masterLabel(masterVersion)}-${build}-r${renderer}`;
+}
+
+/** The sweep's settings, with the defaults. */
+export const sweepMode = (settings: JobSettings): SweepMode =>
+  settings.sweep ?? { deletes: false, maxObjects: DEFAULT_SWEEP_MAX_OBJECTS };
+
+/**
+ * `sweep-`, the first 16 hex digits of the master version and 8 hex digits
+ * of the sweep's key, which names the pregen job it follows and how it runs:
+ * other settings get a container of their own.
+ */
+export const sweepJobName = (masterVersion: string, key: string): string =>
+  `sweep-${masterLabel(masterVersion)}-${createHash('sha256').update(key).digest('hex').slice(0, 8)}`;
+
+/** The sweep after a pregen job (`sweep` of the data image). */
+export function sweepJobSpec(
+  settings: JobSettings,
+  build: { masterVersion: string; renderKey: string },
+): JobSpec {
+  const mode = sweepMode(settings);
+  return {
+    args: [
+      'sweep',
+      '--master',
+      build.masterVersion,
+      '--render-key',
+      build.renderKey,
+      '--max-objects',
+      String(mode.maxObjects),
+      ...(mode.deletes ? ['--delete'] : []),
+    ],
+    env: [],
+    image: `${DATA_IMAGE}:${settings.imageTag}`,
+    // The lookups of the kept revisions are about 20 MB of JSON each.
+    resources: { cpu: '1', disk: '2Gi', memory: '2Gi' },
+  };
 }
 
 /** The data build of a master version (`hd data` of `@holodori/game-data`). */

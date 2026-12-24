@@ -194,7 +194,15 @@ export function memoryS3(objects = new Map<string, string>()): S3Client {
     async has(bucket, key) {
       return objects.has(`${bucket}/${key}`);
     },
-    async *list() {},
+    async *list(bucket, prefix) {
+      for (const [id, body] of [...objects].sort())
+        if (id.startsWith(`${bucket}/${prefix}`))
+          yield {
+            etag: '',
+            key: id.slice(bucket.length + 1),
+            size: body.length,
+          };
+    },
     async put(bucket, key, body) {
       objects.set(
         `${bucket}/${key}`,

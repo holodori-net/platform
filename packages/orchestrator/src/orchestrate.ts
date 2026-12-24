@@ -1,5 +1,16 @@
 import { type log, readDone, type S3Client } from '@holodori/core';
-import { dataKey, dataPrefix } from '@holodori/game-data';
+import {
+  currentSchema,
+  dataKey,
+  dataKeys,
+  dataPrefix,
+  SWEEP_DUE_KEY,
+  SWEEP_PREFIX,
+  SWEEP_PURGE_PREFIX,
+  sweepDueSchema,
+  sweepKey,
+  sweepPurgeSchema,
+} from '@holodori/game-data';
 import { renderKey, renderPrefix } from '@holodori/og/job';
 
 import {
@@ -8,7 +19,12 @@ import {
   diskExpired,
   isJob,
 } from './cleanup.ts';
-import { containerState, type HangarClient, HangarError } from './hangar.ts';
+import {
+  type Container,
+  containerState,
+  type HangarClient,
+  HangarError,
+} from './hangar.ts';
 import { type JobLogs } from './job-logs.ts';
 import { type Probe, type ProbeStep } from './probe.ts';
 import { type ReleaseDeps, type ReleaseReport, runRelease } from './release.ts';
@@ -23,6 +39,9 @@ import {
   type JobSpec,
   renderJobName,
   renderJobSpec,
+  sweepJobName,
+  sweepJobSpec,
+  sweepMode,
 } from './spec.ts';
 
 /**
@@ -102,6 +121,11 @@ export interface OrchestrateDeps {
    * the tools run as jobs, with the keys their outputs must record.
    */
   probe: () => Promise<Probe>;
+  /**
+   * Drops files a sweep deleted from the CDN, by object key. Without it the
+   * sweep never deletes.
+   */
+  purgeObjects?: (keys: readonly string[]) => Promise<void>;
   /**
    * Makes the API load a new live version at once and purges the CDN
    * (`release.ts`); the step is off when undefined.
@@ -212,6 +236,13 @@ export interface OrchestrateSummary {
    * until the data is done, or when the step is off.
    */
   render?: StepReport;
+  /**
+   * Marking and deleting stored files nothing uses (`sweep` of the data
+   * image). Undefined until the link previews are drawn.
+   */
+  sweep?: StepReport;
+  /** Deleted files this pass dropped from the CDN. */
+  sweepPurged?: number;
   versionCode?: number;
 }
 
@@ -325,18 +356,22 @@ async function ensureJob(
  * skips the images it has) once there is room again.
  */
 async function cpuBlocker(
-  deps: Pick<OrchestrateDeps, 'hangar' | 'log'>,
+  deps: Pick<OrchestrateDeps, 'hangar' | 'log' | 'now'>,
   settings: JobSettings,
   job: { kind: JobKind; name: string },
 ): Promise<string | undefined> {
-  let running = (await deps.hangar.list())
-    .filter(
-      (container) =>
-        container.metadata.name !== job.name &&
-        isJob(container.metadata.name) &&
-        containerState(container).state !== 'exited',
-    )
-    .map((container) => container.metadata.name);
+  const others = (await deps.hangar.list()).filter(
+    (container) =>
+      container.metadata.name !== job.name &&
+      isJob(container.metadata.name) &&
+      containerState(container).state !== 'exited',
+  );
+  const sweep = await sweepBlocker(deps, job, others);
+  if (sweep) return sweep;
+  // A sweep is small, and no other job waits for its CPU.
+  let running = others
+    .map((container) => container.metadata.name)
+    .filter((name) => !name.startsWith('sweep-'));
   const budget = settings.jobCpus ?? DEFAULT_JOB_CPUS;
   const cpus = (name: string) => jobCpus(name, settings.toolCpus);
   const fits = () =>
@@ -351,6 +386,45 @@ async function cpuBlocker(
   }
   running = running.filter((name) => !name.startsWith('render-'));
   return fits() ? undefined : running[0];
+}
+
+/** The jobs that write or list the files a sweep looks at. */
+const sweepExcludes = ['assets-', 'data-', 'render-', 'sweep-'];
+
+/**
+ * How long a sweep may hold up another job, from its creation. It ends
+ * itself after 15 minutes (`SWEEP_TIMEOUT_MS` in @holodori/game-data); a
+ * container still there after this is stuck and is deleted.
+ */
+const SWEEP_BLOCK_MS = 20 * 60 * 1000;
+
+/**
+ * The container that keeps `job` from starting because of a sweep: a sweep
+ * runs alone among the jobs that write stored files or refer to them, so it
+ * never deletes a file one of them just found in the store. A sweep that has
+ * exited, or has run for too long, holds up nothing.
+ */
+async function sweepBlocker(
+  deps: Pick<OrchestrateDeps, 'hangar' | 'log' | 'now'>,
+  job: { kind: JobKind },
+  running: readonly Container[],
+): Promise<string | undefined> {
+  if (job.kind === 'sweep')
+    return running.find(({ metadata: { name } }) =>
+      sweepExcludes.some((prefix) => name.startsWith(prefix)),
+    )?.metadata.name;
+  if (!sweepExcludes.includes(`${job.kind}-`)) return undefined;
+  for (const { metadata } of running) {
+    if (!metadata.name.startsWith('sweep-')) continue;
+    const created = Date.parse(metadata.createTime ?? '');
+    if (deps.now().getTime() - created < SWEEP_BLOCK_MS) return metadata.name;
+    await deps.hangar.delete(metadata.name);
+    deps.log('warn', 'stuck sweep deleted', {
+      job: metadata.name,
+      step: 'sweep',
+    });
+  }
+  return undefined;
 }
 
 async function track(
@@ -661,6 +735,113 @@ async function runRenderStep(
 }
 
 /**
+ * Step 3e: looks for stored files nothing uses any more, once the link
+ * previews of the live data are drawn. It runs once per pregen job, and when
+ * it may delete also when files it marked are due. It holds back nothing.
+ */
+async function runSweepStep(
+  deps: OrchestrateDeps,
+  settings: JobSettings,
+  summary: OrchestrateSummary,
+  failures: unknown[],
+): Promise<void> {
+  const masterVersion = summary.data?.masterVersion;
+  if (!masterVersion || summary.render?.status !== 'done') return;
+  const renderKey = summary.render.key;
+  const read = async (key: string) => {
+    const object = await deps.s3.get(deps.bucket, key);
+    return object && JSON.parse(new TextDecoder().decode(object.body));
+  };
+  const wanted = sweepMode(settings);
+  // What is deleted has to leave the CDN too.
+  const mode = { ...wanted, deletes: wanted.deletes && !!deps.purgeObjects };
+  if (wanted.deletes && !mode.deletes)
+    deps.log('warn', 'the sweep only lists: no CDN purge is configured', {
+      step: 'sweep',
+    });
+  const key = sweepKey(renderKey, mode);
+  const sweep: StepReport = {
+    job: sweepJobName(masterVersion, key),
+    key,
+    prefix: SWEEP_PREFIX,
+    status: 'done',
+  };
+  try {
+    // After a rollback by hand the live version is not the one just drawn.
+    const current = await read(dataKeys.current);
+    if (
+      !current ||
+      currentSchema.parse(current).masterVersion !== masterVersion
+    )
+      return;
+    summary.sweep = sweep;
+    const done = async () => {
+      if (!(await isDone(deps, SWEEP_PREFIX, key))) return false;
+      if (!mode.deletes) return true;
+      const due = await read(SWEEP_DUE_KEY);
+      const dueAt = due && sweepDueSchema.parse(due).dueAt;
+      return !dueAt || Date.parse(dueAt) > deps.now().getTime();
+    };
+    if (await done()) return;
+    await track(sweep, () =>
+      ensureJob(deps, settings, {
+        done,
+        key,
+        kind: 'sweep',
+        name: sweep.job,
+        spec: sweepJobSpec(
+          { ...settings, sweep: mode },
+          { masterVersion, renderKey },
+        ),
+      }),
+    );
+  } catch (error) {
+    sweep.status = 'failed';
+    failures.push(error);
+  }
+}
+
+/** Purge files (up to 1,000 keys each) one pass works off. */
+const PURGES_PER_PASS = 3;
+
+/**
+ * Drops the files sweeps deleted from the CDN. The sweep lists them before
+ * it deletes them, so this waits while one is running; a list is removed
+ * only once its purge succeeded.
+ */
+async function purgeSwept(
+  deps: OrchestrateDeps,
+  summary: OrchestrateSummary,
+  failures: unknown[],
+): Promise<void> {
+  if (!deps.purgeObjects) return;
+  try {
+    const files: string[] = [];
+    for await (const { key } of deps.s3.list(deps.bucket, SWEEP_PURGE_PREFIX))
+      files.push(key);
+    if (files.length === 0) return;
+    const running = (await deps.hangar.list()).some(
+      (container) =>
+        container.metadata.name.startsWith('sweep-') &&
+        containerState(container).state !== 'exited',
+    );
+    if (running) return;
+    for (const file of files.slice(0, PURGES_PER_PASS)) {
+      const object = await deps.s3.get(deps.bucket, file);
+      if (!object) continue;
+      const { keys } = sweepPurgeSchema.parse(
+        JSON.parse(new TextDecoder().decode(object.body)),
+      );
+      await deps.purgeObjects(keys);
+      await deps.s3.delete(deps.bucket, file);
+      summary.sweepPurged = (summary.sweepPurged ?? 0) + keys.length;
+    }
+  } catch (error) {
+    failures.push(error);
+  }
+}
+
+/**
  * Step 3c: once `data/current.json` names a build not released yet, every
  * API instance reloads and the CDN is purged. It runs in every pass, whatever
  * the other steps did, so a rollback by hand is released too; a failure is
@@ -684,7 +865,8 @@ async function runReleaseStep(
 
 /** Names of the job containers this pass tracks, once all of them are known. */
 function currentJobs(summary: OrchestrateSummary): Set<string> | undefined {
-  const { assets, contract, data, master, noticeImport, render } = summary;
+  const { assets, contract, data, master, noticeImport, render, sweep } =
+    summary;
   if (!contract || !master || !assets) return undefined;
   return new Set(
     [
@@ -694,6 +876,7 @@ function currentJobs(summary: OrchestrateSummary): Set<string> | undefined {
       data?.job,
       noticeImport?.job,
       render?.job,
+      sweep?.job,
     ].filter((job) => job !== undefined),
   );
 }
@@ -785,7 +968,8 @@ async function cleanUp(
  * current master version and the assets job for the current asset revision
  * and then the data job, publishes
  * finished outputs to the public repositories, releases a new live data
- * version to the API and the CDN, starts a log follower for each
+ * version to the API and the CDN, sweeps the store for files nothing uses,
+ * starts a log follower for each
  * job container that has none, and deletes finished and stale
  * containers and expired development disks. Independent work goes on
  * after a failure; every failure is then thrown as one OrchestrateError.
@@ -807,6 +991,8 @@ export async function orchestrate(
     failures.push(error);
   }
   await runReleaseStep(deps, summary, failures);
+  await runSweepStep(deps, settings, summary, failures);
+  await purgeSwept(deps, summary, failures);
   if (deps.jobLogs)
     try {
       await followJobLogs(deps, deps.jobLogs, summary, failures);

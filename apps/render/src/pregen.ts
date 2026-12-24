@@ -55,7 +55,10 @@ export interface PregenSummary {
   ms: number;
 }
 
-/** Runs `prepare` for every image, `workers` at a time; failures are counted, not fatal. */
+/**
+ * Runs `prepare` for every image, `workers` at a time; failures are counted,
+ * not fatal. `keys` names the images that are in the store now.
+ */
 export async function pregen(
   deps: {
     log(
@@ -63,11 +66,14 @@ export async function pregen(
       msg: string,
       fields: Record<string, unknown>,
     ): void;
-    prepare(image: ShareImage): Promise<{ source: 'drawn' | 'store' }>;
+    prepare(
+      image: ShareImage,
+    ): Promise<{ key: string; source: 'drawn' | 'store' }>;
   },
   options: { images: ShareImage[]; masterVersion: string; workers: number },
-): Promise<PregenSummary> {
+): Promise<{ keys: string[]; summary: PregenSummary }> {
   const started = performance.now();
+  const keys = new Set<string>();
   const summary = {
     drawn: 0,
     existing: 0,
@@ -80,7 +86,8 @@ export async function pregen(
     while (next < options.images.length) {
       const image = options.images[next++]!;
       try {
-        const { source } = await deps.prepare(image);
+        const { key, source } = await deps.prepare(image);
+        keys.add(key);
         if (source === 'drawn') summary.drawn++;
         else summary.existing++;
       } catch (error) {
@@ -96,5 +103,8 @@ export async function pregen(
     }
   };
   await Promise.all(Array.from({ length: options.workers }, worker));
-  return { ...summary, ms: Math.round(performance.now() - started) };
+  return {
+    keys: [...keys].sort(),
+    summary: { ...summary, ms: Math.round(performance.now() - started) },
+  };
 }

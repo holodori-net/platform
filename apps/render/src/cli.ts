@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { loadConfig, log, writeDone } from '@holodori/core';
+import { loadConfig, log, stableJson, writeDone } from '@holodori/core';
+import { renderImagesKey } from '@holodori/game-data';
 import { renderPrefix } from '@holodori/og/job';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
@@ -13,7 +14,8 @@ import { createApi } from './sources.ts';
 // render pregen --master <masterVersion> [--key <key>]: once the API serves
 // that data version, draws every fixed link preview of it into the store
 // (og/{key}.jpg), skipping those it has. With --key (the orchestrator's job)
-// it then writes render/{masterVersion}/_done.json to the pipeline bucket.
+// it then writes render/{masterVersion}/ in the pipeline bucket: images.json
+// (which images are current, for the sweep) and _done.json.
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -73,13 +75,19 @@ const api = createApi(
 
 const images = await fixedImages(api, Date.now());
 log('info', 'pregen started', { images: images.length, masterVersion });
-const summary = await pregen(
+const { keys, summary } = await pregen(
   { log, prepare: (image) => context.renderer.prepare(image) },
   { images, masterVersion, workers: config.RENDER_CONCURRENCY * 2 },
 );
 log('info', 'pregen finished', { ...summary });
 if (summary.failed > 0) process.exit(1);
-if (values.key)
+if (values.key) {
+  await context.s3.put(
+    config.S3_BUCKET_PIPELINE,
+    renderImagesKey(masterVersion),
+    stableJson({ images: keys, key: values.key }),
+    { cacheControl: 'no-cache', contentType: 'application/json' },
+  );
   await writeDone(
     { bucket: config.S3_BUCKET_PIPELINE, s3: context.s3 },
     renderPrefix(masterVersion),
@@ -89,3 +97,4 @@ if (values.key)
       schemaVersion: 1,
     },
   );
+}

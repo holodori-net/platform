@@ -9,6 +9,7 @@ export const jobPrefixes = [
   'master-',
   'mirror-',
   'render-',
+  'sweep-',
 ] as const;
 
 /** Prefix of the development containers and disks of `scripts/hangar-dev.sh`. */
