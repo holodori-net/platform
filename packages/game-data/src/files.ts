@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
 /** Format version of every file under `data/`; raising it rebuilds every version. */
-export const DATA_SCHEMA_VERSION = 17;
+export const DATA_SCHEMA_VERSION = 18;
 
 /**
  * The format versions a reader accepts. Later versions only add fields and
- * files, so the API keeps serving the live version while it is rebuilt.
+ * files, or drop fields no reader uses, so the API keeps serving the live
+ * version while it is rebuilt.
  */
 const schemaVersion = z.number().int().min(1).max(DATA_SCHEMA_VERSION);
 

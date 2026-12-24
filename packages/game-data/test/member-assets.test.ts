@@ -9,5 +9,5 @@ test("the full art is the figure cut out of the game's square", () => {
     '00015',
     '00015',
   );
-  assert.deepEqual(art, { image: 'member-art/00015/trim', thumbnail: null });
+  assert.deepEqual(art, { image: 'member-art/00015/trim' });
 });

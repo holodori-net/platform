@@ -246,11 +246,6 @@ const titleKinds: Readonly<Record<string, MemberTitleGroup>> = {
   membership: 'medal',
   'membership-join': 'join',
 };
-const titleVariants = {
-  large: 'thumb-720',
-  medium: 'thumb-544',
-  small: 'thumb-256',
-} as const;
 
 /** `{s|m|l}_chr-{kind}-{member}[-{number}]` */
 const titleAsset = /^([sml])_chr-([a-z-]+)-(\d{5})(?:-(\d+))?$/;
@@ -391,7 +386,6 @@ function readPictures(
         resolve,
         `member-emblem-${name}`,
         row.assetId,
-        titleVariants[name],
       );
       if (!drawn) return [];
       return [
@@ -420,15 +414,9 @@ function readPictures(
           resolve,
           'member-emblem-medium',
           row.assetId,
-          titleVariants.medium,
         );
         const wide = (kind: string) =>
-          localizedPicture(
-            resolve,
-            'member-birthday',
-            `${kind}_${key}`,
-            'thumb-640',
-          );
+          localizedPicture(resolve, 'member-birthday', `${kind}_${key}`);
         return {
           banner: wide('banner_full'),
           date: `20${year}-${month}-${day}`,
@@ -446,12 +434,7 @@ function readPictures(
     const stickers = (own: (id: string) => boolean) =>
       stamps.flatMap((row) => {
         if (!own(row.id)) return [];
-        const drawn = localizedPicture(
-          resolve,
-          'member-sticker',
-          row.assetId,
-          'thumb-256',
-        );
+        const drawn = localizedPicture(resolve, 'member-sticker', row.assetId);
         return drawn
           ? { ...drawn, id: row.id, name: stampName(row.nameLangId) }
           : [];
@@ -465,7 +448,6 @@ function readPictures(
             resolve,
             'member-goods',
             `acc_shop_${row.parkCharacterShopThumbnailAssetId}`,
-            'thumb-292',
           );
         return drawn
           ? {
@@ -482,18 +464,16 @@ function readPictures(
             resolve,
             'member-goods',
             `hair_shop_${row.thumbnailAssetId}`,
-            'thumb-292',
           );
           const drawn =
-            own ??
-            picture(resolve, 'park-headwear-pack', row.assetId, 'thumb-308');
+            own ?? picture(resolve, 'park-headwear-pack', row.assetId);
           return drawn
             ? {
                 ...drawn,
                 id: row.id,
                 item: own
                   ? null
-                  : picture(resolve, 'park-headwear', row.assetId, 'thumb-256'),
+                  : picture(resolve, 'park-headwear', row.assetId),
                 name: headwearName(row.nameLangId),
               }
             : [];
@@ -524,7 +504,6 @@ function readPictures(
             resolve,
             'park-outfit',
             row.id.replace(/^sdcos-/, ''),
-            'thumb-256',
           );
           return drawn
             ? { ...drawn, id: row.id, name: sdCostumeName(row.nameLangId) }
