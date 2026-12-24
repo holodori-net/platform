@@ -76,6 +76,8 @@ test('orchestrate runs one pass and logs what it did', async () => {
       mirrorContract: 'skipped',
       mirrorMaster: undefined,
       release: undefined,
+      sweep: undefined,
+      sweepPurged: undefined,
       versionCode: 100,
     },
     level: 'info',

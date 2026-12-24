@@ -80,6 +80,18 @@ export {
   upcomingBirthdays,
 } from './model/home.ts';
 export {
+  DEFAULT_SWEEP_MAX_OBJECTS,
+  renderImagesKey,
+  renderImagesSchema,
+  SWEEP_DUE_KEY,
+  SWEEP_PREFIX,
+  SWEEP_PURGE_PREFIX,
+  sweepDueSchema,
+  sweepKey,
+  type SweepMode,
+  sweepPurgeSchema,
+} from './sweep/keys.ts';
+export {
   createPayloadSchemas,
   localizedTextSchema,
   payloadSchemas,

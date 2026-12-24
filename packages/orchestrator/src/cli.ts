@@ -61,6 +61,8 @@ export function summaryFields(summary: OrchestrateSummary): Fields {
     mirrorContract: summary.mirror.contract?.status,
     mirrorMaster: summary.mirror.master?.status,
     release: summary.release?.status,
+    sweep: summary.sweep?.status,
+    sweepPurged: summary.sweepPurged,
     versionCode: summary.versionCode,
   };
 }

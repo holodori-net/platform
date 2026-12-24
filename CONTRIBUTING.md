@@ -108,15 +108,15 @@ corepack pnpm lint:commits
 
 Each image is built from the repository root. The install step reads GitHub Packages through the `npmrc` build secret, a file containing `//npm.pkg.github.com/:_authToken=<token>`:
 
-| Image (`ghcr.io/holodori-net/holodori-…`) | Dockerfile                         | Runs                                                                                                   |
-| ----------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `account`                                 | `apps/account/Dockerfile`          | Google sign-in, website accounts and their linked game accounts; `dist/migrate.js` updates its schema. |
-| `api`                                     | `apps/api/Dockerfile`              | The API service.                                                                                       |
-| `game-gateway`                            | `apps/game-gateway/Dockerfile`     | Player lookups in the game, for the other services; `dist/migrate.js` updates its schema.              |
-| `web`                                     | `apps/web/Dockerfile`              | The Nuxt site (`apps/web`), server-rendered.                                                           |
-| `render`                                  | `apps/render/Dockerfile`           | The OG and share image renderer.                                                                       |
-| `data`                                    | `packages/game-data/Dockerfile`    | The data build, the job the orchestrator starts once master and assets are done.                       |
-| `orchestrator`                            | `packages/orchestrator/Dockerfile` | The scheduler and the render deploy hook, built on the tools' `contract` image of `tools.sha` (below). |
+| Image (`ghcr.io/holodori-net/holodori-…`) | Dockerfile                         | Runs                                                                                                                   |
+| ----------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `account`                                 | `apps/account/Dockerfile`          | Google sign-in, website accounts and their linked game accounts; `dist/migrate.js` updates its schema.                 |
+| `api`                                     | `apps/api/Dockerfile`              | The API service.                                                                                                       |
+| `game-gateway`                            | `apps/game-gateway/Dockerfile`     | Player lookups in the game, for the other services; `dist/migrate.js` updates its schema.                              |
+| `web`                                     | `apps/web/Dockerfile`              | The Nuxt site (`apps/web`), server-rendered.                                                                           |
+| `render`                                  | `apps/render/Dockerfile`           | The OG and share image renderer.                                                                                       |
+| `data`                                    | `packages/game-data/Dockerfile`    | The data build, the job the orchestrator starts once master and assets are done, and the sweep of unused stored files. |
+| `orchestrator`                            | `packages/orchestrator/Dockerfile` | The scheduler and the render deploy hook, built on the tools' `contract` image of `tools.sha` (below).                 |
 
 ```sh
 docker buildx build --platform linux/arm64 --load \

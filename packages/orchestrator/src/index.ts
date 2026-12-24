@@ -89,6 +89,8 @@ export {
   type JobSpec,
   ORCHESTRATOR_IMAGE,
   renderJobSpec,
+  sweepJobName,
+  sweepJobSpec,
 } from './spec.ts';
 export {
   createToolRun,
@@ -98,6 +100,7 @@ export {
 } from './tools.ts';
 export {
   createApiReload,
+  createCloudflareObjectPurge,
   createCloudflarePurge,
   RELEASED_KEY,
   type ReleaseDeps,

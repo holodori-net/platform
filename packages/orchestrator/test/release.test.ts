@@ -6,6 +6,7 @@ import type { KubernetesRequest } from '../src/job-logs.ts';
 import { orchestrate, OrchestrateError } from '../src/orchestrate.ts';
 import {
   createApiReload,
+  createCloudflareObjectPurge,
   createCloudflarePurge,
   RELEASED_KEY,
   type ReleaseDeps,
@@ -272,4 +273,30 @@ test('createCloudflarePurge purges by tag and reports what Cloudflare refused', 
         'release: the Cloudflare purge failed (HTTP 403: Authentication error)' &&
       !error.message.includes('secret-token'),
   );
+});
+
+test('createCloudflareObjectPurge purges the public URLs in batches and stops at a refusal', async () => {
+  const batches: string[][] = [];
+  let answer = () => Response.json({ errors: [], success: true });
+  const purge = createCloudflareObjectPurge({
+    base: 'https://assets.example/',
+    fetch: (async (_url: string, init: RequestInit) => {
+      batches.push(
+        (JSON.parse(String(init.body)) as { files: string[] }).files,
+      );
+      return answer();
+    }) as typeof fetch,
+    token: 'secret-token',
+    zoneId: '0123456789abcdef0123456789abcdef',
+  });
+  const keys = Array.from({ length: 31 }, (_, index) => `objects/${index}`);
+  await purge(keys);
+  assert.deepEqual(
+    batches.map((batch) => batch.length),
+    [30, 1],
+  );
+  assert.equal(batches[1]![0], 'https://assets.example/objects/30');
+  answer = () => Response.json({ errors: [], success: false }, { status: 429 });
+  await assert.rejects(purge(keys), /HTTP 429/);
+  assert.equal(batches.length, 3);
 });

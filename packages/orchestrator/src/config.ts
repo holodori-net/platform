@@ -1,4 +1,5 @@
 import { s3EnvSchema } from '@holodori/core';
+import { DEFAULT_SWEEP_MAX_OBJECTS } from '@holodori/game-data';
 import { z } from 'zod';
 
 /**
@@ -78,6 +79,12 @@ export const orchestratorEnvSchema = s3EnvSchema.extend({
     .regex(/^[0-9a-f]{32}$/)
     .optional(),
   /**
+   * The public address of the assets bucket (deployment config), such as
+   * `https://assets.example.com`. Deleting needs it, and the Cloudflare
+   * token and zone, to purge deleted files from the CDN.
+   */
+  ASSETS_PUBLIC_BASE: z.url({ protocol: /^https$/ }).optional(),
+  /**
    * The API as the pregen job reaches it over the tailnet (deployment
    * config); the pregen step is off while it is unset.
    */
@@ -87,6 +94,20 @@ export const orchestratorEnvSchema = s3EnvSchema.extend({
     .string()
     .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/)
     .default('render-job-tailnet'),
+  /**
+   * Whether the sweep deletes the files it marked 14 days ago; `off` (the
+   * default) only marks and lists them.
+   */
+  SWEEP_DELETE: z.enum(['off', 'on']).default('off'),
+  /**
+   * How many files under `objects/` one sweep may delete; one that would
+   * delete more deletes nothing and fails. Raise it to allow a large sweep.
+   */
+  SWEEP_MAX_OBJECTS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(DEFAULT_SWEEP_MAX_OBJECTS),
   /** Image tag (the commit) of the job images; the same tag the orchestrator runs with. */
   IMAGE_TAG: z.string().regex(/^[0-9a-f]{40}$/),
 });

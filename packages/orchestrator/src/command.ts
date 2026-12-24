@@ -33,6 +33,7 @@ import {
 import { cachedProbe, probeArgs, probeSchema } from './probe.ts';
 import {
   createApiReload,
+  createCloudflareObjectPurge,
   createCloudflarePurge,
   type ReleaseDeps,
 } from './release.ts';
@@ -129,6 +130,10 @@ export function jobSettings(config: OrchestratorEnv): JobSettings {
     imageTag: config.IMAGE_TAG,
     jobCpus: config.ORCHESTRATE_JOB_CPUS,
     project: config.HANGAR_PROJECT,
+    sweep: {
+      deletes: config.SWEEP_DELETE === 'on',
+      maxObjects: config.SWEEP_MAX_OBJECTS,
+    },
     ...(config.RENDER_API_BASE && {
       render: {
         apiBase: config.RENDER_API_BASE,
@@ -262,6 +267,16 @@ export function createOrchestratorDeps(
     ),
     log,
     now,
+    ...(config.ASSETS_PUBLIC_BASE &&
+      config.CLOUDFLARE_API_TOKEN &&
+      config.CLOUDFLARE_ZONE_ID && {
+        purgeObjects: createCloudflareObjectPurge({
+          base: config.ASSETS_PUBLIC_BASE,
+          fetch: globalThis.fetch,
+          token: config.CLOUDFLARE_API_TOKEN,
+          zoneId: config.CLOUDFLARE_ZONE_ID,
+        }),
+      }),
     resolveGachaRevision: () =>
       readGachaRevision({ bucket: config.S3_BUCKET_PIPELINE, s3 }),
     s3,
