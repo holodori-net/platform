@@ -85,11 +85,12 @@ export function createApp(deps: AppDeps) {
         priority: scale > 1 ? 'download' : 'preview',
         signal: c.req.raw.signal,
       });
-      const versioned = c.req.query('v') !== undefined;
+      // A download is kept by the CDN alone, so it always expires and is
+      // purged with the data, also at a versioned address.
+      const versioned = scale === 1 && c.req.query('v') !== undefined;
       return c.body(rendered.bytes as Uint8Array<ArrayBuffer>, 200, {
-        // A versioned address (?v=) never changes; the others follow the
-        // data, and a download is drawn the same until the data changes, so
-        // a data release purges them by their tag.
+        // A preview at a versioned address (?v=) never changes; the others
+        // follow the data, so a data release purges them by their tag.
         'cache-control': versioned
           ? 'public, max-age=31536000, immutable'
           : 'public, max-age=86400, s-maxage=604800',

@@ -67,12 +67,18 @@ test('the download is drawn at twice the size, after previews', async () => {
     2,
   ]);
   assert.equal(requests[0]?.[2].priority, 'download');
-  // Unversioned: it follows the data, so a data release purges it by tag.
-  assert.equal(
-    response.headers.get('cache-control'),
-    'public, max-age=86400, s-maxage=604800',
+  // Only the CDN keeps it: it expires and a data release purges it by tag,
+  // versioned or not.
+  const versioned = await instance.request(
+    '/og/ja/jpn/card/card-1.jpg?lv=80&bloom=5&v=x',
   );
-  assert.equal(response.headers.get('cache-tag'), 'holodori-latest');
+  for (const { headers } of [response, versioned]) {
+    assert.equal(
+      headers.get('cache-control'),
+      'public, max-age=86400, s-maxage=604800',
+    );
+    assert.equal(headers.get('cache-tag'), 'holodori-latest');
+  }
   assert.equal(
     (await instance.request('/og/ja/jpn/card/card-1.jpg?lv=x&bloom=5')).status,
     400,

@@ -75,9 +75,20 @@ test('a stored image is not drawn again, and a drawn one is stored', async () =>
   assert.equal((await renderer.render(site, 1)).source, 'store');
   assert.equal(calls.draw, 0);
 
-  const other = setup(memoryStore().store);
-  const drawn = await other.renderer.render(site, 2);
+  const empty = memoryStore();
+  const other = setup(empty.store);
+  const drawn = await other.renderer.render(site, 1);
   assert.equal(drawn.source, 'drawn');
+  assert.deepEqual([...empty.objects.keys()], [key]);
+});
+
+test('a download is kept in memory, never in the store', async () => {
+  const { objects, store } = memoryStore();
+  const { calls, renderer } = setup(store);
+  assert.equal((await renderer.render(site, 2)).source, 'drawn');
+  assert.equal((await renderer.render(site, 2)).source, 'memory');
+  assert.equal(calls.draw, 1);
+  assert.equal(objects.size, 0);
 });
 
 test('prepare draws only what the store lacks', async () => {

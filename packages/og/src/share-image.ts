@@ -71,8 +71,7 @@ export const shareCompareShown = 4;
 /**
  * The image's path on the site, without the version. A card picked at a
  * level and bloom stage (the download of the share menu) carries them in
- * the query; it is drawn at twice the size (2400×1260) on every request
- * and never cached.
+ * the query; it is drawn at twice the size (2400×1260) and not stored.
  */
 export function shareImagePath(image: ShareImage): string {
   if (image.kind === 'card' && image.pick) {
@@ -99,6 +98,23 @@ export function shareImagePath(image: ShareImage): string {
     case 'site':
       return `/og/${image.site}/site.jpg`;
   }
+}
+
+/**
+ * The path with the version it is cached under (`v`): site images change
+ * with the app, the others with the data and the app (a new layout must not
+ * be hidden behind a cached image). No version while the data's is unknown.
+ */
+export function shareImageAddress(
+  image: ShareImage,
+  versions: { app: string; data: string | undefined },
+): string {
+  const path = shareImagePath(image);
+  const app = versions.app.slice(0, 7);
+  const data = versions.data?.slice(0, 12);
+  const version = image.kind === 'site' ? app : data ? `${data}.${app}` : '';
+  if (!version) return path;
+  return `${path}${path.includes('?') ? '&' : '?'}v=${version}`;
 }
 
 /** Reads a path made by `shareImagePath`; null for anything else. */

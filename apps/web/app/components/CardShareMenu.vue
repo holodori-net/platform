@@ -9,7 +9,7 @@ import {
   Share2,
 } from '@lucide/vue';
 
-import { shareImagePath } from '@holodori/og/share-image';
+import { shareImageAddress } from '@holodori/og/share-image';
 
 /**
  * The card's share menu (P1ShareMenu): copy the address, the system share
@@ -26,6 +26,7 @@ const props = defineProps<{
 }>();
 const { game, site } = useSite();
 const config = useRuntimeConfig();
+const { data: dataMeta } = useApi<{ masterVersion: string }>('meta', '/meta');
 const theme = useTheme();
 const d = useCardDetailText();
 
@@ -141,18 +142,24 @@ async function save() {
   const controller = new AbortController();
   request = controller;
   download.value = 'loading';
-  const path = shareImagePath({
-    game: game.value,
-    id: props.id,
-    kind: 'card',
-    pick,
-    site: site.value,
-    // The image wears the theme the page shows (P1OgDetailThemes).
-    theme: {
-      member: theme.member.value,
-      mode: theme.dark.value ? 'dark' : 'light',
+  const path = shareImageAddress(
+    {
+      game: game.value,
+      id: props.id,
+      kind: 'card',
+      pick,
+      site: site.value,
+      // The image wears the theme the page shows (P1OgDetailThemes).
+      theme: {
+        member: theme.member.value,
+        mode: theme.dark.value ? 'dark' : 'light',
+      },
     },
-  });
+    {
+      app: config.public.appVersion,
+      data: dataMeta.value?.masterVersion,
+    },
+  );
   try {
     const response = await fetch(new URL(path, config.public.ogBase), {
       signal: controller.signal,

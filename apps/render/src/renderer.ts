@@ -15,7 +15,7 @@ import { createLru } from './lru.ts';
 // a new renderer, other fonts, other encoder settings.
 export { rendererVersion };
 
-/** Where finished images are kept, by key. */
+/** Where finished link previews are kept, by key. */
 export interface ImageStore {
   get(key: string): Promise<Uint8Array | undefined>;
   has(key: string): Promise<boolean>;
@@ -54,7 +54,9 @@ export function imageKey(tree: OgNode, quality: number, scale: number) {
 
 /**
  * Turns requests into JPEG bytes: the tree is built (cheap), and the image
- * is drawn only when neither memory nor the store has it. Identical
+ * is drawn only when neither memory nor the store has it. The store is for
+ * link previews: a download (drawn larger) is one visitor's pick, kept in
+ * memory and by the CDN only. Identical
  * requests at the same time share one result; the work stops when every
  * client waiting for it has left.
  */
@@ -81,7 +83,8 @@ export function createRenderer(
     const key = imageKey(tree, quality, scale);
     const cached = memory.get(key);
     if (cached) return { bytes: cached, key, source: 'memory' };
-    const stored = await deps.store?.get(key);
+    const store = scale === 1 ? deps.store : undefined;
+    const stored = await store?.get(key);
     if (stored) {
       memory.set(key, stored);
       return { bytes: stored, key, source: 'store' };
@@ -108,8 +111,8 @@ export function createRenderer(
       waitMs,
       ...drawn.timings,
     });
-    if (deps.store)
-      await deps.store.put(key, drawn.jpeg).catch((error: unknown) =>
+    if (store)
+      await store.put(key, drawn.jpeg).catch((error: unknown) =>
         deps.log('error', 'image store failed', {
           error: error instanceof Error ? error.message : String(error),
           key,

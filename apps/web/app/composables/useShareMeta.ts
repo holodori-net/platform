@@ -1,6 +1,6 @@
 import {
   type ShareImage,
-  shareImagePath,
+  shareImageAddress,
   shareImageSize,
 } from '@holodori/og/share-image';
 import {
@@ -55,17 +55,13 @@ export function useShareMeta(
       alt: t('home.lead'),
       image: { kind: 'site', site: site.value } satisfies ShareImage,
     };
-    // Site images change with the app, the others with the data and the
-    // app (a new layout must not be hidden behind a cached image).
-    const app = config.public.appVersion.slice(0, 7);
-    const data = dataMeta.value?.masterVersion.slice(0, 12);
-    const version =
-      image.image.kind === 'site' ? app : data ? `${data}.${app}` : '';
-    const imagePath = shareImagePath(image.image);
     return {
       description: value.description ?? null,
       image: new URL(
-        version ? `${imagePath}?v=${version}` : imagePath,
+        shareImageAddress(image.image, {
+          app: config.public.appVersion,
+          data: dataMeta.value?.masterVersion,
+        }),
         config.public.ogBase,
       ).href,
       imageAlt: image.alt,
