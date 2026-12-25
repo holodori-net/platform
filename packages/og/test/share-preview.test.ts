@@ -21,6 +21,7 @@ import {
 import {
   parseShareImagePath,
   type ShareImage,
+  shareImageAddress,
   shareImagePath,
 } from '../src/share-image.ts';
 import { shareNameList, translateShare } from '../src/share-messages.ts';
@@ -440,6 +441,27 @@ test('a downloaded card image carries its level and bloom stage', () => {
   assert.equal(
     themed({ member: null, mode: 'light' }),
     '/og/zh-TW/cht/card/card-a.jpg?lv=40&bloom=0&mode=light',
+  );
+});
+
+test('an address carries the version its image is cached under', () => {
+  const versions = { app: '0123456789', data: 'abcdefghijklmnop' };
+  assert.equal(
+    shareImageAddress({ kind: 'site', site: 'ja' }, versions),
+    '/og/ja/site.jpg?v=0123456',
+  );
+  const card = { game: 'jpn', id: 'a', kind: 'card', site: 'ja' } as const;
+  assert.equal(
+    shareImageAddress(card, versions),
+    '/og/ja/jpn/card/a.jpg?v=abcdefghijkl.0123456',
+  );
+  assert.equal(
+    shareImageAddress(card, { ...versions, data: undefined }),
+    '/og/ja/jpn/card/a.jpg',
+  );
+  assert.equal(
+    shareImageAddress({ ...card, pick: { bloom: 5, level: 80 } }, versions),
+    '/og/ja/jpn/card/a.jpg?lv=80&bloom=5&v=abcdefghijkl.0123456',
   );
 });
 

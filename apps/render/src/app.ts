@@ -5,6 +5,7 @@ import {
   ogThemeMember,
   parseShareImagePath,
   type ShareImage,
+  shareImageVersion,
 } from '@holodori/og/share-image';
 import { Hono } from 'hono';
 
@@ -15,6 +16,8 @@ import { QueueFullError } from './queue.ts';
 import { ApiError } from './sources.ts';
 
 export interface AppDeps {
+  /** The masterVersion the images are drawn from, when known for sure. */
+  dataVersion(): Promise<string | undefined>;
   log(
     level: 'error' | 'info',
     msg: string,
@@ -81,19 +84,27 @@ export function createApp(deps: AppDeps) {
       scale = ogDownloadScale;
     }
     try {
+      // Read first: a version that changes while drawing is not this one's.
+      const data = await deps.dataVersion();
       const rendered = await deps.render(request, scale, {
         priority: scale > 1 ? 'download' : 'preview',
         signal: c.req.raw.signal,
       });
-      const versioned = c.req.query('v') !== undefined;
+      const version = c.req.query('v');
+      const current =
+        version !== undefined &&
+        version === shareImageVersion(request, { app: deps.revision, data });
       return c.body(rendered.bytes as Uint8Array<ArrayBuffer>, 200, {
-        // A versioned address (?v=) never changes; the others follow the
-        // data, and a download is drawn the same until the data changes, so
-        // a data release purges them by their tag.
-        'cache-control': versioned
+        // An address of the version drawn here (?v=) never changes. One of
+        // another version is an old post, or a page newer than this service
+        // or its data: it must not keep what is drawn now. The others
+        // follow the data, so a data release purges them by their tag.
+        'cache-control': current
           ? 'public, max-age=31536000, immutable'
-          : 'public, max-age=86400, s-maxage=604800',
-        ...(!versioned && { 'cache-tag': LATEST_CACHE_TAG }),
+          : version !== undefined
+            ? 'public, max-age=300'
+            : 'public, max-age=86400, s-maxage=604800',
+        ...(version === undefined && { 'cache-tag': LATEST_CACHE_TAG }),
         'content-type': 'image/jpeg',
         etag: `"${rendered.key}"`,
         'x-og-source': rendered.source,

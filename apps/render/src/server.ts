@@ -17,6 +17,7 @@ const context = await createContext(config);
 const server = serve(
   {
     fetch: createApp({
+      dataVersion: context.dataVersion,
       log,
       queue: context.queue,
       render: (image, scale, options) =>

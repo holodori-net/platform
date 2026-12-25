@@ -4,6 +4,7 @@ import type { OgNode } from '@holodori/og/templates';
 import { stableJson } from '@holodori/core';
 import { ogQuality } from '@holodori/og/build';
 import { rendererVersion } from '@holodori/og/job';
+import { isDrawnOnRequest } from '@holodori/og/share-image';
 import { createHash } from 'node:crypto';
 
 import type { DrawTimings } from './draw.ts';
@@ -35,7 +36,7 @@ export interface RendererDeps {
     fields: Record<string, unknown>,
   ): void;
   queue: Queue;
-  /** Absent: finished images are kept in memory only. */
+  /** The images the data fixes; absent, they are kept in memory only. */
   store: ImageStore | undefined;
 }
 
@@ -54,7 +55,8 @@ export function imageKey(tree: OgNode, quality: number, scale: number) {
 
 /**
  * Turns requests into JPEG bytes: the tree is built (cheap), and the image
- * is drawn only when neither memory nor the store has it. Identical
+ * is drawn only when neither memory nor the store has it. An image of a
+ * visitor's own choice is not stored: the CDN keeps it. Identical
  * requests at the same time share one result; the work stops when every
  * client waiting for it has left.
  */
@@ -81,7 +83,8 @@ export function createRenderer(
     const key = imageKey(tree, quality, scale);
     const cached = memory.get(key);
     if (cached) return { bytes: cached, key, source: 'memory' };
-    const stored = await deps.store?.get(key);
+    const store = isDrawnOnRequest(image) ? undefined : deps.store;
+    const stored = await store?.get(key);
     if (stored) {
       memory.set(key, stored);
       return { bytes: stored, key, source: 'store' };
@@ -108,8 +111,8 @@ export function createRenderer(
       waitMs,
       ...drawn.timings,
     });
-    if (deps.store)
-      await deps.store.put(key, drawn.jpeg).catch((error: unknown) =>
+    if (store)
+      await store.put(key, drawn.jpeg).catch((error: unknown) =>
         deps.log('error', 'image store failed', {
           error: error instanceof Error ? error.message : String(error),
           key,

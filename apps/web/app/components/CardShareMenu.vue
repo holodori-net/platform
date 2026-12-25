@@ -9,12 +9,14 @@ import {
   Share2,
 } from '@lucide/vue';
 
-import { shareImagePath } from '@holodori/og/share-image';
+import type { ShareImage } from '@holodori/og/share-image';
+
+import { saveFile } from '~/utils/image-export';
 
 /**
  * The card's share menu (P1ShareMenu): copy the address, the system share
  * sheet where there is one, and download the preview image at the level
- * and bloom stage the page shows, drawn for this request. Without a card
+ * and bloom stage the page shows, drawn in the browser. Without a card
  * (the song page, P2MusicDetail 3) it has no download.
  */
 const props = defineProps<{
@@ -26,6 +28,7 @@ const props = defineProps<{
 }>();
 const { game, site } = useSite();
 const config = useRuntimeConfig();
+const imageUrl = useShareImageUrl();
 const theme = useTheme();
 const d = useCardDetailText();
 
@@ -134,6 +137,27 @@ async function systemShare() {
   }
 }
 
+/**
+ * Draws the image here; a browser that cannot gets it from the rendering
+ * service.
+ */
+async function draw(image: ShareImage, signal: AbortSignal): Promise<Blob> {
+  try {
+    const { drawOgImage } = await import('~/utils/og-image');
+    return await drawOgImage(image, {
+      apiBase: config.public.apiBase,
+      assetsBase: config.public.assetsBase,
+      signal,
+    });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    const response = await fetch(imageUrl(image), { signal });
+    if (!response.ok)
+      throw new Error(`HTTP ${response.status}`, { cause: error });
+    return response.blob();
+  }
+}
+
 async function save() {
   if (props.id === undefined) return;
   const pick = { bloom: props.bloom ?? 0, level: props.level ?? 1 };
@@ -141,7 +165,7 @@ async function save() {
   const controller = new AbortController();
   request = controller;
   download.value = 'loading';
-  const path = shareImagePath({
+  const image: ShareImage = {
     game: game.value,
     id: props.id,
     kind: 'card',
@@ -152,22 +176,12 @@ async function save() {
       member: theme.member.value,
       mode: theme.dark.value ? 'dark' : 'light',
     },
-  });
+  };
   try {
-    const response = await fetch(new URL(path, config.public.ogBase), {
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
+    const blob = await draw(image, controller.signal);
+    if (controller.signal.aborted) return;
     const name = props.assetId ?? props.id.replace(/^card-/, '');
-    link.download = `holodori-${name}-lv${pick.level}-b${pick.bloom}.jpg`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    saveFile(blob, `holodori-${name}-lv${pick.level}-b${pick.bloom}.jpg`);
     download.value = 'idle';
     close();
   } catch {

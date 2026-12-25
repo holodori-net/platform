@@ -3,8 +3,8 @@ import type { GameLocale, SiteLocale } from '@holodori/game-data/language';
 import type { OgMode } from './palette.ts';
 
 /**
- * The link preview images (P1SharePreview), drawn by the server route
- * `server/routes/og/[...path].get.ts`. Every image is 1200×630 JPEG; `v`
+ * The link preview images (P1SharePreview), drawn by the rendering service
+ * (`apps/render`). Every image is 1200×630 JPEG; `v`
  * names the data or app version, so a new version gets a new address and
  * the old one can be cached for long.
  */
@@ -71,8 +71,8 @@ export const shareCompareShown = 4;
 /**
  * The image's path on the site, without the version. A card picked at a
  * level and bloom stage (the download of the share menu) carries them in
- * the query; it is drawn at twice the size (2400×1260) on every request
- * and never cached.
+ * the query, always in the same order, so one image has one address; it is
+ * drawn at twice the size (2400×1260).
  */
 export function shareImagePath(image: ShareImage): string {
   if (image.kind === 'card' && image.pick) {
@@ -99,6 +99,46 @@ export function shareImagePath(image: ShareImage): string {
     case 'site':
       return `/og/${image.site}/site.jpg`;
   }
+}
+
+/**
+ * Whether an image is drawn for a visitor's own choice (a comparison, a
+ * download) rather than fixed by the data. Such images are never stored:
+ * the CDN keeps them under their address.
+ */
+export const isDrawnOnRequest = (image: ShareImage): boolean =>
+  image.kind === 'compare' || (image.kind === 'card' && !!image.pick);
+
+export interface ShareImageVersions {
+  /** The commit the website and the rendering service are built from. */
+  app: string;
+  /** The masterVersion of the data; undefined while it is unknown. */
+  data: string | undefined;
+}
+
+/**
+ * What an image's address is versioned by: site images change with the app,
+ * the others with the data and the app (a new layout must not be hidden
+ * behind a cached image). Null while the data's version is unknown.
+ */
+export function shareImageVersion(
+  image: ShareImage,
+  versions: ShareImageVersions,
+): null | string {
+  const app = versions.app.slice(0, 7);
+  if (image.kind === 'site') return app;
+  return versions.data ? `${versions.data.slice(0, 12)}.${app}` : null;
+}
+
+/** The image's path with its version (`v`), which it can be cached under. */
+export function shareImageAddress(
+  image: ShareImage,
+  versions: ShareImageVersions,
+): string {
+  const path = shareImagePath(image);
+  const version = shareImageVersion(image, versions);
+  if (version === null) return path;
+  return `${path}${path.includes('?') ? '&' : '?'}v=${version}`;
 }
 
 /** Reads a path made by `shareImagePath`; null for anything else. */

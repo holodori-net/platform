@@ -52,8 +52,8 @@ import {
 } from './templates.ts';
 
 // The link preview images (P1SharePreview) as element trees: what each one
-// shows, read from the API and the asset domain. Drawing them is the
-// renderer's job (the website's WebAssembly one, or the rendering service).
+// shows, read from the API and the asset domain. Drawing them is the job of the
+// rendering service, or of the browser for the card download.
 
 /** The specialization circles' colours (P1Detail, P1OgDetail). */
 const specColors = {
@@ -82,7 +82,8 @@ export interface OgPictureOptions {
 
 /**
  * What the builder reads, and how it turns pictures into image sources:
- * the website and the rendering service each bring their own.
+ * the rendering service and the browser, which draws the card download,
+ * each bring their own.
  */
 export interface OgBuildDeps {
   /**
@@ -133,10 +134,6 @@ export function ogQuality(image: ShareImage, scale = 1): number {
     : 82;
 }
 
-function dataUrl(bytes: Uint8Array, type: string): string {
-  return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
-}
-
 /** The game's difficulty colours (P2OgMusicDetail's row edges). */
 const songDifficultyColors = {
   easy: '#4fdb95',
@@ -153,14 +150,15 @@ const songCategoryColors = {
 
 /** Builds the element tree of each link preview image (P1SharePreview). */
 export function createOgBuilder(deps: OgBuildDeps) {
-  const gameIconCache = new Map<number, Promise<GameIcons>>();
+  const gameIconCache = new Map<string, Promise<GameIcons>>();
   /**
    * The game icons the site serves (public/game): attributes, the stat
    * marks in the muted text color, and the rarity star, whose public file
    * is animated, as a still (og/rare-star.png).
    */
-  function gameIcons(scale: number): Promise<GameIcons> {
-    const cached = gameIconCache.get(scale);
+  function gameIcons(scale: number, mode: OgTheme['mode']): Promise<GameIcons> {
+    const cacheKey = `${scale}-${mode}`;
+    const cached = gameIconCache.get(cacheKey);
     if (cached) return cached;
     const icons = (async () => {
       const load = async (
@@ -176,10 +174,12 @@ export function createOgBuilder(deps: OgBuildDeps) {
           ...(tint ? { tint } : {}),
         });
       };
-      // The page draws the stat marks black at 70%.
+      // The page draws the stat marks in the text colour: black at 70%, or
+      // white on a dark theme.
+      const channel = mode === 'dark' ? 255 : 0;
       const mark = {
         alpha: 0.7,
-        color: [0, 0, 0] as [number, number, number],
+        color: [channel, channel, channel] as [number, number, number],
       };
       const [
         cute,
@@ -207,7 +207,12 @@ export function createOgBuilder(deps: OgBuildDeps) {
       return {
         attribute: { cute, happy, pure },
         attributeByType: { 1: cute, 2: pure, 3: happy },
-        star: star ? dataUrl(star, 'image/png') : null,
+        star: star
+          ? await deps.picture(star, 'image/png', {
+              fit: { height: 26 * scale, width: 26 * scale },
+              opaque: false,
+            })
+          : null,
         stat: { performance, sense, technique },
         statWhite: {
           performance: whitePerformance,
@@ -216,8 +221,8 @@ export function createOgBuilder(deps: OgBuildDeps) {
         },
       };
     })();
-    gameIconCache.set(scale, icons);
-    icons.catch(() => gameIconCache.delete(scale));
+    gameIconCache.set(cacheKey, icons);
+    icons.catch(() => gameIconCache.delete(cacheKey));
     return icons;
   }
 
@@ -255,7 +260,12 @@ export function createOgBuilder(deps: OgBuildDeps) {
     icon ??= (async () => {
       const bytes = await deps.file('icon-192.png');
       if (!bytes) throw new Error('Missing site file icon-192.png');
-      return { src: dataUrl(bytes, 'image/png') };
+      return {
+        src: await deps.picture(bytes, 'image/png', {
+          fit: { height: 192, width: 192 },
+          opaque: false,
+        }),
+      };
     })();
     icon.catch(() => (icon = undefined));
     return icon;
@@ -509,7 +519,7 @@ export function createOgBuilder(deps: OgBuildDeps) {
       ]);
       const dark = palette.mode === 'dark';
       const types = skillEffectTypes(card, skills);
-      const icons = await gameIcons(scale);
+      const icons = await gameIcons(scale, palette.mode);
       const tile = { height: 46, width: 46 };
       const levelOf = {
         active: grown.skillLevels.activeSkill,
@@ -578,7 +588,8 @@ export function createOgBuilder(deps: OgBuildDeps) {
         ) ?? connectRows[0];
       const [art, costumeThumb, ...skillRows] = await Promise.all([
         picture(card.images?.full, true, { height: 369, width: 656 }),
-        picture(costume?.images?.thumbnail, true, tile),
+        // Cut out: the tile behind it shows.
+        picture(costume?.images?.thumbnail, false, tile),
         skillRow('special'),
         skillRow('active'),
         skillRow('passive'),

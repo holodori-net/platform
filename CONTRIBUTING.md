@@ -213,6 +213,15 @@ Every element that loads data or pictures after the page appears needs three sta
 - A failed picture falls back to words with `v-img-error` (the card's name, the member's initial, the attribute or rarity in text), to an icon (`pic--icon`), or to nothing when it only decorates.
 - Review: open each state with Playwright route delays and failures (`page.route` holding or aborting the request), not only on a fast local network, and check that nothing moves when the data arrives. Then check with a warm cache, frame by frame, that nothing flashes: on reload, back and forward, and navigation inside the site, with the processor slowed down. `corepack pnpm layout` has scenarios for each.
 
+### Drawn images
+
+- Who draws: the rendering service (`apps/render`) draws what other sites fetch, the link previews, because they do not run scripts. The browser draws what a visitor saves.
+- One template: an image is a tree of `@holodori/og` (`packages/og/src/templates.ts`) wherever it is drawn. In the browser, `drawOgImage` (`apps/web/app/utils/og-image.ts`) builds the tree and `drawTree` (`og-canvas.ts`) paints it; a style it does not know throws, so add it there. Only drawings that are no layout, such as the notes of a song chart, are painted by hand.
+- Shared steps: pictures from the asset host, tints, the file and its download come from `image-export.ts`; do not write them again in a component. Load the drawing code when the visitor asks for the image, not with the page.
+- Storage: only images the data fixes (a card, a member, a song, a list) are stored, drawn ahead by the pregen job. Those of a visitor's own choice, such as a comparison, are answered from memory and kept by the CDN (`isDrawnOnRequest`).
+- Addresses: one image has one address. It names everything the image depends on in a fixed order, and ends with the version (`shareImageAddress`), so that neither a new layout nor new data is hidden behind a cached image.
+- Check a changed template in both renderers: save the image in the browser and compare it with the service's.
+
 ### Screenshot review
 
 Every PR that changes what the website shows includes screenshots:
