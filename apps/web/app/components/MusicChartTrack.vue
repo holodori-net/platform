@@ -402,8 +402,9 @@ function reportView() {
     timeAtX(el.scrollLeft + el.clientWidth),
   ]);
 }
-// Scrolling the page by hand ends the following too: a wheel, a finger, the
-// scrollbar or a key. Moving the controls of the playback bar does not.
+// Scrolling the page by hand ends the following, or lets go of the bar after
+// a pause: a wheel, a finger, the scrollbar or a key. Moving the controls of
+// the playback bar does not.
 const SCROLL_KEYS = [
   'ArrowDown',
   'ArrowUp',
@@ -413,7 +414,7 @@ const SCROLL_KEYS = [
   'PageUp',
 ];
 function onPageMove(event: Event) {
-  if (!props.playing || !props.follow) return;
+  if (!props.follow) return;
   const target = event.target instanceof Element ? event.target : null;
   if (target && props.bar?.contains(target)) return;
   if (event.defaultPrevented || pinch) return; // stretching the chart
