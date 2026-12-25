@@ -1,6 +1,6 @@
 // Downloads the fonts the images are drawn with into a folder (the image
 // build runs it; `corepack pnpm --filter @holodori/render fonts` for local
-// runs): static Noto Sans, Noto Sans JP and Noto Sans TC instances from
+// runs): static Noto Sans and Noto Sans JP, TC, SC and KR instances from
 // Google Fonts, checked against pinned hashes, with their licence (SIL Open
 // Font License 1.1). Usage: node scripts/fonts.mjs <folder>
 import { createHash } from 'node:crypto';
@@ -38,8 +38,30 @@ const fonts = {
     `${gstatic}/notosanstc/v40/-nFuOG829Oofr2wohFbTp9ifNAn722rq0MXz70e1_Co.ttf`,
     '33e8464f3432fd9eba5fa6ff74f5fb9ee612cad703877bd71c36e6f167c0a7e3',
   ],
+  'NotoSansSC-400.ttf': [
+    `${gstatic}/notosanssc/v41/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaG9_FnYw.ttf`,
+    '450625c8d46ab3df97b7904ded955ec2746d17ec76740cb1e91d1ba63a0f89af',
+  ],
+  'NotoSansSC-700.ttf': [
+    `${gstatic}/notosanssc/v41/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaGzjCnYw.ttf`,
+    '0066a522a1ac007c1d72bc4fccb114f80ff7294641c78cead9715bd14d43b9ea',
+  ],
+  'NotoSansKR-400.ttf': [
+    `${gstatic}/notosanskr/v40/PbyxFmXiEBPT4ITbgNA5Cgms3VYcOA-vvnIzzuoyeLQ.ttf`,
+    '84e2b8acadd0a01af9f0de6b0a2d29117fb5b0eabd7c2f8353d9d2da0461d5fa',
+  ],
+  'NotoSansKR-700.ttf': [
+    `${gstatic}/notosanskr/v40/PbyxFmXiEBPT4ITbgNA5Cgms3VYcOA-vvnIzzg01eLQ.ttf`,
+    '7c81aeacbc15d1a18de6928dddf66cf272fa1dcc401715cfd8325def9390533f',
+  ],
 };
-const licences = ['notosans', 'notosansjp', 'notosanstc'];
+const licences = [
+  'notosans',
+  'notosansjp',
+  'notosanstc',
+  'notosanssc',
+  'notosanskr',
+];
 
 const folder = process.argv[2];
 if (!folder) throw new Error('Usage: node scripts/fonts.mjs <folder>');

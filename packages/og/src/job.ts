@@ -3,7 +3,7 @@
  * how images are drawn changes it, so every image is drawn again (it is in
  * every image's cache key) and the orchestrator runs the pregen job again.
  */
-export const rendererVersion = 'native-2';
+export const rendererVersion = 'native-3';
 
 /**
  * How the orchestrator runs `render pregen` as a one-shot Hangar container,

@@ -769,7 +769,9 @@ export function createOgBuilder(deps: OgBuildDeps) {
 
 /**
  * Han characters take the shapes of the game text's language: Japanese for
- * the Japanese game, Chinese for the Chinese ones, else the site's.
+ * the Japanese game, Traditional or Simplified Chinese for the Chinese ones,
+ * else the site's. The other fonts follow for what the first one lacks, such
+ * as Hangul.
  */
 export function ogFontFamily(
   site: SiteLocale,
@@ -778,7 +780,9 @@ export function ogFontFamily(
   const first: keyof typeof ogFontFamilies =
     game === 'jpn' || (game !== 'cht' && game !== 'chs' && site === 'ja')
       ? 'ja'
-      : 'zh';
+      : game === 'chs'
+        ? 'zh-Hans'
+        : 'zh-Hant';
   const families = [
     ogFontFamilies[first],
     ...Object.values(ogFontFamilies).filter(
