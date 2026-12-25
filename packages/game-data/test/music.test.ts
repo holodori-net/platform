@@ -227,22 +227,33 @@ test('songs are listed in game order with their unlock, media and texts', () => 
   assert.ok(payloadSchemas.MusicDetail.safeParse(detail).success);
 });
 
-test('a chart whose combo differs from master fails the build', () => {
-  assert.throws(
-    () =>
-      withMaster((path) =>
-        withGameDatabase(
-          (database) =>
-            buildMusic(readMusic(database), resolve, (id) =>
-              id === 'm0002_expert'
-                ? expertChart.replace('COUNT 2\n#NORMAL', 'COUNT 3\n#NORMAL')
-                : null,
-            ),
-          path,
-        ),
-      ),
-    /combo/,
+test('an unreadable chart is left out and named', () => {
+  const wrongCombo = expertChart.replace(
+    'COUNT 2\n#NORMAL',
+    'COUNT 3\n#NORMAL',
   );
+  const built = withMaster((path) =>
+    withGameDatabase(
+      (database) =>
+        buildMusic(readMusic(database), resolve, (id) =>
+          id === 'm0001_expert'
+            ? expertChart
+            : id === 'm0002_expert'
+              ? wrongCombo
+              : id === 'm0002_hard'
+                ? 'not a chart'
+                : null,
+        ),
+      path,
+    ),
+  );
+  assert.equal(built.problems.length, 2);
+  assert.match(built.problems[0]!, /^chart m0002_hard left out: /);
+  assert.match(built.problems[1]!, /^chart m0002_expert left out: .*combo/);
+  assert.deepEqual([...built.previews.keys()], ['m0001_expert']);
+  assert.equal(built.list.music[1]?.difficulties.expert.stats, null);
+  assert.equal(built.details.get('m0002')?.scoring.expert, null);
+  assert.ok(payloadSchemas.MusicList.safeParse(built.list).success);
 });
 
 test('changes list the songs added and removed, in list order', () => {
