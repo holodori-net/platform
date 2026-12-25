@@ -8,6 +8,7 @@ import type {
 } from '~/utils/account-types';
 
 import { accountError, clockTime } from '~/utils/account';
+import { saveFile } from '~/utils/image-export';
 
 /**
  * The visitor's account (P6Account): linked game data, the ways to sign in,
@@ -204,13 +205,7 @@ async function exportData() {
       timeout: 60_000,
     });
     const file = `holodori-net-user-${user.value?.id ?? ''}.json`;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = file;
-    link.click();
-    // Safari reads the file after the click has returned.
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    saveFile(blob, file);
     toast(a('toast.exported', { file }));
   } catch (error) {
     exportFailed.value = accountError(error).code !== 'unauthorized';

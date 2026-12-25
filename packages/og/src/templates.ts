@@ -1292,7 +1292,7 @@ export function connectGridSvg(
   });
   const box = size * step;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 ${box} ${box}">${parts.join('')}</svg>`;
-  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
 }
 
 /** Every text in a tree, for loading only the glyphs it uses. */
@@ -1339,9 +1339,9 @@ export interface SongOgInput {
   title: string;
 }
 
-const clockSvg = `data:image/svg+xml;base64,${Buffer.from(
+const clockSvg = `data:image/svg+xml;base64,${btoa(
   '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3e3536" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-).toString('base64')}`;
+)}`;
 
 /**
  * One song (P2OgMusicDetail): the jacket on the left, and on the right,

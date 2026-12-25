@@ -9,6 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { RenderConfig } from './config.ts';
 
+import { createDataVersion } from './data-version.ts';
 import { drawJpeg, pictureSource } from './draw.ts';
 import { loadFonts } from './fonts.ts';
 import { createQueue } from './queue.ts';
@@ -46,17 +47,27 @@ export async function createContext(config: RenderConfig) {
         )
       : undefined;
   const fonts = await loadFonts(config.RENDER_FONT_DIR);
+  const ttlMs = 60_000;
+  const api = createApi(
+    { fetch: globalThis.fetch, now: Date.now, sleep },
+    // Up to 15 s of waiting covers an API rollout.
+    {
+      attempts: 5,
+      base: config.RENDER_API_BASE,
+      retryDelayMs: 1000,
+      ttlMs,
+    },
+  );
+  const dataVersion = createDataVersion(
+    {
+      current: async () =>
+        (await api<{ masterVersion: string }>('/meta', {})).masterVersion,
+      now: Date.now,
+    },
+    { ttlMs },
+  );
   const builder = createOgBuilder({
-    api: createApi(
-      { fetch: globalThis.fetch, now: Date.now, sleep },
-      // Up to 15 s of waiting covers an API rollout.
-      {
-        attempts: 5,
-        base: config.RENDER_API_BASE,
-        retryDelayMs: 1000,
-        ttlMs: 60_000,
-      },
-    ),
+    api,
     asset: cachedAssets(
       createAssetReader(
         { fetch: globalThis.fetch, s3 },
@@ -84,5 +95,5 @@ export async function createContext(config: RenderConfig) {
     },
     { memoryCache: config.RENDER_MEMORY_CACHE },
   );
-  return { builder, queue, renderer, s3, store };
+  return { builder, dataVersion, queue, renderer, s3, store };
 }

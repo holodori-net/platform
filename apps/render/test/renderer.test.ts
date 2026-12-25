@@ -75,9 +75,34 @@ test('a stored image is not drawn again, and a drawn one is stored', async () =>
   assert.equal((await renderer.render(site, 1)).source, 'store');
   assert.equal(calls.draw, 0);
 
-  const other = setup(memoryStore().store);
-  const drawn = await other.renderer.render(site, 2);
+  const empty = memoryStore();
+  const drawn = await setup(empty.store).renderer.render(site, 1);
   assert.equal(drawn.source, 'drawn');
+  assert.deepEqual([...empty.objects.keys()], [key]);
+});
+
+test('an image of a visitor’s own choice stays out of the store', async () => {
+  const { objects, store } = memoryStore();
+  const { calls, renderer } = setup(store);
+  const compare: ShareImage = {
+    game: 'jpn',
+    ids: ['a', 'b'],
+    kind: 'compare',
+    site: 'ja',
+    total: 2,
+  };
+  const download: ShareImage = {
+    game: 'jpn',
+    id: 'a',
+    kind: 'card',
+    pick: { bloom: 0, level: 1 },
+    site: 'ja',
+  };
+  assert.equal((await renderer.render(compare, 1)).source, 'drawn');
+  assert.equal((await renderer.render(download, 2)).source, 'drawn');
+  assert.equal((await renderer.render(download, 2)).source, 'memory');
+  assert.equal(calls.draw, 2);
+  assert.equal(objects.size, 0);
 });
 
 test('prepare draws only what the store lacks', async () => {

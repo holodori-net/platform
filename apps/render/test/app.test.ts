@@ -10,13 +10,14 @@ import { ApiError } from '../src/sources.ts';
 function app(render: AppDeps['render']) {
   const requests: Parameters<AppDeps['render']>[] = [];
   const instance = createApp({
+    dataVersion: async () => 'abcdefghijklmnop',
     log: () => undefined,
     queue: createQueue({ concurrency: 1, maxWaiting: 1, maxWaitMs: 1000 }),
     render: (...args) => {
       requests.push(args);
       return render(...args);
     },
-    revision: 'test',
+    revision: '0123456789',
   });
   return { instance, requests };
 }
@@ -29,7 +30,9 @@ const ok: AppDeps['render'] = async () => ({
 
 test('serves an image at the website path, long-cached when versioned', async () => {
   const { instance, requests } = app(ok);
-  const response = await instance.request('/og/ja/jpn/card/card-1.jpg?v=x');
+  const response = await instance.request(
+    '/og/ja/jpn/card/card-1.jpg?v=abcdefghijkl.0123456',
+  );
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('content-type'), 'image/jpeg');
   assert.equal(
@@ -97,6 +100,25 @@ test('the download takes the theme the query names', async () => {
     mode: 'light',
   });
   assert.deepEqual(await theme('&mode=sepia'), { member: null, mode: 'light' });
+});
+
+test('an address of another version is cached for a short while only', async () => {
+  const { instance } = app(ok);
+  const cached = async (path: string) =>
+    (await instance.request(path)).headers.get('cache-control');
+  const short = 'public, max-age=300';
+  const long = 'public, max-age=31536000, immutable';
+  const card = '/og/ja/jpn/card/card-1.jpg';
+  // A page of a newer release or newer data, and an old post.
+  assert.equal(await cached(`${card}?v=abcdefghijkl.9999999`), short);
+  assert.equal(await cached(`${card}?v=bbbbbbbbbbbb.0123456`), short);
+  assert.equal(await cached(`${card}?v=x`), short);
+  assert.equal(
+    await cached(`${card}?lv=1&bloom=0&v=abcdefghijkl.0123456`),
+    long,
+  );
+  // The site image does not depend on the data.
+  assert.equal(await cached('/og/ja/site.jpg?v=0123456'), long);
 });
 
 test('unknown paths are 404 and a busy service says 503', async () => {

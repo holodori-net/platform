@@ -1156,6 +1156,44 @@ const scenarios = [
     name: 'detail',
     path: `/zh-TW/cht/cards/${fixtureCard}`,
   },
+  {
+    // The share menu's image, which the page draws itself: the rendering
+    // service, whose requests fail here, is only for browsers that cannot.
+    act: async (page) => {
+      await page.route(/assets\.invalid/, (route) =>
+        route.fulfill({
+          body:
+            detailArtworkFor(route.request().url()) ??
+            placeholderFor(route.request().url()),
+          contentType: detailArtworkFor(route.request().url())
+            ? 'image/webp'
+            : 'image/svg+xml',
+          headers: { 'Access-Control-Allow-Origin': '*' },
+        }),
+      );
+      await page.locator('.share-menu__button').click();
+      const download = page.waitForEvent('download');
+      await page.locator('.share-menu [role="menuitem"]').last().click();
+      const file = await (await download).path();
+      const { height, width } = await page.evaluate(
+        async (jpeg) => {
+          const image = new Image();
+          image.src = `data:image/jpeg;base64,${jpeg}`;
+          await image.decode();
+          return { height: image.naturalHeight, width: image.naturalWidth };
+        },
+        await readFile(file, 'base64'),
+      );
+      if (width !== 2400 || height !== 1260)
+        throw new Error(`the saved image is ${width}×${height}`);
+      await page.locator('.share-menu [role="menu"]').waitFor({
+        state: 'detached',
+      });
+    },
+    name: 'detail-download',
+    path: `/zh-TW/cht/cards/${fixtureCard}`,
+    widths: [1280],
+  },
   { name: 'detail-en', path: `/en/cht/cards/${fixtureCard}`, widths: [390] },
   {
     act: async (page) => {

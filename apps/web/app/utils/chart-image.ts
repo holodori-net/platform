@@ -17,6 +17,12 @@ import {
 import { type ChartMessageKey, translateChart } from './chart-messages.ts';
 import { gameIcons } from './game-assets.ts';
 import {
+  canvasBlob,
+  canvasImage,
+  saveFile,
+  tintedPicture,
+} from './image-export.ts';
+import {
   type Difficulty,
   difficultyName,
   formatBpm,
@@ -194,43 +200,11 @@ export interface ChartImageInput {
   show: ChartShow;
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.decoding = 'async';
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error(`image ${src}`));
-    image.src = src;
-  });
-}
-/**
- * A picture from another origin, for the canvas. The page may already hold
- * it from an `<img>` without CORS (the header logo), and the browser can
- * answer the CORS request from that cached copy, which has no
- * `Access-Control-Allow-Origin` and fails; then it is fetched again past
- * the cache.
- */
-async function corsImage(src: string): Promise<HTMLImageElement> {
-  try {
-    return await loadImage(src);
-  } catch (error) {
-    if (src.startsWith('data:')) throw error;
-    const response = await fetch(src, { cache: 'reload', mode: 'cors' });
-    if (!response.ok) throw error;
-    const url = URL.createObjectURL(await response.blob());
-    try {
-      return await loadImage(url);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
-}
 const optionalImage = (src: null | string) =>
-  src ? corsImage(src).catch(() => null) : Promise.resolve(null);
+  src ? canvasImage(src).catch(() => null) : Promise.resolve(null);
 
 function svgImage(svg: string) {
-  return loadImage(
+  return canvasImage(
     `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
   );
 }
@@ -419,14 +393,8 @@ export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
         roundRect(ctx, x, top, pillWidth, 22, 11);
         ctx.fill();
         if (disc) {
-          const tint = document.createElement('canvas');
-          tint.width = 13 * SCALE;
-          tint.height = 13 * SCALE;
-          const t = tint.getContext('2d')!;
-          t.drawImage(disc, 0, 0, tint.width, tint.height);
-          t.globalCompositeOperation = 'source-in';
-          t.fillStyle = pill.fg;
-          t.fillRect(0, 0, tint.width, tint.height);
+          const size = { height: 13 * SCALE, width: 13 * SCALE };
+          const tint = tintedPicture(disc, size, pill.fg);
           ctx.drawImage(tint, x + 8, top + 4.5, 13, 13);
         }
         ctx.font = `700 12px ${FONT}`;
@@ -675,23 +643,11 @@ export async function renderChartImage(input: ChartImageInput): Promise<Blob> {
     legendTop += 18;
   }
 
-  return new Promise((resolve, reject) =>
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('toBlob'))),
-      'image/png',
-    ),
-  );
+  return canvasBlob(canvas, 'image/png');
 }
 
 /** Draws the image and saves it under its file name. */
 export async function saveChartImage(input: ChartImageInput) {
   const blob = await renderChartImage(input);
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = chartImageFileName(input.music.title, input.difficulty);
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  saveFile(blob, chartImageFileName(input.music.title, input.difficulty));
 }
