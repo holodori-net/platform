@@ -18,8 +18,10 @@ import { z } from 'zod';
  *   coloured by `#COLOR{color}` (types `1` start, `2` end, `3` relay are
  *   counted as `#GHOST_NOTE_COUNT`; `7` and `4` at a start or relay ease the
  *   segment from there in or out; never judged).
- * - Lanes are the hex digits `2`–`d` (12 lanes); a slot value is a type digit
- *   and a base-36 width.
+ * - Positions are base-36 digits from `2`; a slot value is a type digit and a
+ *   base-36 width. Up to format 2 the unit is a lane (`2`–`d`, 12 lanes);
+ *   from format 4 (`#VISION_SUS_FORMAT_VERSION 4.0.0`) it is half a lane
+ *   (`2`–`p`). The formats can differ within one song.
  * - The header counts every kind of note (`#NORMAL_NOTE_COUNT` …); the
  *   parser checks its own counts against them.
  *
@@ -45,7 +47,7 @@ export interface ChartNote {
   /** Gold (critical) note. */
   critical: boolean;
   kind: NoteKind;
-  /** Leftmost lane, 0–11. */
+  /** Leftmost lane, 0–11; format 4 can place a note on half a lane. */
   lane: number;
   /** Seconds from the start of the song. */
   time: number;
@@ -168,14 +170,18 @@ interface Event {
 
 const TICKS_PER_BEAT = 480;
 
-const lanes = (digit: string) => {
-  const lane = parseInt(digit, 16) - 2;
+/** How many position units make a lane in the chart's format. */
+const unitsPerLane = (version: string | undefined) =>
+  parseInt(version ?? '1', 10) >= 4 ? 2 : 1;
+
+const lanes = (digit: string, units: number) => {
+  const lane = (parseInt(digit, 36) - 2) / units;
   if (!(lane >= 0 && lane < LANES)) throw new Error(`bad lane ${digit}`);
   return lane;
 };
-const width = (digit: string, lane: number) => {
-  const value = parseInt(digit, 36);
-  if (!(value >= 1 && lane + value <= LANES))
+const width = (digit: string, lane: number, units: number) => {
+  const value = parseInt(digit, 36) / units;
+  if (!(value > 0 && lane + value <= LANES))
     throw new Error(`bad width ${digit} at lane ${lane}`);
   return value;
 };
@@ -223,6 +229,7 @@ export function parseSus(text: string): Chart {
     if (match) header[match[1]!] = match[2]!.trim();
   }
   const head = headerSchema.parse(header);
+  const units = unitsPerLane(header.VISION_SUS_FORMAT_VERSION);
 
   const lastMeasure = Math.max(0, ...rows.map((row) => row.measure));
   const starts: { beat: number; beats: number }[] = [];
@@ -320,8 +327,8 @@ export function parseSus(text: string): Chart {
   const onHold = new Set<string>();
   const place = (key: string, time: number) => {
     const [, laneDigit, size] = key.split('|') as [string, string, string];
-    const lane = lanes(laneDigit);
-    return { lane, time, width: width(size, lane) };
+    const lane = lanes(laneDigit, units);
+    return { lane, time, width: width(size, lane, units) };
   };
   for (const points of holdPoints.values()) {
     points.sort((a, b) => a.beat - b.beat);

@@ -128,6 +128,47 @@ test('a chart is parsed into timed notes, holds and markers', () => {
   ]);
 });
 
+test('format 4 places notes by half lanes', () => {
+  /** The same chart as format 4 writes it: positions and widths doubled. */
+  const double = (digit: string, base: number) =>
+    ((parseInt(digit, 36) - base) * 2 + base).toString(36);
+  const converted = chart()
+    .split('\r\n')
+    .map((line) =>
+      line.replace(
+        /^#(\d{3})([1356])(\w)(\w*):(.*)$/,
+        (_, measure, kind, lane, rest, data) =>
+          `#${measure}${kind}${double(lane, 2)}${rest}:${expandSlots(
+            data,
+          ).replace(/(.)(.)/g, (slot: string, type: string, width: string) =>
+            slot === '00' ? slot : type + double(width, 0),
+          )}`,
+      ),
+    );
+  const text = ['#VISION_SUS_FORMAT_VERSION 4.0.0', ...converted].join('\r\n');
+  assert.deepEqual(parseSus(text), parseSus(chart()));
+
+  // The flick (lane 8, 2 wide) half a lane to the right, over a layer block
+  // and the hold attributes the format adds.
+  const half = text
+    .replaceAll(/^#000([15])i:/gm, '#000$1j:')
+    .replace(
+      '#00012:',
+      [
+        '#VISION_LAYER_BEGIN 2 "基本レイヤー（デフォルト）"',
+        '#VISION_LONG_NOTE_ATTRIBUTES 0 1 1/4 2 6 2 0 0 1',
+        '#00012:',
+      ].join('\r\n'),
+    );
+  assert.equal(
+    parseSus(half).notes.find((note) => note.kind === 'flick')?.lane,
+    8.5,
+  );
+
+  // The same digits are out of the grid in the earlier formats.
+  assert.throws(() => parseSus(converted.join('\r\n')), /bad (lane|width)/);
+});
+
 test('a ghost guide line without an end is rejected', () => {
   const open = chart()
     .replace('#GHOST_NOTE_COUNT 3', '#GHOST_NOTE_COUNT 2')

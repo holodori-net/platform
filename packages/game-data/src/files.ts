@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Format version of every file under `data/`; raising it rebuilds every version. */
-export const DATA_SCHEMA_VERSION = 18;
+export const DATA_SCHEMA_VERSION = 19;
 
 /**
  * The format versions a reader accepts. Later versions only add fields and
