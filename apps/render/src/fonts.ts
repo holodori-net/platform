@@ -1,5 +1,6 @@
 import type { OgFontRequest } from '@holodori/og/fonts';
 
+import { ogFontFamilies } from '@holodori/og/fonts';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -22,17 +23,17 @@ const latin: Omit<OgFontRequest, 'text'>[] = [
   { name: 'Noto Sans', style: 'normal', weight: 700 },
   { name: 'Noto Sans', style: 'italic', weight: 700 },
 ];
-const cjk: Omit<OgFontRequest, 'text'>[] = [
-  { name: 'Noto Sans JP', style: 'normal', weight: 400 },
-  { name: 'Noto Sans JP', style: 'normal', weight: 700 },
-  { name: 'Noto Sans TC', style: 'normal', weight: 400 },
-  { name: 'Noto Sans TC', style: 'normal', weight: 700 },
-];
+const cjk = Object.values(ogFontFamilies).flatMap(
+  (name): Omit<OgFontRequest, 'text'>[] => [
+    { name, style: 'normal', weight: 400 },
+    { name, style: 'normal', weight: 700 },
+  ],
+);
 
 /**
  * The bundled fonts, read once. A tree gets the same font list every time
- * (satori keeps parsed fonts per list): Latin only, or with the Japanese
- * and Chinese ones when its text needs them, as the website loads them.
+ * (satori keeps parsed fonts per list): Latin only, or with the Japanese,
+ * Chinese and Korean ones when its text needs them.
  */
 export async function loadFonts(dir: string) {
   const read = (fonts: Omit<OgFontRequest, 'text'>[]) =>
