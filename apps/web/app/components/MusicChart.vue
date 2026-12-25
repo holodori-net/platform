@@ -260,12 +260,22 @@ function look(time: number) {
   if (current.value && player.playing.value) follow.value = false;
   track.value?.scrollToTime(time);
 }
+/** Moved the page by hand after a pause: reading something else. */
+const away = ref(false);
+watch(player.playing, (on) => {
+  if (on) away.value = false;
+});
+function onUserScroll() {
+  if (player.playing.value) follow.value = false;
+  else away.value = true;
+}
 /**
  * While following, the page swings with the playhead; the bar stays at the
- * bottom of the screen even when its own place is higher up, also when
- * paused, so its buttons never move from under a finger.
+ * bottom of the screen even when its own place is higher up. A pause leaves it
+ * there, so its buttons never move from under a finger, until the page is
+ * moved by hand.
  */
-const pinned = computed(() => follow.value && chartPlays.value);
+const pinned = computed(() => follow.value && chartPlays.value && !away.value);
 const pinTop = computed(() =>
   pinned.value && bar.value
     ? `calc(100dvh - 12px - ${bar.value.$el.offsetHeight}px)`
@@ -438,7 +448,7 @@ watch(difficulty, () => {
         :show="show"
         @hover="hover = $event"
         @seek="seek"
-        @user-scroll="follow = false"
+        @user-scroll="onUserScroll"
         @view="view = $event"
       />
     </div>
@@ -499,12 +509,21 @@ watch(difficulty, () => {
   margin-top: 10px;
 }
 /*
- * Room below for the bar while it stays at the bottom of the screen. Not a
- * padding: a sticky element stays out of its parent's padding.
+ * Room for the bar while it stays at the bottom of the screen: what half a
+ * screen needs below the strip. Not a padding, a sticky element stays out of
+ * its parent's padding. The rest of the page moves up over it, so no gap shows.
  */
+.music-chart.is-pinned {
+  --room: max(10px, 50dvh - 240px);
+  margin-bottom: calc(-1 * var(--room));
+  pointer-events: none;
+}
+.music-chart.is-pinned > * {
+  pointer-events: auto;
+}
 .music-chart.is-pinned::after {
   content: '';
-  height: calc(50dvh - 10px);
+  height: calc(var(--room) - 10px);
 }
 .music-chart__chart {
   min-width: 0;
