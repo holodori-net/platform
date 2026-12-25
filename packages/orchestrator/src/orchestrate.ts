@@ -213,6 +213,8 @@ export interface OrchestrateSummary {
    * followers are off.
    */
   followed?: string[];
+  /** The game is closed, so this pass could not ask for the master version. */
+  maintenance?: true;
   /** Undefined until the contract is done. */
   master?: StepReport & { masterVersion: string };
   /** Publishing of finished outputs to the public repositories. */
@@ -272,6 +274,9 @@ export class OrchestrateError extends Error {
 
 const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
+
+/** Whether an error of the tools says the game is closed for maintenance. */
+const inMaintenance = (message: string) => message.includes('IN_MAINTENANCE');
 
 async function isDone(
   deps: Pick<OrchestrateDeps, 'bucket' | 's3'>,
@@ -503,7 +508,8 @@ async function publish(
  * collection is reported in the summary and logged as a warning, since the
  * step tries again within the hour. The pass fails for it only once the
  * archive is stale (collecting has failed three times in a row, or has not
- * succeeded for six hours), in every pass until a collection succeeds.
+ * succeeded for six hours), in every pass until a collection succeeds. A
+ * collection last refused by the game's maintenance is no failure.
  */
 async function runArchiveStep(
   deps: OrchestrateDeps,
@@ -515,10 +521,14 @@ async function runArchiveStep(
   try {
     const result = await deps.archive(versionCode, masterVersion);
     summary.archive = { ...result };
-    if (result.stale) failures.push(new ArchiveStaleError(result.stale));
+    if (result.stale && !inMaintenance(result.stale))
+      failures.push(new ArchiveStaleError(result.stale));
   } catch (error) {
     summary.archive = { error: messageOf(error), status: 'failed' };
-    if (error instanceof ArchiveStaleError) {
+    if (
+      error instanceof ArchiveStaleError &&
+      !inMaintenance(summary.archive.error ?? '')
+    ) {
       summary.archive.stale = error.message;
       failures.push(error);
     } else
@@ -629,7 +639,14 @@ async function runSteps(
 
   const step = probe.master;
   if (!step) throw new Error('the probe did not describe the master step');
-  if ('error' in step) throw new Error(step.error);
+  if ('error' in step) {
+    if (!inMaintenance(step.error)) throw new Error(step.error);
+    // Nothing is broken and nothing can change: the live data stays, and the
+    // first pass after the maintenance goes on.
+    summary.maintenance = true;
+    deps.log('info', 'the game is in maintenance', { step: 'master' });
+    return;
+  }
   const { masterVersion } = step;
   const master = { ...stepReport(step), masterVersion };
   summary.master = master;

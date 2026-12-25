@@ -835,6 +835,37 @@ test('a stale archive fails the pass without holding back the other steps', asyn
   });
 });
 
+test('a game in maintenance is no failure', async () => {
+  const refused = 'grpc-status 3: IN_MAINTENANCE';
+  const stale = `the archive is stale: last error: ${refused}`;
+  for (const archive of [
+    async () => {
+      throw new ArchiveStaleError(stale);
+    },
+    async () => ({
+      gachaRevision: 'abcdef012345',
+      imported: 0,
+      lastError: refused,
+      newGachaIds: [],
+      reason: 'recent' as const,
+      stale,
+      status: 'skipped' as const,
+      written: 0,
+    }),
+  ]) {
+    const { deps, tools } = fakeDeps({ archive, objects: contractDone });
+    tools.resolveMasterVersion = async () => {
+      throw new Error(`[manifest jpn] /rpc.api.Master/Get ${refused}`);
+    };
+    const summary = await orchestrate(deps, settings);
+    assert.equal(summary.maintenance, true);
+    assert.deepEqual(summary.failures, []);
+    assert.equal(summary.assets?.status, 'done');
+    assert.equal(summary.master, undefined);
+    assert.equal(summary.data, undefined);
+  }
+});
+
 test('the notice import job is created once while its marker is missing', async () => {
   const { deps, hangar } = fakeDeps({ noticesImported: false });
   const summary = await orchestrate(deps, settings);
