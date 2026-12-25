@@ -700,10 +700,16 @@ async function runSteps(
         }),
       }),
     );
-  if (data.status !== 'done' || !settings.render) return;
+  if (data.status !== 'done') return;
+  const built = await readDone(deps, data.prefix);
+  // The data is live without what its build could not read. Every pass fails
+  // for it until a build reads it, so the alert stays open.
+  for (const problem of built?.problems ?? [])
+    failures.push(new Error(`the data is incomplete: ${problem}`));
+  if (!settings.render) return;
   // The data's own key, which says what the build read; a build whose
   // gachas could not be read is drawn again once it is rebuilt.
-  const dataBuild = (await readDone(deps, data.prefix))?.key ?? data.key;
+  const dataBuild = built?.key ?? data.key;
   await runRenderStep(deps, settings, summary, failures, {
     dataKey: dataBuild,
     masterVersion,

@@ -835,6 +835,28 @@ test('a stale archive fails the pass without holding back the other steps', asyn
   });
 });
 
+test('what the data build left out fails every pass, and the data goes on', async () => {
+  const { deps } = fakeDeps({ objects: { ...contractDone, ...masterDone } });
+  const marker = await deps.s3.get('pipeline', `data/${mv}/_done.json`);
+  await deps.s3.put(
+    'pipeline',
+    `data/${mv}/_done.json`,
+    JSON.stringify({
+      ...JSON.parse(new TextDecoder().decode(marker!.body)),
+      problems: ['chart m0001_easy left out: bad lane z'],
+    }),
+    { contentType: 'application/json' },
+  );
+  await assert.rejects(orchestrate(deps, settings), (error) => {
+    assert.ok(error instanceof OrchestrateError);
+    assert.deepEqual(error.summary.failures, [
+      'the data is incomplete: chart m0001_easy left out: bad lane z',
+    ]);
+    assert.equal(error.summary.data?.status, 'done');
+    return true;
+  });
+});
+
 test('a game in maintenance is no failure', async () => {
   const refused = 'grpc-status 3: IN_MAINTENANCE';
   const stale = `the archive is stale: last error: ${refused}`;

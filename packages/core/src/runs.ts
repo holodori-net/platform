@@ -43,6 +43,11 @@ export interface RunRecord {
 /** Marks a step's output as complete; downstream steps trust only this. */
 export const doneSchema = z.object({
   key: z.string(),
+  /**
+   * What the step had to leave out of an output that is complete otherwise,
+   * one message each; the orchestrator reports them until they are gone.
+   */
+  problems: z.array(z.string()).optional(),
   runId: z.string(),
   schemaVersion: z.number().int(),
 });

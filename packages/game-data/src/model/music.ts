@@ -170,11 +170,21 @@ export interface BuiltMusic {
   list: MusicListPayload;
   /** Chart previews by `{musicId}_{difficulty}`. */
   previews: Map<string, ChartPreview>;
+  /** Why a chart was left out, one message per chart. */
+  problems: string[];
 }
 
 /**
+ * More unreadable charts than this fail the build: then the game changed its
+ * charts as a whole, and the live data is better than songs without charts.
+ */
+const MAX_UNREADABLE_CHARTS = 20;
+
+/**
  * Builds the music files. `charts` gives the text of a chart by
- * `{musicId}_{difficulty}`, or null when the asset revision has none.
+ * `{musicId}_{difficulty}`, or null when the asset revision has none. A chart
+ * that cannot be read (the game extends the format now and then) counts as
+ * missing and is named in `problems`, so it does not hold back the rest.
  */
 export function buildMusic(
   source: MusicSource,
@@ -207,6 +217,7 @@ export function buildMusic(
   const list: MusicListItem[] = [];
   const details = new Map<string, MusicDetailPayload>();
   const previews = new Map<string, ChartPreview>();
+  const problems: string[] = [];
   for (const song of [...source.songs].sort((a, b) => a.order - b.order)) {
     if (song.isTutorial) continue;
     const difficulties = {} as Record<MusicDifficulty, MusicDifficultyData>;
@@ -225,13 +236,24 @@ export function buildMusic(
         throw new Error(`${song.id} has no ${difficulty} difficulty`);
       const raw = charts(`${song.id}_${difficulty}`);
       let chart: Chart | null = null;
-      if (raw !== null) {
-        chart = parseSus(raw);
-        if (chart.combo !== chartRow.fullComboNoteCount)
-          throw new Error(
-            `${song.id} ${difficulty}: the chart has ${chart.combo} combo, master ${chartRow.fullComboNoteCount}`,
+      if (raw !== null)
+        try {
+          const parsed = parseSus(raw);
+          if (parsed.combo !== chartRow.fullComboNoteCount)
+            throw new Error(
+              `the chart has ${parsed.combo} combo, master ${chartRow.fullComboNoteCount}`,
+            );
+          chart = parsed;
+        } catch (error) {
+          problems.push(
+            `chart ${song.id}_${difficulty} left out: ${error instanceof Error ? error.message : String(error)}`,
           );
-      }
+          if (problems.length > MAX_UNREADABLE_CHARTS)
+            throw new Error(
+              `more than ${MAX_UNREADABLE_CHARTS} charts are unreadable: ${problems[0]}`,
+              { cause: error },
+            );
+        }
       const chartCoefficient =
         chartRow.scoreCoefficientPermyriadMultiply / 10000;
       const coefficient = songCoefficient(
@@ -411,7 +433,7 @@ export function buildMusic(
     list.push(item);
     details.set(song.id, { media, music: item, scoring });
   }
-  return { details, list: { music: list }, previews };
+  return { details, list: { music: list }, previews, problems };
 }
 
 /** The songs a list added and removed against the version before it, by id. */

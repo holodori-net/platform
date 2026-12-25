@@ -809,3 +809,18 @@ test('the build reads the song charts the asset index lists', async () => {
   await runDataBuild(deps, { masterVersion: mv });
   assert.deepEqual([...(seen[0] ?? [])], [['m0001_easy', '#MUSIC_ID m0001']]);
 });
+
+test('what the build left out is named in the marker and the run record', async () => {
+  const { deps, objects } = fakeDeps({});
+  const build = deps.build;
+  deps.build = async (path, context) => ({
+    ...(await build(path, context)),
+    problems: ['chart m0001_easy left out: bad lane z'],
+  });
+  const result = await runDataBuild(deps, { masterVersion: mv });
+  assert.equal(result.skipped, false);
+  assert.deepEqual(read(objects, `data/${mv}/_done.json`).problems, [
+    'chart m0001_easy left out: bad lane z',
+  ]);
+  assert.equal(read(objects, 'data/current.json').masterVersion, mv);
+});

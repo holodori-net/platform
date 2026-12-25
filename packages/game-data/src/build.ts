@@ -93,6 +93,8 @@ export interface BuiltFiles {
   carried?: string[];
   files: Map<string, unknown>;
   meta: Meta;
+  /** What the build left out because it could not read it. */
+  problems?: string[];
 }
 
 export interface DataBuildDeps {
@@ -466,7 +468,7 @@ export function buildFiles(
     versionCode: context.versionCode,
   };
   files.set(dataKeys.meta(masterVersion), meta);
-  return { carried: history.carried, files, meta };
+  return { carried: history.carried, files, meta, problems: music.problems };
 }
 
 /** `buildFiles` over the SQLite file at `path`. */
@@ -678,7 +680,12 @@ export async function runDataBuild(
           await Promise.all(Array.from({ length: 8 }, worker));
           return charts;
         });
-        const { carried, files, meta } = await run.stage('build', async () =>
+        const {
+          carried,
+          files,
+          meta,
+          problems = [],
+        } = await run.stage('build', async () =>
           deps.build(path, {
             assetRevision,
             ...(assets ? { assets: assets.resolve } : {}),
@@ -690,6 +697,13 @@ export async function runDataBuild(
             versionCode: manifest.app.versionCode,
           }),
         );
+        for (const problem of problems) {
+          run.warn(problem);
+          deps.log('error', 'left out of the data', {
+            error: problem,
+            step: 'data',
+          });
+        }
         if (history && carried?.length)
           await run.stage('carry', async () => {
             const list = files.get(
@@ -741,6 +755,7 @@ export async function runDataBuild(
         });
         await writeDone(deps, prefix, {
           key,
+          ...(problems.length > 0 && { problems }),
           runId: run.record.runId,
           schemaVersion: DATA_SCHEMA_VERSION,
         });
