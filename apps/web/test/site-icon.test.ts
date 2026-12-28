@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { lightToken } from '../app/utils/member-theme.ts';
@@ -15,22 +16,36 @@ const asset = (path: null | string | undefined) =>
 test("a theme's icons come from its images, with the site's own as fallback", () => {
   const icons = themeIcons(
     {
-      icon32: 'objects/a/32.png',
       icon192: 'objects/a/192.png',
       logo: 'objects/a/logo.webp',
     },
     asset,
   );
-  assert.equal(icons.icon32, 'https://assets.test/objects/a/32.png');
+  assert.equal(icons.icon192, 'https://assets.test/objects/a/192.png');
   // Without its small logo the theme's full thumbnail stands in.
   assert.equal(icons.logo, 'https://assets.test/objects/a/logo.webp');
   assert.equal(icons.icon512, siteIcons.icon512);
-  // Data built before the icons: the logo stands in for the favicon.
-  assert.equal(
-    themeIcons({ logo: 'objects/a/logo.webp' }, asset).icon32,
-    'https://assets.test/objects/a/logo.webp',
-  );
   assert.deepEqual(themeIcons(null, asset), siteIcons);
+});
+
+test('favicon.ico is an icon file with the 32 and 192 px pictures', () => {
+  const file = readFileSync(new URL('../public/favicon.ico', import.meta.url));
+  // Reserved, type 1 (icon), number of pictures.
+  assert.deepEqual(
+    [0, 2, 4].map((at) => file.readUInt16LE(at)),
+    [0, 1, 2],
+  );
+  const pictures = [6, 22].map((entry) => {
+    const at = file.readUInt32LE(entry + 12);
+    const png = file.subarray(at, at + file.readUInt32LE(entry + 8));
+    assert.equal(png.toString('latin1', 1, 4), 'PNG');
+    // The width and height in the PNG header, and the entry's own width.
+    return [png.readUInt32BE(16), png.readUInt32BE(20), file[entry]];
+  });
+  assert.deepEqual(pictures, [
+    [32, 32, 32],
+    [192, 192, 192],
+  ]);
 });
 
 test('the chosen theme is read from the settings cookie, encoded or not', () => {
