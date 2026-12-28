@@ -14,7 +14,6 @@ export const defaultIconMember = 'chr-00015';
 /** A theme's images, as `GET /members/{id}` gives them under `theme`. */
 export interface ThemeIconImages {
   icon192?: null | string;
-  icon32?: null | string;
   icon512?: null | string;
   iconApple?: null | string;
   iconLogo?: null | string;
@@ -23,10 +22,12 @@ export interface ThemeIconImages {
   logo?: null | string;
 }
 
-/** The site's own icons of the default member, in `public/`. */
+/**
+ * The site's own icons of the default member, in `public/`. `favicon.ico`
+ * there (32 and 192 px) is for whoever asks for it without reading a page.
+ */
 export const siteIcons = {
   apple: '/apple-touch-icon.png',
-  icon32: '/favicon-32.png',
   icon192: '/icon-192.png',
   icon512: '/icon-512.png',
   logo: '/logo-64.png',
@@ -50,7 +51,6 @@ export function themeIcons(
   const logo = asset(images?.logo);
   return {
     apple: asset(images?.iconApple) ?? siteIcons.apple,
-    icon32: asset(images?.icon32) ?? logo ?? siteIcons.icon32,
     icon192: asset(images?.icon192) ?? siteIcons.icon192,
     icon512: asset(images?.icon512) ?? siteIcons.icon512,
     logo: asset(images?.iconLogo) ?? logo ?? siteIcons.logo,

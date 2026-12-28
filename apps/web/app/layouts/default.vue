@@ -70,10 +70,13 @@ useHead(() => ({
   },
   link: [
     {
-      href: siteIcon.icons.value.icon32,
+      // The only icon declared: search engines ask for more than 48px and
+      // keep one icon per site, and browsers scale it down for the tab.
+      href: siteIcon.icons.value.icon192,
       key: 'site-icon',
       rel: 'icon',
-      sizes: '32x32',
+      sizes: '192x192',
+      type: 'image/png',
     },
     {
       href: siteIcon.icons.value.apple,
