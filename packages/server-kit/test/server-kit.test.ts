@@ -1,5 +1,5 @@
 import { PGlite } from '@electric-sql/pglite';
-import { sql } from 'drizzle-orm';
+import { DrizzleQueryError, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/pglite';
 import assert from 'node:assert/strict';
 import {
@@ -90,8 +90,15 @@ test('a failed query is logged without its values', async () => {
       (failure: unknown) => failure,
     );
   await client.close();
-  assert.match(String(error), /ada@example/);
   assert.equal(errorText(error), 'database: relation "nowhere" does not exist');
+  // Some Drizzle versions put the values into the message themselves.
+  const withValues = new DrizzleQueryError(
+    'select $1',
+    ['ada@example.com'],
+    new Error('refused'),
+  );
+  assert.match(String(withValues), /ada@example/);
+  assert.equal(errorText(withValues), 'database: refused');
   assert.equal(errorText(new TypeError('x')), 'TypeError: x');
   assert.equal(errorText('x'), 'x');
 });

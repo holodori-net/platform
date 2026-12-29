@@ -43,6 +43,22 @@
       "matchPackageNames": ["@types/node"],
       "allowedVersions": "<25",
       "description": "Track the Node major in .nvmrc"
+    },
+    {
+      "matchDepNames": ["python"],
+      "allowedVersions": "<3.13",
+      "description": "The tools checks run on the Python of the tools' assets image; raise both together"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The Corepack version in the Dockerfiles",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "matchStrings": [
+        "npm install -g (?<depName>corepack)@(?<currentValue>[\\d.]+)"
+      ],
+      "datasourceTemplate": "npm"
     }
   ]
 }

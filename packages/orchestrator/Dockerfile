@@ -10,7 +10,8 @@
 # target platform: its output is JavaScript only, which the last line checks.
 ARG TOOLS_SHA
 FROM --platform=$BUILDPLATFORM node:24-slim AS build
-RUN corepack enable
+# Node images from 25 on come without Corepack.
+RUN npm install -g corepack@0.37.0 && corepack enable
 ENV CI=true
 WORKDIR /repo
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc ./
