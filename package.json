@@ -6,7 +6,7 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "typecheck": "tsc --noEmit && pnpm --filter @holodori/web typecheck",
     "lint": "eslint . --max-warnings=0 && node scripts/check-colours.mjs",
@@ -26,9 +26,9 @@
     "@types/node": "24.19.5",
     "eslint": "10.17.0",
     "eslint-plugin-perfectionist": "5.14.0",
-    "playwright": "1.66.0",
-    "prettier": "3.10.2",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.77.0"
   }
 }

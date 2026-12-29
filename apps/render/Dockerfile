@@ -3,7 +3,7 @@
 # Unlike the other images, the build stage runs on each target platform: sharp
 # and resvg are native, so their binaries must be installed for the platform
 # the image runs on.
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 # Node images from 25 on come without Corepack.
 RUN npm install -g corepack@0.37.0 && corepack enable
 ENV CI=true
@@ -34,7 +34,7 @@ COPY apps/web/public/icon-192.png /site/
 COPY apps/web/public/game/*.webp /site/game/
 COPY apps/render/assets/og/rare-star.png /site/og/
 
-FROM node:24-slim
+FROM node:26-slim
 ENV NODE_ENV=production PORT=3000 RENDER_FONT_DIR=/app/fonts RENDER_SITE_DIR=/app/site
 WORKDIR /app
 COPY --from=build /out .
