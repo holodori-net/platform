@@ -77,9 +77,9 @@ jobs:
           ref: ${{ inputs.sha }}
           ssh-key: ${{ secrets.TOOLS_DEPLOY_KEY }}
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
+          python-version: '3.12.16'
       - run: pip install --require-hashes -r packages/assets/unity/requirements.lock
       - run: python -m unittest -v
         working-directory: packages/assets/unity

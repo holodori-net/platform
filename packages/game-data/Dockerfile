@@ -4,7 +4,7 @@
 # docker build --secret id=npmrc,src=$HOME/.npmrc -f packages/game-data/Dockerfile .
 # The build stage runs on the build machine's own architecture, once for every
 # target platform: its output is JavaScript only, which the last line checks.
-FROM --platform=$BUILDPLATFORM node:24-slim AS build
+FROM --platform=$BUILDPLATFORM node:26-slim AS build
 # Node images from 25 on come without Corepack.
 RUN npm install -g corepack@0.37.0 && corepack enable
 ENV CI=true
@@ -27,7 +27,7 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
  && test -f /out/dist/main.js \
  && ! find /out -name '*.node' | grep .
 
-FROM node:24-slim
+FROM node:26-slim
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /out .

@@ -17,12 +17,12 @@
     "@holodori/game-data": "workspace:*",
     "@holodori/og": "workspace:*",
     "@holodori/ui": "workspace:*",
-    "@lucide/vue": "1.91.0",
+    "@lucide/vue": "1.96.0",
     "nuxt": "4.7.1",
-    "vue": "3.5.47",
-    "vue-router": "5.7.1"
+    "vue": "3.5.48",
+    "vue-router": "5.7.7"
   },
   "devDependencies": {
-    "vue-tsc": "3.4.1"
+    "vue-tsc": "3.4.4"
   }
 }

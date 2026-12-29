@@ -14,12 +14,12 @@
   "dependencies": {
     "@holodori/core": "workspace:*",
     "@holodori/server-kit": "workspace:*",
-    "drizzle-orm": "1.0.0-rc.4",
-    "hono": "5.0.2",
+    "drizzle-orm": "1.0.0-rc.6",
+    "hono": "5.0.5",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
-    "drizzle-kit": "1.0.0-rc.4"
+    "drizzle-kit": "1.0.0-rc.6"
   }
 }

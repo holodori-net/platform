@@ -45,8 +45,8 @@
   ],
   "dependencies": {
     "@holodori/core": "workspace:*",
-    "drizzle-orm": "1.0.0-rc.4",
-    "minisearch": "7.2.0",
+    "drizzle-orm": "1.0.0-rc.6",
+    "minisearch": "7.3.0",
     "zod": "4.6.7"
   }
 }
