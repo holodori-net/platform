@@ -11,3 +11,7 @@ allowBuilds:
 overrides:
   tar@<8.0.2: ^8.2.2
   minimatch@<11.0.8: ^11.0.27
+# Our own packages from GitHub Packages are installed as soon as they are
+# published; the default release-age wait applies to everything else.
+minimumReleaseAgeExclude:
+  - '@holodori-net/*'
